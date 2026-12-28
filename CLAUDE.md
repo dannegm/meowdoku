@@ -28,7 +28,7 @@ changed and what to test. The owner stages and commits unless they say otherwise
   are original SVGs (`components/cat-icon.jsx`, `components/mark-icon.jsx`). The 15 cat coats live
   in `constants/cats.js`; `helpers/cats.js` only offers a tile the cats that contrast with it.
 - Winning shows `components/game/celebration.jsx` (time summary); the player decides when to move on.
-- No red on the board or in the palette; broken rules are drawn with stripes and an upset cat.
+- Red is reserved for wrong cats (broken rule or not in the solution), so the palette has no red.
 - Local settings through `services/settings.js` + `useSettings(path, default)` (ported from
   `../tabs`). In the console: `settings.set('colorblindMode', true)`.
 

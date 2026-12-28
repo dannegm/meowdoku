@@ -35,21 +35,10 @@ const edgesOf = (size, regions, cell) => {
     };
 };
 
-const Cell = ({
-    cell,
-    size,
-    region,
-    edges,
-    value,
-    conflict,
-    dimmed,
-    targeted,
-    revealed,
-    solved,
-}) => {
+const Cell = ({ cell, size, region, edges, value, wrong, dimmed, targeted, revealed, solved }) => {
     const row = Math.floor(cell / size);
     const col = cell % size;
-    const mood = (conflict && 'upset') || (solved && 'happy') || 'open';
+    const mood = (wrong && 'upset') || (solved && 'happy') || 'open';
 
     return (
         <button
@@ -58,7 +47,7 @@ const Cell = ({
             aria-label={`Fila ${row + 1}, columna ${col + 1}, ${VALUE_LABELS[value] ?? 'vacía'}`}
             className={cn(
                 'relative flex min-h-0 animate-pop-in items-center justify-center rounded-(--cell-radius) bg-(--cell-color) transition-[opacity,filter,scale] duration-200 focus-visible:z-10 focus-visible:outline-3 active:scale-90',
-                { 'opacity-30 saturate-50': dimmed },
+                { 'opacity-30 saturate-50': dimmed, 'bg-destructive': wrong },
                 edges && {
                     'mt-(--split)': edges.top,
                     'mb-(--split)': edges.bottom,
@@ -75,11 +64,10 @@ const Cell = ({
                 animationDelay: `${(row + col) * 25}ms`,
             }}
         >
-            {conflict && <span className='stripes absolute inset-0 rounded-[inherit]' />}
             {value === CAT && (
                 <span
                     className={cn('relative flex size-[83%] animate-wiggle-in', {
-                        'animate-shake': conflict,
+                        'animate-shake': wrong,
                         'animate-wiggle': solved,
                     })}
                     style={{ animationDelay: solved ? `${(row + col) * 45}ms` : undefined }}
@@ -127,7 +115,11 @@ export const Board = ({ level, game }) => {
                             region={region}
                             edges={colorblindMode ? edgesOf(size, regions, cell) : null}
                             value={revealed ? (solution.has(cell) ? CAT : MARK) : board[cell]}
-                            conflict={!revealed && conflicts.has(cell)}
+                            wrong={
+                                !revealed &&
+                                board[cell] === CAT &&
+                                (conflicts.has(cell) || !solution.has(cell))
+                            }
                             dimmed={focus.size > 0 && !focus.has(cell) && !targets.has(cell)}
                             targeted={targets.has(cell)}
                             revealed={revealed}
