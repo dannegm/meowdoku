@@ -45,10 +45,14 @@ export const Celebration = ({ level, next, summary, onContinue }) => {
     return (
         <>
             <Confetti />
+            {/* Backdrop and content are siblings so the confetti can sit between them. */}
+            {visible && (
+                <div className='fixed inset-0 z-30 animate-in bg-background/90 fade-in-0' />
+            )}
             {visible && (
                 <div
                     data-block='Celebration'
-                    className='fixed inset-0 z-40 flex animate-in flex-col items-center justify-center gap-4 bg-background/90 p-6 text-center fade-in-0'
+                    className='fixed inset-0 z-50 flex animate-in flex-col items-center justify-center gap-4 p-6 text-center fade-in-0'
                 >
                     <span className='flex animate-pop-in'>
                         <CatIcon mood='happy' className='size-40 animate-float' />

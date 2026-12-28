@@ -40,7 +40,7 @@ export const Confetti = () => {
     const [pieces] = useState(createPieces);
 
     return (
-        <div aria-hidden='true' className='pointer-events-none fixed inset-0 z-50 overflow-hidden'>
+        <div aria-hidden='true' className='pointer-events-none fixed inset-0 z-40 overflow-hidden'>
             {pieces.map(piece => (
                 <span
                     key={piece.id}
