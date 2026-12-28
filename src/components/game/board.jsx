@@ -3,6 +3,7 @@ import { RegionBorders } from '@/components/game/region-borders';
 import { MarkIcon } from '@/components/mark-icon';
 import { isDarkRegion, regionColor } from '@/constants/regions';
 import { useBoardGestures } from '@/hooks/use-board-gestures';
+import { useSettings } from '@/hooks/use-settings';
 import { CAT, MARK, conflictsOf } from '@/helpers/board';
 import { cn } from '@/helpers/utils';
 
@@ -63,6 +64,7 @@ export const Board = ({ level, game }) => {
     const { size, regions, solution } = level;
     const { board, puzzle, hint, revealed, solved } = game;
     const gestures = useBoardGestures({ size, game });
+    const [colorblindMode] = useSettings('colorblindMode', false);
     const conflicts = conflictsOf(puzzle, board);
     const focus = new Set(hint?.focus);
     const targets = new Set(hint?.targets);
@@ -90,7 +92,7 @@ export const Board = ({ level, game }) => {
                         />
                     ))}
                 </div>
-                <RegionBorders size={size} regions={regions} />
+                {colorblindMode && <RegionBorders size={size} regions={regions} />}
             </div>
         </div>
     );

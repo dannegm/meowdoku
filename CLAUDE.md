@@ -26,7 +26,8 @@ changed and what to test. The owner stages and commits unless they say otherwise
   `css/animations.css` (reduced motion is honored), Fredoka titles and Nunito body. The cat and the X
   are original SVGs (`components/cat-icon.jsx`, `components/mark-icon.jsx`).
 - Winning never opens a modal: `components/game/celebration.jsx` advances to the next level alone.
-- Local settings through `services/settings.js` + `useSettings(path, default)`.
+- Local settings through `services/settings.js` + `useSettings(path, default)` (ported from
+  `../tabs`). In the console: `settings.set('colorblindMode', true)`.
 
 ## Layout
 
@@ -35,6 +36,7 @@ changed and what to test. The owner stages and commits unless they say otherwise
   generator accepts has one solution and needs no guessing.
 - `helpers/hints.js`: hints never point at the cell where a missing cat goes.
 - Colors must work for color-blind players: `helpers/region-colors.js` recolors each level at load
-  (the color digits in `levels.json` only identify regions) and `region-borders.jsx` outlines them.
+  (the color digits in `levels.json` only identify regions) and `region-borders.jsx` outlines them only when the
+  `colorblindMode` setting is on (off by default, no UI toggle yet).
 - `hooks/use-board-gestures.js`: tap = X, double tap = cat, drag = paint or erase X.
 - `hooks/use-game.js`: board state (string of `.`, `x`, `c`), undo, persistence.

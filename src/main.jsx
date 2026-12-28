@@ -4,8 +4,10 @@ import { RouterProvider } from '@tanstack/react-router';
 import { registerSW } from 'virtual:pwa-register';
 
 import { router } from '@/router';
+import { settings } from '@/services/settings';
 import '@/css/index.css';
 
+settings.registerDevTools();
 registerSW({ immediate: true });
 
 createRoot(document.getElementById('root')).render(
