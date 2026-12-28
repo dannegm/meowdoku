@@ -1,4 +1,4 @@
-import { MoonIcon, SunIcon } from '@phosphor-icons/react';
+import { MoonStarsIcon, SunIcon } from '@phosphor-icons/react';
 
 import { useSettings } from '@/hooks/use-settings';
 import { Button } from '@/ui/button';
@@ -9,12 +9,12 @@ export const ThemeToggle = () => {
 
     return (
         <Button
-            variant='ghost'
+            variant='secondary'
             size='icon'
             aria-label={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
             onClick={() => setTheme(isDark ? 'light' : 'dark')}
         >
-            {isDark ? <SunIcon /> : <MoonIcon />}
+            {isDark ? <SunIcon weight='fill' /> : <MoonStarsIcon weight='fill' />}
         </Button>
     );
 };

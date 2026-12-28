@@ -11,7 +11,8 @@ export const useGame = level => {
     const [puzzle] = useState(() => puzzleOf(level));
     const [board, setBoard] = useState(() => {
         const saved = settings.get(`progress.boards.${level.id}`);
-        return saved?.length === level.size ** 2 ? saved : emptyBoard(level.size);
+        const usable = saved?.length === level.size ** 2 && !isSolved(puzzle, saved);
+        return usable ? saved : emptyBoard(level.size);
     });
     const [hint, setHint] = useState(null);
     const [revealed, setRevealed] = useState(false);
@@ -28,8 +29,9 @@ export const useGame = level => {
         $board.current = next;
         setBoard(next);
         setHint(current => (current?.targets.some(cell => next[cell] === EMPTY) ? current : null));
-        settings.set(`progress.boards.${level.id}`, next);
-        if (isSolved(puzzle, next)) settings.set(`progress.completed.${level.id}`, true);
+        const won = isSolved(puzzle, next);
+        settings.set(`progress.boards.${level.id}`, won ? emptyBoard(level.size) : next);
+        if (won) settings.set(`progress.completed.${level.id}`, true);
     };
 
     const snapshot = () => {
@@ -51,6 +53,8 @@ export const useGame = level => {
     };
 
     const toggleCat = (cell, previous = $board.current[cell]) => {
+        // Short buzz on phones that support it.
+        navigator.vibrate?.(previous === CAT ? 10 : 25);
         commit(setCells($board.current, [cell], previous === CAT ? EMPTY : CAT));
     };
 

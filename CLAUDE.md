@@ -22,6 +22,10 @@ changed and what to test. The owner stages and commits unless they say otherwise
 - `cn()` with objects (no ternaries or template-literal classes), runtime values through CSS vars,
   `size-X` for squares, semantic color tokens, `data-block` on important blocks.
 - Base UI primitives in `src/ui/`, Phosphor icons, TanStack Router (code-based).
+- Casual-game look: `chunky` and `tile` utilities (`css/utilities.css`), keyframes in
+  `css/animations.css` (reduced motion is honored), Fredoka titles and Nunito body. The cat and the X
+  are original SVGs (`components/cat-icon.jsx`, `components/mark-icon.jsx`).
+- Winning never opens a modal: `components/game/celebration.jsx` advances to the next level alone.
 - Local settings through `services/settings.js` + `useSettings(path, default)`.
 
 ## Layout

@@ -1,7 +1,7 @@
-@import '@fontsource-variable/merriweather';
-@import '@fontsource-variable/noto-sans';
+@import '@fontsource-variable/fredoka';
+@import '@fontsource-variable/nunito';
 
 @theme {
-    --font-sans: 'Noto Sans Variable', sans-serif;
-    --font-heading: 'Merriweather Variable', serif;
+    --font-sans: 'Nunito Variable', sans-serif;
+    --font-heading: 'Fredoka Variable', sans-serif;
 }

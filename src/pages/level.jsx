@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from '@tanstack/react-router';
-import { ArrowLeftIcon, CheckCircleIcon } from '@phosphor-icons/react';
+import { ArrowLeftIcon } from '@phosphor-icons/react';
 
+import { CatIcon } from '@/components/cat-icon';
 import { Board } from '@/components/game/board';
+import { Celebration } from '@/components/game/celebration';
 import { GameMessage } from '@/components/game/game-message';
 import { GameToolbar } from '@/components/game/game-toolbar';
 import { ThemeToggle } from '@/components/layout/theme-toggle';
@@ -16,14 +18,16 @@ import { Dialog } from '@/ui/dialog';
 
 const CONFIRMATIONS = {
     reset: {
-        title: '¿Reiniciar el nivel?',
+        title: '¿Limpiar el tablero?',
         description: 'Se borran todos tus gatos y marcas.',
-        action: 'Reiniciar',
+        action: 'Limpiar',
+        mood: 'open',
     },
     giveUp: {
-        title: '¿Rendirte?',
+        title: '¿Te rindes?',
         description: 'Verás la solución y el nivel no contará como resuelto.',
         action: 'Ver solución',
+        mood: 'upset',
     },
 };
 
@@ -31,9 +35,10 @@ const LevelGame = ({ level }) => {
     const navigate = useNavigate();
     const game = useGame(level);
     const [confirming, setConfirming] = useState(null);
-    const [winDismissed, setWinDismissed] = useState(game.solved);
+    // Keeps the last content on screen while the sheet animates out.
+    const [kind, setKind] = useState('reset');
     const next = findLevel(level.id + 1);
-    const confirmation = CONFIRMATIONS[confirming];
+    const confirmation = CONFIRMATIONS[kind];
 
     useEffect(() => {
         settings.set('progress.lastLevelId', level.id);
@@ -46,33 +51,36 @@ const LevelGame = ({ level }) => {
         return () => root.classList.remove('overscroll-none');
     }, []);
 
-    const goNext = () => navigate({ to: '/level/$id', params: { id: String(next.id) } });
+    const goOn = () => {
+        if (!next) return navigate({ to: '/', replace: true });
+        navigate({ to: '/level/$id', params: { id: String(next.id) }, replace: true });
+    };
 
-    const reset = () => {
-        setWinDismissed(false);
-        game.reset();
+    const ask = value => {
+        setKind(value);
+        setConfirming(value);
     };
 
     const confirm = () => {
-        if (confirming === 'reset') reset();
+        if (confirming === 'reset') game.reset();
         if (confirming === 'giveUp') game.giveUp();
         setConfirming(null);
     };
 
     return (
-        <main className='mx-auto flex min-h-dvh max-w-lg flex-col gap-4 px-2 pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(0.5rem,env(safe-area-inset-bottom))]'>
-            <header className='flex items-center gap-2'>
+        <main className='mx-auto flex min-h-dvh max-w-lg flex-col gap-4 px-2 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.5rem,env(safe-area-inset-bottom))]'>
+            <header className='flex items-center gap-2 px-1'>
                 <Button
-                    variant='ghost'
+                    variant='secondary'
                     size='icon'
                     aria-label='Volver a los niveles'
                     render={<Link to='/' />}
                     nativeButton={false}
                 >
-                    <ArrowLeftIcon />
+                    <ArrowLeftIcon weight='bold' />
                 </Button>
                 <div className='flex-1 text-center'>
-                    <h1 className='font-heading font-bold'>Nivel {level.id}</h1>
+                    <h1 className='text-2xl font-semibold'>Nivel {level.id}</h1>
                     <p className='text-xs text-muted-foreground'>
                         {level.difficulty} · {level.size} × {level.size}
                     </p>
@@ -80,52 +88,32 @@ const LevelGame = ({ level }) => {
                 <ThemeToggle />
             </header>
 
-            <div className='flex flex-1 flex-col justify-center gap-4'>
-                <GameMessage game={game} placed={catsOf(game.board).length} size={level.size} />
-                <div className='mx-auto w-full max-w-[65dvh]'>
+            <div className='flex flex-1 flex-col justify-center gap-3'>
+                {/* Fixed height, so the board does not jump when a hint shows up. */}
+                <div className='flex min-h-28 flex-col justify-center'>
+                    <GameMessage game={game} placed={catsOf(game.board).length} size={level.size} />
+                </div>
+                <div className='mx-auto w-full max-w-[max(18rem,calc(100dvh-20rem))]'>
                     <Board level={level} game={game} />
                 </div>
-                {game.solved && next && (
-                    <Button onClick={goNext}>
-                        <CheckCircleIcon weight='fill' />
-                        Siguiente nivel
-                    </Button>
-                )}
             </div>
 
-            <GameToolbar
-                game={game}
-                onReset={() => (game.solved ? reset() : setConfirming('reset'))}
-                onGiveUp={() => setConfirming('giveUp')}
-            />
+            <GameToolbar game={game} onReset={() => ask('reset')} onGiveUp={() => ask('giveUp')} />
 
             <Dialog
-                open={Boolean(confirmation)}
+                open={Boolean(confirming)}
                 onOpenChange={() => setConfirming(null)}
-                title={confirmation?.title}
-                description={confirmation?.description}
+                title={confirmation.title}
+                description={confirmation.description}
+                art={<CatIcon mood={confirmation.mood} className='size-24' />}
             >
-                <Button onClick={confirm}>{confirmation?.action}</Button>
+                <Button onClick={confirm}>{confirmation.action}</Button>
                 <Button variant='secondary' onClick={() => setConfirming(null)}>
-                    Cancelar
+                    Seguir jugando
                 </Button>
             </Dialog>
 
-            <Dialog
-                open={game.solved && !winDismissed}
-                onOpenChange={() => setWinDismissed(true)}
-                title='¡Miau! Nivel resuelto'
-                description={
-                    next
-                        ? `Completaste el nivel ${level.id}. Sigue el ${next.id}.`
-                        : 'Completaste el último nivel.'
-                }
-            >
-                {next && <Button onClick={goNext}>Siguiente nivel</Button>}
-                <Button variant='secondary' render={<Link to='/' />} nativeButton={false}>
-                    Ver niveles
-                </Button>
-            </Dialog>
+            {game.solved && <Celebration level={level} next={next} onContinue={goOn} />}
         </main>
     );
 };

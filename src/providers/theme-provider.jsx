@@ -11,7 +11,7 @@ export const ThemeProvider = ({ children }) => {
         document.documentElement.classList.toggle('light', !isDark);
         document
             .querySelector('meta[name="theme-color"]')
-            ?.setAttribute('content', isDark ? '#141218' : '#f6efe4');
+            ?.setAttribute('content', isDark ? '#22163a' : '#fbefe2');
     }, [theme]);
 
     return children;

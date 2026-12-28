@@ -23,4 +23,8 @@ const levelRoute = createRoute({
 
 const routeTree = rootRoute.addChildren([homeRoute, levelRoute]);
 
-export const router = createRouter({ routeTree, scrollRestoration: true });
+export const router = createRouter({
+    routeTree,
+    scrollRestoration: true,
+    defaultViewTransition: true,
+});
