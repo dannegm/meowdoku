@@ -24,7 +24,7 @@ const Cell = ({ cell, size, region, value, conflict, dimmed, targeted, revealed,
             data-cell={cell}
             aria-label={`Fila ${row + 1}, columna ${col + 1}, ${VALUE_LABELS[value] ?? 'vacía'}`}
             className={cn(
-                'tile relative flex min-h-0 animate-pop-in items-center justify-center rounded-(--cell-radius) bg-(--cell-color) transition-[opacity,filter,scale] duration-200 focus-visible:z-10 focus-visible:outline-3 active:scale-90',
+                'relative flex min-h-0 animate-pop-in items-center justify-center rounded-(--cell-radius) bg-(--cell-color) transition-[opacity,filter,scale] duration-200 focus-visible:z-10 focus-visible:outline-3 active:scale-90',
                 { 'opacity-30 saturate-50': dimmed, 'bg-destructive': conflict },
             )}
             style={{
@@ -34,9 +34,9 @@ const Cell = ({ cell, size, region, value, conflict, dimmed, targeted, revealed,
         >
             {value === CAT && (
                 <span
-                    className={cn('flex size-[92%] animate-cat-pop', {
+                    className={cn('flex size-[92%] animate-wiggle-in', {
                         'animate-shake': conflict,
-                        'animate-hop': solved,
+                        'animate-wiggle': solved,
                     })}
                     style={{ animationDelay: solved ? `${(row + col) * 45}ms` : undefined }}
                 >
@@ -51,7 +51,7 @@ const Cell = ({ cell, size, region, value, conflict, dimmed, targeted, revealed,
                 />
             )}
             {targeted && (
-                <span className='absolute inset-0 animate-pulse rounded-(--cell-radius) border-3 border-dashed border-white outline-2 outline-board-ink' />
+                <span className='absolute inset-0 animate-pulse rounded-(--cell-radius) bg-white/60' />
             )}
         </button>
     );
@@ -66,7 +66,7 @@ export const Board = ({ level, game }) => {
     const targets = new Set(hint?.targets);
 
     return (
-        <div data-block='Board' className='rounded-3xl bg-board p-2 shadow-xl shadow-black/30'>
+        <div data-block='Board' className='rounded-2xl bg-board p-1.5'>
             <div
                 className='grid aspect-square w-full touch-none grid-cols-(--tracks) grid-rows-(--tracks) gap-(--gap) select-none [-webkit-touch-callout:none]'
                 style={{ '--tracks': `repeat(${size}, minmax(0, 1fr))`, ...spacingOf(size) }}

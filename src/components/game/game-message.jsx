@@ -1,28 +1,10 @@
-import { PawPrintIcon, XIcon } from '@phosphor-icons/react';
+import { XIcon } from '@phosphor-icons/react';
 
 import { CatIcon } from '@/components/cat-icon';
-import { cn } from '@/helpers/utils';
+import { ColorTracker } from '@/components/game/color-tracker';
 import { Button } from '@/ui/button';
 
-const PawCounter = ({ placed, size }) => (
-    <div
-        role='status'
-        aria-label={`Gatos: ${placed} de ${size}`}
-        className='flex flex-wrap justify-center gap-0.5'
-    >
-        {Array.from({ length: size }, (_, index) => (
-            <PawPrintIcon
-                key={index}
-                weight='fill'
-                className={cn('size-5 text-muted transition-[color,scale] duration-300', {
-                    'scale-110 text-brand': index < placed,
-                })}
-            />
-        ))}
-    </div>
-);
-
-export const GameMessage = ({ game, placed, size }) => {
+export const GameMessage = ({ game, regions, found }) => {
     if (game.hint) {
         return (
             <div role='status' className='flex animate-rise items-center gap-2 px-1'>
@@ -50,5 +32,5 @@ export const GameMessage = ({ game, placed, size }) => {
         );
     }
 
-    return <PawCounter placed={placed} size={size} />;
+    return <ColorTracker regions={regions} found={found} />;
 };
