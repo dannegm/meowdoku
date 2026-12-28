@@ -38,7 +38,7 @@ changed and what to test. The owner stages and commits unless they say otherwise
   generator accepts has one solution and needs no guessing.
 - `helpers/hints.js`: hints never point at the cell where a missing cat goes.
 - Colors must work for color-blind players: `helpers/region-colors.js` recolors each level at load
-  (the color digits in `levels.json` only identify regions) and `region-borders.jsx` outlines them only when the
-  `colorblindMode` setting is on (off by default, toggled in `/settings`).
+  (the color digits in `levels.json` only identify regions) and the board spreads them apart, with rounder
+  corners, when the `colorblindMode` setting is on (off by default, toggled in `/settings`).
 - `hooks/use-board-gestures.js`: tap = X, double tap = cat, drag = paint or erase X.
 - `hooks/use-game.js`: board state (string of `.`, `x`, `c`), undo, persistence.

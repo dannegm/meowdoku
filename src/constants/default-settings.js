@@ -1,6 +1,6 @@
 export const defaultSettings = {
     theme: 'dark', // 'dark' | 'light'
-    // Outlines the color regions.
+    // Spreads the color regions apart.
     colorblindMode: false,
     // Bump the number when levels.json changes: old boards no longer match.
     progressV2: {

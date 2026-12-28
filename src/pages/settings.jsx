@@ -43,7 +43,7 @@ export const SettingsPage = () => {
                 <span className='flex flex-1 flex-col'>
                     Modo daltónico
                     <span className='text-sm text-muted-foreground'>
-                        Marca con líneas el borde de cada región de color.
+                        Separa más cada región de color.
                     </span>
                 </span>
                 <Switch checked={colorblindMode} onCheckedChange={setColorblindMode} />

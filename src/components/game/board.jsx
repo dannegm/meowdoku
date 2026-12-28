@@ -1,5 +1,4 @@
 import { BoardCat } from '@/components/game/board-cat';
-import { RegionBorders } from '@/components/game/region-borders';
 import { MarkIcon } from '@/components/mark-icon';
 import { isDarkRegion, regionColor } from '@/constants/regions';
 import { useBoardGestures } from '@/hooks/use-board-gestures';
@@ -10,12 +9,44 @@ import { cn } from '@/helpers/utils';
 const VALUE_LABELS = { [CAT]: 'gato', [MARK]: 'marcada' };
 
 // Bigger boards need thinner gaps and tighter corners.
-const spacingOf = size => ({
-    '--gap': `${Math.max(0.125, 0.5 - size * 0.025)}rem`,
-    '--cell-radius': `${Math.max(0.25, 1 - size * 0.06)}rem`,
-});
+const spacingOf = size => {
+    const gap = Math.max(0.125, 0.5 - size * 0.025);
+    const radius = Math.max(0.25, 1 - size * 0.06);
 
-const Cell = ({ cell, size, region, value, conflict, dimmed, targeted, revealed, solved }) => {
+    return {
+        '--gap': `${gap}rem`,
+        '--cell-radius': `${radius}rem`,
+        // Colorblind mode: extra room around each region and rounder region corners.
+        '--split': `${gap * 0.6}rem`,
+        '--corner': `${radius * 2.2}rem`,
+    };
+};
+
+// Sides of a cell that face another region or the edge of the board.
+const edgesOf = (size, regions, cell) => {
+    const region = regions[cell];
+    const col = cell % size;
+
+    return {
+        top: regions[cell - size] !== region,
+        bottom: regions[cell + size] !== region,
+        left: col === 0 || regions[cell - 1] !== region,
+        right: col === size - 1 || regions[cell + 1] !== region,
+    };
+};
+
+const Cell = ({
+    cell,
+    size,
+    region,
+    edges,
+    value,
+    conflict,
+    dimmed,
+    targeted,
+    revealed,
+    solved,
+}) => {
     const row = Math.floor(cell / size);
     const col = cell % size;
     const mood = (conflict && 'upset') || (solved && 'happy') || 'open';
@@ -28,6 +59,16 @@ const Cell = ({ cell, size, region, value, conflict, dimmed, targeted, revealed,
             className={cn(
                 'relative flex min-h-0 animate-pop-in items-center justify-center rounded-(--cell-radius) bg-(--cell-color) transition-[opacity,filter,scale] duration-200 focus-visible:z-10 focus-visible:outline-3 active:scale-90',
                 { 'opacity-30 saturate-50': dimmed, 'bg-destructive': conflict },
+                edges && {
+                    'mt-(--split)': edges.top,
+                    'mb-(--split)': edges.bottom,
+                    'ml-(--split)': edges.left,
+                    'mr-(--split)': edges.right,
+                    'rounded-tl-(--corner)': edges.top && edges.left,
+                    'rounded-tr-(--corner)': edges.top && edges.right,
+                    'rounded-bl-(--corner)': edges.bottom && edges.left,
+                    'rounded-br-(--corner)': edges.bottom && edges.right,
+                },
             )}
             style={{
                 '--cell-color': regionColor(region),
@@ -71,7 +112,7 @@ export const Board = ({ level, game }) => {
 
     return (
         <div data-block='Board' className='rounded-2xl bg-board p-1.5'>
-            <div className='relative' style={spacingOf(size)}>
+            <div style={spacingOf(size)}>
                 <div
                     className='grid aspect-square w-full touch-none grid-cols-(--tracks) grid-rows-(--tracks) gap-(--gap) select-none [-webkit-touch-callout:none]'
                     style={{ '--tracks': `repeat(${size}, minmax(0, 1fr))` }}
@@ -83,6 +124,7 @@ export const Board = ({ level, game }) => {
                             cell={cell}
                             size={size}
                             region={region}
+                            edges={colorblindMode ? edgesOf(size, regions, cell) : null}
                             value={revealed ? (solution.has(cell) ? CAT : MARK) : board[cell]}
                             conflict={!revealed && conflicts.has(cell)}
                             dimmed={focus.size > 0 && !focus.has(cell) && !targets.has(cell)}
@@ -92,7 +134,6 @@ export const Board = ({ level, game }) => {
                         />
                     ))}
                 </div>
-                {colorblindMode && <RegionBorders size={size} regions={regions} />}
             </div>
         </div>
     );
