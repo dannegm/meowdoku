@@ -1,6 +1,6 @@
 import { CheckIcon } from '@phosphor-icons/react';
 
-import { REGIONS, regionColor } from '@/constants/regions';
+import { REGIONS, isDarkRegion, regionColor } from '@/constants/regions';
 import { cn } from '@/helpers/utils';
 
 // One silhouette per color region; it lights up once that region has its cat.
@@ -31,7 +31,12 @@ export const ColorTracker = ({ regions, found }) => (
                         {done && (
                             <CheckIcon
                                 weight='bold'
-                                className='absolute top-2 size-3.5 animate-pop-in text-board-ink'
+                                className={cn(
+                                    'absolute top-2 size-3.5 animate-pop-in text-board-ink',
+                                    {
+                                        'text-white': isDarkRegion(region),
+                                    },
+                                )}
                             />
                         )}
                     </li>

@@ -1,6 +1,7 @@
 import { CatIcon } from '@/components/cat-icon';
+import { RegionBorders } from '@/components/game/region-borders';
 import { MarkIcon } from '@/components/mark-icon';
-import { regionColor } from '@/constants/regions';
+import { isDarkRegion, regionColor } from '@/constants/regions';
 import { useBoardGestures } from '@/hooks/use-board-gestures';
 import { CAT, MARK, conflictsOf } from '@/helpers/board';
 import { cn } from '@/helpers/utils';
@@ -46,12 +47,13 @@ const Cell = ({ cell, size, region, value, conflict, dimmed, targeted, revealed,
             {value === MARK && (
                 <MarkIcon
                     className={cn('size-3/5 text-board-ink opacity-70', {
+                        'text-white opacity-90': isDarkRegion(region),
                         'opacity-30': revealed,
                     })}
                 />
             )}
             {targeted && (
-                <span className='absolute inset-0 animate-pulse rounded-(--cell-radius) bg-white/60' />
+                <span className='absolute size-2/5 animate-pulse rounded-full bg-board-ink ring-2 ring-white' />
             )}
         </button>
     );
@@ -67,25 +69,28 @@ export const Board = ({ level, game }) => {
 
     return (
         <div data-block='Board' className='rounded-2xl bg-board p-1.5'>
-            <div
-                className='grid aspect-square w-full touch-none grid-cols-(--tracks) grid-rows-(--tracks) gap-(--gap) select-none [-webkit-touch-callout:none]'
-                style={{ '--tracks': `repeat(${size}, minmax(0, 1fr))`, ...spacingOf(size) }}
-                {...gestures}
-            >
-                {regions.map((region, cell) => (
-                    <Cell
-                        key={cell}
-                        cell={cell}
-                        size={size}
-                        region={region}
-                        value={revealed ? (solution.has(cell) ? CAT : MARK) : board[cell]}
-                        conflict={!revealed && conflicts.has(cell)}
-                        dimmed={focus.size > 0 && !focus.has(cell) && !targets.has(cell)}
-                        targeted={targets.has(cell)}
-                        revealed={revealed}
-                        solved={solved}
-                    />
-                ))}
+            <div className='relative' style={spacingOf(size)}>
+                <div
+                    className='grid aspect-square w-full touch-none grid-cols-(--tracks) grid-rows-(--tracks) gap-(--gap) select-none [-webkit-touch-callout:none]'
+                    style={{ '--tracks': `repeat(${size}, minmax(0, 1fr))` }}
+                    {...gestures}
+                >
+                    {regions.map((region, cell) => (
+                        <Cell
+                            key={cell}
+                            cell={cell}
+                            size={size}
+                            region={region}
+                            value={revealed ? (solution.has(cell) ? CAT : MARK) : board[cell]}
+                            conflict={!revealed && conflicts.has(cell)}
+                            dimmed={focus.size > 0 && !focus.has(cell) && !targets.has(cell)}
+                            targeted={targets.has(cell)}
+                            revealed={revealed}
+                            solved={solved}
+                        />
+                    ))}
+                </div>
+                <RegionBorders size={size} regions={regions} />
             </div>
         </div>
     );

@@ -1,24 +1,27 @@
-// Index = region id in levels.json. The generator spreads ids so neighbors contrast.
+// Palette tuned with helpers/color-distance.js: colors differ in lightness, not only in hue, so
+// they stay apart with color blindness too.
 export const REGIONS = [
-    { name: 'roja', hue: 20 },
-    { name: 'naranja', hue: 55 },
-    { name: 'ámbar', hue: 80 },
-    { name: 'amarilla', hue: 102 },
-    { name: 'lima', hue: 125 },
-    { name: 'verde', hue: 150 },
-    { name: 'turquesa', hue: 178 },
-    { name: 'cian', hue: 205 },
-    { name: 'celeste', hue: 232 },
-    { name: 'azul', hue: 260 },
-    { name: 'índigo', hue: 285 },
-    { name: 'morada', hue: 310 },
-    { name: 'rosa', hue: 345 },
-    { name: 'café', hue: 60, chroma: 0.05, shade: -0.14 },
-    { name: 'gris', hue: 280, chroma: 0.008, shade: 0.02 },
+    { name: 'roja', l: 0.61, c: 0.207, h: 21 },
+    { name: 'naranja', l: 0.69, c: 0.157, h: 62 },
+    { name: 'café', l: 0.45, c: 0.077, h: 62 },
+    { name: 'amarilla', l: 0.88, c: 0.179, h: 97 },
+    { name: 'crema', l: 0.9, c: 0.041, h: 90 },
+    { name: 'lima', l: 0.78, c: 0.174, h: 130 },
+    { name: 'verde', l: 0.54, c: 0.151, h: 157 },
+    { name: 'turquesa', l: 0.7, c: 0.135, h: 181 },
+    { name: 'celeste', l: 0.83, c: 0.1, h: 226 },
+    { name: 'azul', l: 0.58, c: 0.188, h: 260 },
+    { name: 'lavanda', l: 0.73, c: 0.129, h: 290 },
+    { name: 'morada', l: 0.48, c: 0.149, h: 309 },
+    { name: 'rosa', l: 0.79, c: 0.172, h: 355 },
+    { name: 'gris', l: 0.61, c: 0.014, h: 288 },
+    { name: 'blanca', l: 0.98, c: 0, h: 99 },
 ];
 
 export const regionColor = id => {
-    const { hue, chroma, shade = 0 } = REGIONS[id];
-    const chromaValue = chroma ?? 'var(--region-chroma)';
-    return `oklch(calc(var(--region-lightness) + ${shade}) ${chromaValue} ${hue})`;
+    const { l, c, h } = REGIONS[id];
+    return `oklch(${l} ${c} ${h})`;
 };
+
+// Dark regions need light marks on top.
+export const isDarkRegion = id => REGIONS[id].l < 0.66;

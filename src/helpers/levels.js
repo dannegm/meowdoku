@@ -1,3 +1,4 @@
+import { paintRegions } from '@/helpers/region-colors';
 import { createPuzzle } from '@/helpers/solver';
 import data from '@/constants/levels.json';
 
@@ -17,7 +18,7 @@ export const LEVELS = data.map(level => ({
     id: level.id,
     size: level.size,
     difficulty: difficultyOf(level.size),
-    regions: decode(level.regions),
+    regions: paintRegions(level.size, decode(level.regions)),
     solution: new Set(decode(level.solution).map((col, row) => row * level.size + col)),
 }));
 
