@@ -1,0 +1,114 @@
+import { useEffect, useRef } from 'react';
+
+import { CAT, EMPTY, MARK } from '@/helpers/board';
+
+const DOUBLE_TAP_MS = 300;
+
+const cellAt = (element, size, event) => {
+    const rect = element.getBoundingClientRect();
+    const col = Math.floor(((event.clientX - rect.left) / rect.width) * size);
+    const row = Math.floor(((event.clientY - rect.top) / rect.height) * size);
+    if (row < 0 || col < 0 || row >= size || col >= size) return null;
+    return row * size + col;
+};
+
+// Every cell crossed between two pointer samples, so fast swipes leave no gaps.
+const cellsBetween = (size, from, to) => {
+    const [fromRow, fromCol] = [Math.floor(from / size), from % size];
+    const [toRow, toCol] = [Math.floor(to / size), to % size];
+    const steps = Math.max(Math.abs(toRow - fromRow), Math.abs(toCol - fromCol));
+    return Array.from({ length: steps + 1 }, (_, i) => {
+        const ratio = steps ? i / steps : 0;
+        const row = Math.round(fromRow + (toRow - fromRow) * ratio);
+        const col = Math.round(fromCol + (toCol - fromCol) * ratio);
+        return row * size + col;
+    });
+};
+
+// Tap toggles an X, double tap toggles a cat, drag paints (or erases) X marks.
+export const useBoardGestures = ({ size, game }) => {
+    const $element = useRef(null);
+    const $gesture = useRef(null);
+    const $lastTap = useRef(null);
+
+    // touch-action covers modern browsers; iOS Safari also needs the touchmove cancelled.
+    useEffect(() => {
+        const element = $element.current;
+        const block = event => event.preventDefault();
+        element.addEventListener('touchmove', block, { passive: false });
+        return () => element.removeEventListener('touchmove', block);
+    }, []);
+
+    const onPointerDown = event => {
+        if (game.locked || $gesture.current || event.button !== 0) return;
+        const cell = cellAt($element.current, size, event);
+        if (cell === null) return;
+        $element.current.setPointerCapture(event.pointerId);
+        $gesture.current = {
+            pointerId: event.pointerId,
+            start: cell,
+            last: cell,
+            dragging: false,
+            value: game.$board.current[cell] === MARK ? EMPTY : MARK,
+        };
+    };
+
+    const onPointerMove = event => {
+        const gesture = $gesture.current;
+        if (!gesture || gesture.pointerId !== event.pointerId) return;
+        const cell = cellAt($element.current, size, event);
+        if (cell === null || cell === gesture.last) return;
+
+        if (!gesture.dragging) {
+            gesture.dragging = true;
+            $lastTap.current = null;
+            game.snapshot();
+        }
+        game.paint(cellsBetween(size, gesture.last, cell), gesture.value);
+        gesture.last = cell;
+    };
+
+    const onPointerUp = event => {
+        const gesture = $gesture.current;
+        if (!gesture || gesture.pointerId !== event.pointerId) return;
+        $gesture.current = null;
+        if (gesture.dragging) return;
+
+        const cell = gesture.start;
+        const tap = $lastTap.current;
+        if (tap?.cell === cell && event.timeStamp - tap.time < DOUBLE_TAP_MS) {
+            // The first tap already took the undo snapshot, except on a cat, which it ignores.
+            $lastTap.current = null;
+            if (tap.previous === CAT) game.snapshot();
+            game.toggleCat(cell, tap.previous);
+            return;
+        }
+
+        const previous = game.$board.current[cell];
+        $lastTap.current = { cell, time: event.timeStamp, previous };
+        // A cat ignores single taps; only a second tap removes it.
+        if (previous !== CAT) game.toggleMark(cell);
+    };
+
+    const onPointerCancel = () => ($gesture.current = null);
+
+    // Keyboard: Space marks, Enter places a cat.
+    const onKeyDown = event => {
+        const cell = Number(event.target.dataset.cell);
+        if (game.locked || Number.isNaN(cell) || !['Enter', ' '].includes(event.key)) return;
+        event.preventDefault();
+        if (event.key === ' ') return game.toggleMark(cell);
+        game.snapshot();
+        game.toggleCat(cell);
+    };
+
+    return {
+        ref: $element,
+        onPointerDown,
+        onPointerMove,
+        onPointerUp,
+        onPointerCancel,
+        onKeyDown,
+        onContextMenu: event => event.preventDefault(),
+    };
+};

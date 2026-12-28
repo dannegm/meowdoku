@@ -1,0 +1,7 @@
+@import '@fontsource-variable/merriweather';
+@import '@fontsource-variable/noto-sans';
+
+@theme {
+    --font-sans: 'Noto Sans Variable', sans-serif;
+    --font-heading: 'Merriweather Variable', serif;
+}

@@ -1,0 +1,97 @@
+import { useRef, useState } from 'react';
+
+import { CAT, EMPTY, MARK, emptyBoard, isSolved, setCells } from '@/helpers/board';
+import { getHint } from '@/helpers/hints';
+import { puzzleOf } from '@/helpers/levels';
+import { settings } from '@/services/settings';
+
+const HISTORY_LIMIT = 200;
+
+export const useGame = level => {
+    const [puzzle] = useState(() => puzzleOf(level));
+    const [board, setBoard] = useState(() => {
+        const saved = settings.get(`progress.boards.${level.id}`);
+        return saved?.length === level.size ** 2 ? saved : emptyBoard(level.size);
+    });
+    const [hint, setHint] = useState(null);
+    const [revealed, setRevealed] = useState(false);
+    const [canUndo, setCanUndo] = useState(false);
+
+    // Gestures fire faster than renders, so the refs are the source of truth.
+    const $board = useRef(board);
+    const $history = useRef([]);
+
+    const solved = isSolved(puzzle, board);
+    const locked = solved || revealed;
+
+    const commit = next => {
+        $board.current = next;
+        setBoard(next);
+        setHint(current => (current?.targets.some(cell => next[cell] === EMPTY) ? current : null));
+        settings.set(`progress.boards.${level.id}`, next);
+        if (isSolved(puzzle, next)) settings.set(`progress.completed.${level.id}`, true);
+    };
+
+    const snapshot = () => {
+        $history.current = [...$history.current.slice(-HISTORY_LIMIT), $board.current];
+        setCanUndo(true);
+    };
+
+    const paint = (cells, value) => {
+        const targets = cells.filter(cell => $board.current[cell] !== CAT);
+        if (targets.every(cell => $board.current[cell] === value)) return;
+        commit(setCells($board.current, targets, value));
+    };
+
+    const toggleMark = cell => {
+        const current = $board.current[cell];
+        if (current === CAT) return;
+        snapshot();
+        commit(setCells($board.current, [cell], current === MARK ? EMPTY : MARK));
+    };
+
+    const toggleCat = (cell, previous = $board.current[cell]) => {
+        commit(setCells($board.current, [cell], previous === CAT ? EMPTY : CAT));
+    };
+
+    const undo = () => {
+        const previous = $history.current.pop();
+        if (previous === undefined) return;
+        setCanUndo($history.current.length > 0);
+        commit(previous);
+    };
+
+    const reset = () => {
+        $history.current = [];
+        setCanUndo(false);
+        setRevealed(false);
+        commit(emptyBoard(level.size));
+    };
+
+    const askHint = () => setHint(getHint(puzzle, level.solution, $board.current));
+
+    const giveUp = () => {
+        setHint(null);
+        setRevealed(true);
+    };
+
+    return {
+        puzzle,
+        board,
+        $board,
+        hint,
+        solved,
+        revealed,
+        locked,
+        canUndo,
+        snapshot,
+        paint,
+        toggleMark,
+        toggleCat,
+        undo,
+        reset,
+        askHint,
+        giveUp,
+        closeHint: () => setHint(null),
+    };
+};

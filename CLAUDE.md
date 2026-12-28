@@ -1,0 +1,34 @@
+# CLAUDE.md
+
+## What meowdoku is
+
+Mobile-first logic puzzle: one cat per row, column and color region; cats never touch, not even
+diagonally. 100 levels from 5×5 to 15×15. Spanish UI (tú-form, never voseo), English code. Vite +
+React SPA on Vercel, installable PWA, dark mode by default. Progress is local only (`localStorage`).
+
+## Commands
+
+pnpm, Node 24: `pnpm dev`, `pnpm build`, `pnpm preview`, `pnpm format`, `pnpm levels` (regenerates
+`src/constants/levels.json`; deterministic, and changing it invalidates saved progress).
+
+## Development process
+
+The owner tests manually: never self-verify (no builds, tests, browsers or screenshots). State what
+changed and what to test. The owner stages and commits unless they say otherwise for a given task.
+
+## Conventions
+
+- Plain JS/JSX, `export const`, kebab-case files, `@/` alias, `$` prefix for refs.
+- `cn()` with objects (no ternaries or template-literal classes), runtime values through CSS vars,
+  `size-X` for squares, semantic color tokens, `data-block` on important blocks.
+- Base UI primitives in `src/ui/`, Phosphor icons, TanStack Router (code-based).
+- Local settings through `services/settings.js` + `useSettings(path, default)`.
+
+## Layout
+
+- `helpers/solver.js`: deduction engine, shared by `scripts/generate-levels.mjs` and the hints. It
+  must stay import-free so Node can load it. Every deduction is sound, so each level that the
+  generator accepts has one solution and needs no guessing.
+- `helpers/hints.js`: hints never point at the cell where a missing cat goes.
+- `hooks/use-board-gestures.js`: tap = X, double tap = cat, drag = paint or erase X.
+- `hooks/use-game.js`: board state (string of `.`, `x`, `c`), undo, persistence.
