@@ -8,7 +8,7 @@ const TYPE_NAMES = {
     region: { one: 'la región', many: 'las regiones' },
 };
 
-const nameOf = unit => (unit.type === 'region' ? REGIONS[unit.index].name : `${unit.index + 1}`);
+const nameOf = unit => (unit.type === 'region' ? REGIONS[unit.color].name : `${unit.index + 1}`);
 
 const listOf = items =>
     items.length === 1 ? items[0] : `${items.slice(0, -1).join(', ')} y ${items.at(-1)}`;

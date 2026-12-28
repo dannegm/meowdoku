@@ -28,7 +28,11 @@ export const createPuzzle = (size, regions) => {
         for (let index = 0; index < size; index++) units[type].push({ type, index, cells: [] });
     });
 
-    const puzzle = { size, regions, units };
+    // Level region ids are color indexes (0-14), so they are renumbered to 0..size-1 here.
+    const colors = [...new Set(regions)];
+    units.region.forEach(unit => (unit.color = colors[unit.index]));
+
+    const puzzle = { size, regions: regions.map(color => colors.indexOf(color)), units };
     for (let cell = 0; cell < total; cell++) {
         UNIT_TYPES.forEach(type => units[type][unitIndexOf(puzzle, type, cell)].cells.push(cell));
     }
