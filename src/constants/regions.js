@@ -2,7 +2,7 @@
 // they stay apart with color blindness too.
 // No red on purpose: on a game board it reads as an error.
 export const REGIONS = [
-    { name: 'marina', l: 0.36, c: 0.09, h: 240 },
+    { name: 'menta', l: 0.92, c: 0.19, h: 140 },
     { name: 'naranja', l: 0.69, c: 0.157, h: 62 },
     { name: 'café', l: 0.45, c: 0.077, h: 62 },
     { name: 'amarilla', l: 0.88, c: 0.179, h: 97 },
