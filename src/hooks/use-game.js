@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 
-import { CAT, EMPTY, MARK, emptyBoard, isSolved, setCells } from '@/helpers/board';
+import { CAT, EMPTY, MARK, emptyBoard, foundRegions, isSolved, setCells } from '@/helpers/board';
 import { getHint } from '@/helpers/hints';
 import { puzzleOf } from '@/helpers/levels';
 import { settings } from '@/services/settings';
@@ -14,6 +14,10 @@ export const useGame = level => {
         const usable = saved?.length === level.size ** 2 && !isSolved(puzzle, saved);
         return usable ? saved : emptyBoard(level.size);
     });
+    const [found, setFound] = useState(() => {
+        const saved = settings.get(`progress.found.${level.id}`, []);
+        return foundRegions(puzzle, level.regions, board, saved);
+    });
     const [hint, setHint] = useState(null);
     const [revealed, setRevealed] = useState(false);
     const [canUndo, setCanUndo] = useState(false);
@@ -21,6 +25,7 @@ export const useGame = level => {
     // Gestures fire faster than renders, so the refs are the source of truth.
     const $board = useRef(board);
     const $history = useRef([]);
+    const $found = useRef(found);
 
     const solved = isSolved(puzzle, board);
     const locked = solved || revealed;
@@ -29,7 +34,10 @@ export const useGame = level => {
         $board.current = next;
         setBoard(next);
         setHint(current => (current?.targets.some(cell => next[cell] === EMPTY) ? current : null));
+        $found.current = foundRegions(puzzle, level.regions, next, $found.current);
+        setFound($found.current);
         const won = isSolved(puzzle, next);
+        settings.set(`progress.found.${level.id}`, won ? [] : $found.current);
         settings.set(`progress.boards.${level.id}`, won ? emptyBoard(level.size) : next);
         if (won) settings.set(`progress.completed.${level.id}`, true);
     };
@@ -82,6 +90,7 @@ export const useGame = level => {
     return {
         puzzle,
         board,
+        found,
         $board,
         hint,
         solved,

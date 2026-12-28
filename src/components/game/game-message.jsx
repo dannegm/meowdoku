@@ -4,7 +4,7 @@ import { CatIcon } from '@/components/cat-icon';
 import { ColorTracker } from '@/components/game/color-tracker';
 import { Button } from '@/ui/button';
 
-export const GameMessage = ({ game, regions, found }) => {
+export const GameMessage = ({ game, regions }) => {
     if (game.hint) {
         return (
             <div role='status' className='flex animate-rise items-center gap-2 px-1'>
@@ -32,5 +32,5 @@ export const GameMessage = ({ game, regions, found }) => {
         );
     }
 
-    return <ColorTracker regions={regions} found={found} />;
+    return <ColorTracker regions={regions} found={game.found} />;
 };

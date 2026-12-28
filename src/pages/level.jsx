@@ -9,7 +9,6 @@ import { GameMessage } from '@/components/game/game-message';
 import { GameToolbar } from '@/components/game/game-toolbar';
 import { ThemeToggle } from '@/components/layout/theme-toggle';
 import { useGame } from '@/hooks/use-game';
-import { catsOf, conflictsOf } from '@/helpers/board';
 import { findLevel } from '@/helpers/levels';
 import { NotFoundPage } from '@/pages/not-found';
 import { settings } from '@/services/settings';
@@ -39,12 +38,6 @@ const LevelGame = ({ level }) => {
     const [kind, setKind] = useState('reset');
     const next = findLevel(level.id + 1);
     const confirmation = CONFIRMATIONS[kind];
-    const conflicts = conflictsOf(game.puzzle, game.board);
-    const found = new Set(
-        catsOf(game.board)
-            .filter(cat => !conflicts.has(cat))
-            .map(cat => level.regions[cat]),
-    );
 
     useEffect(() => {
         settings.set('progress.lastLevelId', level.id);
@@ -97,7 +90,7 @@ const LevelGame = ({ level }) => {
             {/* Equal rows above and below keep the board centered and still when a hint shows. */}
             <div className='grid flex-1 grid-cols-1 grid-rows-[1fr_auto_1fr] gap-3'>
                 <div className='flex flex-col justify-center'>
-                    <GameMessage game={game} regions={level.regions} found={found} />
+                    <GameMessage game={game} regions={level.regions} />
                 </div>
                 <div className='mx-auto w-full max-w-[max(19rem,calc(100dvh-25rem))]'>
                     <Board level={level} game={game} />
