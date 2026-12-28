@@ -15,7 +15,7 @@ export const LogoCat = () => {
         >
             {/* The key restarts the wiggle for every new cat. */}
             <span key={cat.id} className='flex animate-wiggle-in'>
-                <CatIcon cat={cat} className='size-20 animate-float' />
+                <CatIcon cat={cat} className='size-16 animate-float' />
             </span>
         </button>
     );

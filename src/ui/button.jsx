@@ -10,6 +10,7 @@ const buttonVariants = cva(
             variant: {
                 default: 'bg-brand text-brand-foreground',
                 secondary: 'bg-card text-foreground',
+                destructive: 'bg-destructive text-white',
             },
             size: {
                 default: 'h-13 px-6 text-lg [&_svg]:size-6',

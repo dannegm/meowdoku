@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { PawPrintIcon, PlayIcon } from '@phosphor-icons/react';
+import { GearSixIcon, PawPrintIcon, PlayIcon } from '@phosphor-icons/react';
 
 import { LevelCard } from '@/components/levels/level-card';
 import { LogoCat } from '@/components/layout/logo-cat';
@@ -22,7 +22,7 @@ export const HomePage = () => {
 
     return (
         <main className='mx-auto flex max-w-lg flex-col gap-4 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-32'>
-            <header className='flex items-center gap-3'>
+            <header className='flex items-center gap-2'>
                 <LogoCat />
                 <div className='flex-1'>
                     <h1 className='text-3xl font-semibold'>meowdoku</h1>
@@ -32,6 +32,15 @@ export const HomePage = () => {
                     </p>
                 </div>
                 <ThemeToggle />
+                <Button
+                    variant='secondary'
+                    size='icon'
+                    aria-label='Ajustes'
+                    render={<Link to='/settings' />}
+                    nativeButton={false}
+                >
+                    <GearSixIcon weight='fill' />
+                </Button>
             </header>
 
             <span className='h-1.5 shrink-0 overflow-hidden rounded-full bg-muted'>

@@ -4,6 +4,7 @@ import { ThemeProvider } from '@/providers/theme-provider';
 import { HomePage } from '@/pages/home';
 import { LevelPage } from '@/pages/level';
 import { NotFoundPage } from '@/pages/not-found';
+import { SettingsPage } from '@/pages/settings';
 
 const rootRoute = createRootRoute({
     component: () => (
@@ -21,7 +22,13 @@ const levelRoute = createRoute({
     component: LevelPage,
 });
 
-const routeTree = rootRoute.addChildren([homeRoute, levelRoute]);
+const settingsRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/settings',
+    component: SettingsPage,
+});
+
+const routeTree = rootRoute.addChildren([homeRoute, levelRoute, settingsRoute]);
 
 export const router = createRouter({
     routeTree,

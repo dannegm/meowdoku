@@ -1,6 +1,6 @@
 export const defaultSettings = {
     theme: 'dark', // 'dark' | 'light'
-    // Outlines the color regions. No UI yet.
+    // Outlines the color regions.
     colorblindMode: false,
     progress: {
         // { [levelId]: true }
