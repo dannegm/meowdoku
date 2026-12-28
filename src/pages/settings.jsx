@@ -11,12 +11,12 @@ import { Switch } from '@/ui/switch';
 
 export const SettingsPage = () => {
     const [colorblindMode, setColorblindMode] = useSettings('colorblindMode', false);
-    const [progress, setProgress] = useSettings('progress', defaultSettings.progress);
+    const [progress, setProgress] = useSettings('progressV2', defaultSettings.progressV2);
     const [confirming, setConfirming] = useState(false);
     const done = Object.keys(progress.completed).length;
 
     const resetProgress = () => {
-        setProgress(defaultSettings.progress);
+        setProgress(defaultSettings.progressV2);
         setConfirming(false);
     };
 

@@ -16,7 +16,7 @@ const nextLevel = ({ completed, lastLevelId }) => {
 };
 
 export const HomePage = () => {
-    const [progress] = useSettings('progress', defaultSettings.progress);
+    const [progress] = useSettings('progressV2', defaultSettings.progressV2);
     const done = Object.keys(progress.completed).length;
     const resume = nextLevel(progress);
 

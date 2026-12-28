@@ -10,12 +10,12 @@ const HISTORY_LIMIT = 200;
 export const useGame = level => {
     const [puzzle] = useState(() => puzzleOf(level));
     const [board, setBoard] = useState(() => {
-        const saved = settings.get(`progress.boards.${level.id}`);
+        const saved = settings.get(`progressV2.boards.${level.id}`);
         const usable = saved?.length === level.size ** 2 && !isSolved(puzzle, saved);
         return usable ? saved : emptyBoard(level.size);
     });
     const [found, setFound] = useState(() => {
-        const saved = settings.get(`progress.found.${level.id}`, []);
+        const saved = settings.get(`progressV2.found.${level.id}`, []);
         return foundRegions(puzzle, level.regions, board, saved);
     });
     const [hint, setHint] = useState(null);
@@ -37,9 +37,9 @@ export const useGame = level => {
         $found.current = foundRegions(puzzle, level.regions, next, $found.current);
         setFound($found.current);
         const won = isSolved(puzzle, next);
-        settings.set(`progress.found.${level.id}`, won ? [] : $found.current);
-        settings.set(`progress.boards.${level.id}`, won ? emptyBoard(level.size) : next);
-        if (won) settings.set(`progress.completed.${level.id}`, true);
+        settings.set(`progressV2.found.${level.id}`, won ? [] : $found.current);
+        settings.set(`progressV2.boards.${level.id}`, won ? emptyBoard(level.size) : next);
+        if (won) settings.set(`progressV2.completed.${level.id}`, true);
     };
 
     const snapshot = () => {

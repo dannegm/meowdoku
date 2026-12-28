@@ -49,6 +49,11 @@ export const createPuzzle = (size, regions) => {
         }
         return list;
     });
+    puzzle.sees = puzzle.seen.map(list => {
+        const flags = new Uint8Array(total);
+        list.forEach(cell => (flags[cell] = 1));
+        return flags;
+    });
 
     return puzzle;
 };
@@ -105,7 +110,7 @@ const findBlocking = (puzzle, state) => {
             target =>
                 state.candidates[target] &&
                 !cells.includes(target) &&
-                cells.every(cell => puzzle.seen[target].includes(cell)),
+                cells.every(cell => puzzle.sees[target][cell]),
         );
         if (targets.length) return { kind: 'block', units: [unit], targets };
     }
@@ -187,12 +192,14 @@ const STEP_WEIGHTS = { shadow: 0, single: 1, confine: 2, block: 3 };
 
 export const solve = puzzle => {
     const state = createState(puzzle);
+    const used = {};
     let score = 0;
 
     while (true) {
         const step = findStep(puzzle, state);
         if (!step) break;
         applyStep(state, step);
+        used[step.kind] = (used[step.kind] ?? 0) + 1;
         score += STEP_WEIGHTS[step.kind] ?? 2 + step.size * 2;
     }
 
@@ -202,5 +209,6 @@ export const solve = puzzle => {
         pending: puzzle.size - state.cats.size + open,
         state,
         score,
+        used,
     };
 };

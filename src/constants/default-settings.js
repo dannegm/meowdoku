@@ -2,7 +2,8 @@ export const defaultSettings = {
     theme: 'dark', // 'dark' | 'light'
     // Outlines the color regions.
     colorblindMode: false,
-    progress: {
+    // Bump the number when levels.json changes: old boards no longer match.
+    progressV2: {
         // { [levelId]: true }
         completed: {},
         // In-progress boards, { [levelId]: string } with one of . x c per cell.

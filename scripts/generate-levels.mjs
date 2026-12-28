@@ -3,20 +3,23 @@ import { writeFileSync } from 'node:fs';
 
 import { createPuzzle, solve } from '../src/helpers/solver.js';
 
+// Per size: how many levels, free (single cell) regions allowed, smallest and largest region, and
+// the least number of non-trivial deductions a level must ask for.
 const PLAN = [
-    [5, 8],
-    [6, 10],
-    [7, 10],
-    [8, 10],
-    [9, 10],
-    [10, 10],
-    [11, 10],
-    [12, 9],
-    [13, 8],
-    [14, 8],
-    [15, 7],
+    { size: 5, count: 8, singles: 2, min: 1, max: 10, hard: 0 },
+    { size: 6, count: 10, singles: 1, min: 1, max: 12, hard: 2 },
+    { size: 7, count: 10, singles: 1, min: 1, max: 14, hard: 3 },
+    { size: 8, count: 10, singles: 1, min: 1, max: 17, hard: 4 },
+    { size: 9, count: 10, singles: 0, min: 2, max: 19, hard: 5 },
+    { size: 10, count: 10, singles: 0, min: 2, max: 21, hard: 6 },
+    { size: 11, count: 10, singles: 0, min: 2, max: 24, hard: 7 },
+    { size: 12, count: 9, singles: 0, min: 2, max: 27, hard: 8 },
+    { size: 13, count: 8, singles: 0, min: 2, max: 30, hard: 9 },
+    { size: 14, count: 8, singles: 0, min: 2, max: 34, hard: 10 },
+    { size: 15, count: 7, singles: 0, min: 2, max: 38, hard: 11 },
 ];
-const HUES = 15;
+// Extra candidates per size, so the easiest ones can be dropped.
+const SURPLUS = 1.6;
 
 let seed = 20261228;
 const random = () => {
@@ -63,12 +66,12 @@ const randomSolution = size => {
     return cols;
 };
 
-// Flood fill from every cat. Very uneven growth rates leave some tiny regions,
-// which gives the player (and the solver) a place to start.
+// Flood fill from every cat, favoring the smaller regions so sizes stay close.
 const growRegions = (size, cats) => {
     const regions = Array(size * size).fill(-1);
     cats.forEach((cell, region) => (regions[cell] = region));
-    const weights = cats.map(() => random() ** 3 + 0.01);
+    const speed = cats.map(() => 0.5 + random());
+    const areas = cats.map(() => 1);
     let remaining = size * size - size;
 
     while (remaining > 0) {
@@ -79,13 +82,26 @@ const growRegions = (size, cats) => {
                 if (regions[next] !== -1) frontier.push([cell, regions[next]]);
             });
         });
-        let roll = random() * frontier.reduce((sum, [, region]) => sum + weights[region], 0);
+        const weight = ([, region]) => speed[region] / areas[region];
+        let roll = random() * frontier.reduce((sum, item) => sum + weight(item), 0);
         const [cell, region] =
-            frontier.find(([, region]) => (roll -= weights[region]) <= 0) ?? frontier.at(-1);
+            frontier.find(item => (roll -= weight(item)) <= 0) ?? frontier.at(-1);
         regions[cell] = region;
+        areas[region]++;
         remaining--;
     }
     return regions;
+};
+
+// How far a board is from the shape rules; 0 means it follows them.
+const shapeError = (rules, regions) => {
+    const areas = Array(rules.size).fill(0);
+    regions.forEach(region => areas[region]++);
+    const singles = areas.filter(area => area === 1).length;
+    return areas.reduce(
+        (sum, area) => sum + Math.max(0, rules.min - area) + Math.max(0, area - rules.max),
+        Math.max(0, singles - rules.singles),
+    );
 };
 
 const isConnectedWithout = (size, regions, removed) => {
@@ -133,70 +149,55 @@ const evaluate = (size, regions) => {
     return { ...result, focus };
 };
 
-const buildLevel = size => {
+const hardSteps = used => (used.confine ?? 0) + (used.block ?? 0) + (used.set ?? 0);
+
+const buildLevel = rules => {
+    const { size } = rules;
     while (true) {
         const cols = randomSolution(size);
         const catCells = new Set(cols.map((col, row) => row * size + col));
         let regions = growRegions(size, [...catCells]);
+        let error = shapeError(rules, regions);
         let current = evaluate(size, regions);
         let stale = 0;
 
-        while (!current.solved && stale < 250) {
+        while ((!current.solved || error) && stale < 600) {
             const next = mutate(size, regions, catCells, current.focus);
             if (!next) break;
+            const nextError = shapeError(rules, next);
+            // Never make the shapes worse.
+            if (nextError > error) {
+                stale++;
+                continue;
+            }
             const result = evaluate(size, next);
-            stale = result.pending < current.pending ? 0 : stale + 1;
-            if (result.pending <= current.pending) {
+            const better = nextError < error || result.pending < current.pending;
+            stale = better ? 0 : stale + 1;
+            if (nextError < error || result.pending <= current.pending) {
                 regions = next;
+                error = nextError;
                 current = result;
             }
         }
 
-        if (current.solved) return { size, regions, cols, score: current.score };
+        if (current.solved && !error && hardSteps(current.used) >= rules.hard) {
+            return { size, regions, cols, score: current.score };
+        }
     }
-};
-
-// Region ids double as color indexes: spread them so neighbors get distant hues.
-const assignColors = (size, regions) => {
-    const borders = Array.from({ length: size }, () => new Set());
-    regions.forEach((region, cell) => {
-        neighbors(size, cell).forEach(next => {
-            if (regions[next] !== region) borders[region].add(regions[next]);
-        });
-    });
-
-    const colors = Array(size).fill(null);
-    const order = [...Array(size).keys()].sort((a, b) => borders[b].size - borders[a].size);
-    order.forEach(region => {
-        const free = shuffle([...Array(HUES).keys()]).filter(color => !colors.includes(color));
-        const distance = color =>
-            Math.min(
-                HUES,
-                ...[...borders[region]]
-                    .filter(other => colors[other] !== null)
-                    .map(other => {
-                        const gap = Math.abs(colors[other] - color);
-                        return Math.min(gap, HUES - gap);
-                    }),
-            );
-        colors[region] = free.reduce((best, color) =>
-            distance(color) > distance(best) ? color : best,
-        );
-    });
-    return regions.map(region => colors[region]);
 };
 
 const encode = values => values.map(value => value.toString(16)).join('');
 
 const levels = [];
-PLAN.forEach(([size, count]) => {
-    const batch = Array.from({ length: count }, () => buildLevel(size));
-    batch.sort((a, b) => a.score - b.score);
-    batch.forEach(level => {
+PLAN.forEach(rules => {
+    const { size, count } = rules;
+    const candidates = Array.from({ length: Math.ceil(count * SURPLUS) }, () => buildLevel(rules));
+    candidates.sort((a, b) => a.score - b.score);
+    candidates.slice(-count).forEach(level => {
         levels.push({
             id: levels.length + 1,
             size,
-            regions: encode(assignColors(size, level.regions)),
+            regions: encode(level.regions),
             solution: encode(level.cols),
         });
     });

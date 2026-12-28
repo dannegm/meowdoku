@@ -9,7 +9,8 @@ React SPA on Vercel, installable PWA, dark mode by default. Progress is local on
 ## Commands
 
 pnpm, Node 24: `pnpm dev`, `pnpm build`, `pnpm preview`, `pnpm format`, `pnpm levels` (regenerates
-`src/constants/levels.json`; deterministic, and changing it invalidates saved progress).
+`src/constants/levels.json`; deterministic, and changing it invalidates saved progress: bump the `progressV2` key). Difficulty
+rules per size (region shapes, minimum hard deductions) live in `scripts/generate-levels.mjs`.
 
 ## Development process
 
