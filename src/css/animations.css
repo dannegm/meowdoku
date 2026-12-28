@@ -7,7 +7,7 @@
     --animate-wiggle: wiggle 1s ease-in-out infinite;
     --animate-float: float 3s ease-in-out infinite;
     --animate-blink: blink 4s infinite;
-    --animate-confetti: confetti 2.6s cubic-bezier(0.2, 0.6, 0.6, 1) forwards;
+    --animate-burst: burst 2.25s ease-out infinite backwards;
     --animate-countdown: countdown linear forwards;
 
     @keyframes pop-in {
@@ -74,13 +74,19 @@
             transform: scaleY(0.1);
         }
     }
-    @keyframes confetti {
-        from {
-            transform: translate(0, -10vh) rotate(0);
+    @keyframes burst {
+        0% {
+            opacity: 1;
+            transform: translate(0, 0) scale(0.3);
         }
-        to {
+        35% {
+            opacity: 1;
+            transform: translate(var(--x), var(--y)) rotate(calc(var(--spin) / 2)) scale(1);
+        }
+        80%,
+        100% {
             opacity: 0;
-            transform: translate(var(--drift), 100vh) rotate(var(--spin));
+            transform: translate(var(--x), calc(var(--y) + 7rem)) rotate(var(--spin)) scale(0.8);
         }
     }
     @keyframes countdown {

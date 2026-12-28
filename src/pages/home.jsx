@@ -1,8 +1,8 @@
 import { Link } from '@tanstack/react-router';
 import { PawPrintIcon, PlayIcon } from '@phosphor-icons/react';
 
-import { CatIcon } from '@/components/cat-icon';
 import { LevelCard } from '@/components/levels/level-card';
+import { LogoCat } from '@/components/layout/logo-cat';
 import { ThemeToggle } from '@/components/layout/theme-toggle';
 import { defaultSettings } from '@/constants/default-settings';
 import { useSettings } from '@/hooks/use-settings';
@@ -23,7 +23,7 @@ export const HomePage = () => {
     return (
         <main className='mx-auto flex max-w-lg flex-col gap-4 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-32'>
             <header className='flex items-center gap-3'>
-                <CatIcon className='size-20 shrink-0 animate-float' />
+                <LogoCat />
                 <div className='flex-1'>
                     <h1 className='text-3xl font-semibold'>meowdoku</h1>
                     <p className='flex items-center gap-1 text-sm text-muted-foreground'>

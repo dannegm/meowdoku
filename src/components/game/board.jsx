@@ -1,4 +1,4 @@
-import { CatIcon } from '@/components/cat-icon';
+import { BoardCat } from '@/components/game/board-cat';
 import { RegionBorders } from '@/components/game/region-borders';
 import { MarkIcon } from '@/components/mark-icon';
 import { isDarkRegion, regionColor } from '@/constants/regions';
@@ -36,13 +36,13 @@ const Cell = ({ cell, size, region, value, conflict, dimmed, targeted, revealed,
         >
             {value === CAT && (
                 <span
-                    className={cn('flex size-[92%] animate-wiggle-in', {
+                    className={cn('flex size-[83%] animate-wiggle-in', {
                         'animate-shake': conflict,
                         'animate-wiggle': solved,
                     })}
                     style={{ animationDelay: solved ? `${(row + col) * 45}ms` : undefined }}
                 >
-                    <CatIcon mood={mood} className='size-full' />
+                    <BoardCat region={region} mood={mood} className='size-full' />
                 </span>
             )}
             {value === MARK && (

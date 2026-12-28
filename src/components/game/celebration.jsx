@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link } from '@tanstack/react-router';
+import { SquaresFourIcon } from '@phosphor-icons/react';
 
 import { CatIcon } from '@/components/cat-icon';
 import { Confetti } from '@/components/effects/confetti';
+import { Button } from '@/ui/button';
 
 // Lets the board cats hop on their own before the banner covers them.
 const REVEAL_MS = 900;
@@ -55,9 +57,10 @@ export const Celebration = ({ level, next, onContinue }) => {
                             />
                         </span>
                     </button>
-                    <Link to='/' className='p-3 text-sm text-muted-foreground underline'>
+                    <Button variant='secondary' render={<Link to='/' />} nativeButton={false}>
+                        <SquaresFourIcon weight='fill' />
                         Ver niveles
-                    </Link>
+                    </Button>
                 </div>
             )}
         </>
