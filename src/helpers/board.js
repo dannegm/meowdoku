@@ -18,11 +18,11 @@ export const conflictsOf = (puzzle, board) => {
     return new Set(cats.filter(cat => cats.some(other => puzzle.seen[cat].includes(other))));
 };
 
-// Regions with a rule-abiding cat, keeping the order in which they were found.
-export const foundRegions = (puzzle, regions, board, previous) => {
+// Regions whose cat is in the right place and breaks no rule, in the order they were found.
+export const foundRegions = (puzzle, { regions, solution }, board, previous) => {
     const conflicts = conflictsOf(puzzle, board);
     const current = catsOf(board)
-        .filter(cat => !conflicts.has(cat))
+        .filter(cat => solution.has(cat) && !conflicts.has(cat))
         .map(cat => regions[cat]);
 
     return [

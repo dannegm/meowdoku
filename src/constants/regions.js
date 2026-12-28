@@ -1,7 +1,8 @@
 // Palette tuned with helpers/color-distance.js: colors differ in lightness, not only in hue, so
 // they stay apart with color blindness too.
+// No red on purpose: on a game board it reads as an error.
 export const REGIONS = [
-    { name: 'roja', l: 0.61, c: 0.207, h: 21 },
+    { name: 'marina', l: 0.36, c: 0.09, h: 240 },
     { name: 'naranja', l: 0.69, c: 0.157, h: 62 },
     { name: 'café', l: 0.45, c: 0.077, h: 62 },
     { name: 'amarilla', l: 0.88, c: 0.179, h: 97 },

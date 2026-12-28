@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { CAT, EMPTY, MARK, emptyBoard, foundRegions, isSolved, setCells } from '@/helpers/board';
 import { getHint } from '@/helpers/hints';
@@ -16,7 +16,7 @@ export const useGame = level => {
     });
     const [found, setFound] = useState(() => {
         const saved = settings.get(`progressV2.found.${level.id}`, []);
-        return foundRegions(puzzle, level.regions, board, saved);
+        return foundRegions(puzzle, level, board, saved);
     });
     const [hint, setHint] = useState(null);
     const [revealed, setRevealed] = useState(false);
@@ -30,16 +30,42 @@ export const useGame = level => {
     const solved = isSolved(puzzle, board);
     const locked = solved || revealed;
 
+    const [summary, setSummary] = useState(null);
+    const $elapsed = useRef(settings.get(`progressV2.elapsed.${level.id}`, 0));
+
+    const keepTime = seconds => {
+        $elapsed.current = seconds;
+        settings.set(`progressV2.elapsed.${level.id}`, seconds);
+    };
+
+    // Seconds spent playing: stops once the level is over or the app is in the background.
+    useEffect(() => {
+        if (locked) return;
+        const timer = setInterval(() => {
+            if (document.visibilityState === 'visible') keepTime($elapsed.current + 1);
+        }, 1000);
+        return () => clearInterval(timer);
+    }, [locked]);
+
+    const finish = () => {
+        const time = Math.max(1, $elapsed.current);
+        const previousBest = settings.get(`progressV2.best.${level.id}`, null);
+        setSummary({ time, previousBest });
+        settings.set(`progressV2.best.${level.id}`, Math.min(time, previousBest ?? time));
+        settings.set(`progressV2.completed.${level.id}`, true);
+        keepTime(0);
+    };
+
     const commit = next => {
         $board.current = next;
         setBoard(next);
         setHint(current => (current?.targets.some(cell => next[cell] === EMPTY) ? current : null));
-        $found.current = foundRegions(puzzle, level.regions, next, $found.current);
+        $found.current = foundRegions(puzzle, level, next, $found.current);
         setFound($found.current);
         const won = isSolved(puzzle, next);
         settings.set(`progressV2.found.${level.id}`, won ? [] : $found.current);
         settings.set(`progressV2.boards.${level.id}`, won ? emptyBoard(level.size) : next);
-        if (won) settings.set(`progressV2.completed.${level.id}`, true);
+        if (won) finish();
     };
 
     const snapshot = () => {
@@ -76,6 +102,8 @@ export const useGame = level => {
     const reset = () => {
         $history.current = [];
         setCanUndo(false);
+        // Starting over after seeing the solution also restarts the clock.
+        if (revealed) keepTime(0);
         setRevealed(false);
         commit(emptyBoard(level.size));
     };
@@ -94,6 +122,7 @@ export const useGame = level => {
         $board,
         hint,
         solved,
+        summary,
         revealed,
         locked,
         canUndo,

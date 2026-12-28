@@ -27,7 +27,8 @@ changed and what to test. The owner stages and commits unless they say otherwise
   `css/animations.css` (reduced motion is honored), Fredoka titles and Nunito body. The cat and the X
   are original SVGs (`components/cat-icon.jsx`, `components/mark-icon.jsx`). The 15 cat coats live
   in `constants/cats.js`; `helpers/cats.js` only offers a tile the cats that contrast with it.
-- Winning never opens a modal: `components/game/celebration.jsx` advances to the next level alone.
+- Winning shows `components/game/celebration.jsx` (time summary); the player decides when to move on.
+- No red on the board or in the palette; broken rules are drawn with stripes and an upset cat.
 - Local settings through `services/settings.js` + `useSettings(path, default)` (ported from
   `../tabs`). In the console: `settings.set('colorblindMode', true)`.
 

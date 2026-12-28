@@ -51,7 +51,6 @@ const LevelGame = ({ level }) => {
     }, []);
 
     const goOn = () => {
-        if (!next) return navigate({ to: '/', replace: true });
         navigate({ to: '/level/$id', params: { id: String(next.id) }, replace: true });
     };
 
@@ -112,7 +111,9 @@ const LevelGame = ({ level }) => {
                 </Button>
             </Dialog>
 
-            {game.solved && <Celebration level={level} next={next} onContinue={goOn} />}
+            {game.solved && (
+                <Celebration level={level} next={next} summary={game.summary} onContinue={goOn} />
+            )}
         </main>
     );
 };
