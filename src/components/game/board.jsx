@@ -100,33 +100,38 @@ export const Board = ({ level, game }) => {
     const targets = new Set(hint?.targets);
 
     return (
-        <div data-block='Board' className='rounded-2xl bg-board p-1.5'>
-            <div style={spacingOf(size)}>
-                <div
-                    className='grid aspect-square w-full touch-none grid-cols-(--tracks) grid-rows-(--tracks) gap-(--gap) select-none [-webkit-touch-callout:none]'
-                    style={{ '--tracks': `repeat(${size}, minmax(0, 1fr))` }}
-                    {...gestures}
-                >
-                    {regions.map((region, cell) => (
-                        <Cell
-                            key={cell}
-                            cell={cell}
-                            size={size}
-                            region={region}
-                            edges={colorblindMode ? edgesOf(size, regions, cell) : null}
-                            value={revealed ? (solution.has(cell) ? CAT : MARK) : board[cell]}
-                            wrong={
-                                !revealed &&
-                                board[cell] === CAT &&
-                                (conflicts.has(cell) || !solution.has(cell))
-                            }
-                            dimmed={focus.size > 0 && !focus.has(cell) && !targets.has(cell)}
-                            targeted={targets.has(cell)}
-                            revealed={revealed}
-                            solved={solved}
-                        />
-                    ))}
-                </div>
+        // The frame follows the corner cells: their radius plus the padding around them.
+        <div
+            data-block='Board'
+            className={cn('rounded-[calc(var(--cell-radius)+0.375rem)] bg-board p-1.5', {
+                'rounded-[calc(var(--corner)+var(--split)+0.375rem)]': colorblindMode,
+            })}
+            style={spacingOf(size)}
+        >
+            <div
+                className='grid aspect-square w-full touch-none grid-cols-(--tracks) grid-rows-(--tracks) gap-(--gap) select-none [-webkit-touch-callout:none]'
+                style={{ '--tracks': `repeat(${size}, minmax(0, 1fr))` }}
+                {...gestures}
+            >
+                {regions.map((region, cell) => (
+                    <Cell
+                        key={cell}
+                        cell={cell}
+                        size={size}
+                        region={region}
+                        edges={colorblindMode ? edgesOf(size, regions, cell) : null}
+                        value={revealed ? (solution.has(cell) ? CAT : MARK) : board[cell]}
+                        wrong={
+                            !revealed &&
+                            board[cell] === CAT &&
+                            (conflicts.has(cell) || !solution.has(cell))
+                        }
+                        dimmed={focus.size > 0 && !focus.has(cell) && !targets.has(cell)}
+                        targeted={targets.has(cell)}
+                        revealed={revealed}
+                        solved={solved}
+                    />
+                ))}
             </div>
         </div>
     );

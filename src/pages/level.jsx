@@ -91,7 +91,7 @@ const LevelGame = ({ level }) => {
                 <div className='flex flex-1 basis-0 flex-col justify-center'>
                     <GameMessage game={game} regions={level.regions} />
                 </div>
-                <div className='mx-auto w-full max-w-[max(19rem,calc(100dvh-19.5rem))]'>
+                <div className='mx-auto w-full max-w-[max(19rem,calc(100dvh-16rem))]'>
                     <Board level={level} game={game} />
                 </div>
                 <div className='flex-1 basis-0' />

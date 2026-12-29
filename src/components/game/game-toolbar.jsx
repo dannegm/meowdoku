@@ -8,7 +8,7 @@ import {
 import { Button } from '@/ui/button';
 
 export const GameToolbar = ({ game, onReset, onGiveUp }) => (
-    <div data-block='GameToolbar' className='flex gap-3 px-1 pb-2'>
+    <div data-block='GameToolbar' className='flex gap-3 pb-2'>
         <Button
             variant='secondary'
             size='stacked'
