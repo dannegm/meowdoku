@@ -66,8 +66,8 @@ const LevelGame = ({ level }) => {
     };
 
     return (
-        <main className='mx-auto flex min-h-dvh max-w-lg flex-col gap-4 px-2 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.5rem,env(safe-area-inset-bottom))]'>
-            <header className='flex items-center gap-2 px-1'>
+        <main className='mx-auto flex min-h-dvh max-w-lg flex-col gap-4 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.5rem,env(safe-area-inset-bottom))]'>
+            <header className='flex items-center gap-2'>
                 <Button
                     variant='secondary'
                     size='icon'
@@ -86,14 +86,15 @@ const LevelGame = ({ level }) => {
                 <ThemeToggle />
             </header>
 
-            {/* Equal rows above and below keep the board centered and still when a hint shows. */}
-            <div className='grid flex-1 grid-cols-1 grid-rows-[1fr_auto_1fr] gap-3'>
-                <div className='flex flex-col justify-center'>
+            {/* The spaces above and below center the board; the lower one gives way to a long hint. */}
+            <div className='flex flex-1 flex-col gap-3'>
+                <div className='flex flex-1 basis-0 flex-col justify-center'>
                     <GameMessage game={game} regions={level.regions} />
                 </div>
-                <div className='mx-auto w-full max-w-[max(19rem,calc(100dvh-25rem))]'>
+                <div className='mx-auto w-full max-w-[max(19rem,calc(100dvh-19.5rem))]'>
                     <Board level={level} game={game} />
                 </div>
+                <div className='flex-1 basis-0' />
             </div>
 
             <GameToolbar game={game} onReset={() => ask('reset')} onGiveUp={() => ask('giveUp')} />
