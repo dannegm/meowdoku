@@ -23,7 +23,8 @@ export const DailyCard = ({ done = {} }) => {
             <span className='flex flex-1 flex-col'>
                 <span className='font-heading text-lg font-semibold'>Nivel diario</span>
                 <span className='text-sm text-muted-foreground'>
-                    {level.size} × {level.size} · {level.difficulty}
+                    {level.size} × {level.size} ·{' '}
+                    <span className={level.tone}>{level.difficulty}</span>
                 </span>
                 {streak > 0 && (
                     <span className='flex items-center gap-1 text-sm'>

@@ -1,5 +1,6 @@
-// Builds src/constants/levels.json. Deterministic: the same seed yields the same levels.
-import { writeFileSync } from 'node:fs';
+// Builds src/constants/levels.json, or with --daily src/constants/daily-levels.json.
+// Deterministic: the same seed yields the same levels.
+import { readFileSync, writeFileSync } from 'node:fs';
 
 import { createPuzzle, solve } from '../src/helpers/solver.js';
 
@@ -18,10 +19,25 @@ const PLAN = [
     { size: 14, count: 8, singles: 0, min: 2, max: 34, hard: 10 },
     { size: 15, count: 7, singles: 0, min: 2, max: 38, hard: 11 },
 ];
+// Daily levels per size, a leap year in total. They follow the same rules as the numbered ones.
+const DAILY_COUNTS = {
+    5: 20,
+    6: 30,
+    7: 40,
+    8: 44,
+    9: 44,
+    10: 44,
+    11: 40,
+    12: 34,
+    13: 28,
+    14: 24,
+    15: 18,
+};
+const DAILY = process.argv.includes('--daily');
 // Extra candidates per size, so the easiest ones can be dropped.
 const SURPLUS = 1.6;
 
-let seed = 20261228;
+let seed = DAILY ? 20270101 : 20261228;
 const random = () => {
     seed = (seed + 0x6d2b79f5) | 0;
     let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
@@ -188,23 +204,92 @@ const buildLevel = rules => {
 
 const encode = values => values.map(value => value.toString(16)).join('');
 
-const levels = [];
-PLAN.forEach(rules => {
-    const { size, count } = rules;
-    const candidates = Array.from({ length: Math.ceil(count * SURPLUS) }, () => buildLevel(rules));
-    candidates.sort((a, b) => a.score - b.score);
-    candidates.slice(-count).forEach(level => {
-        levels.push({
-            id: levels.length + 1,
-            size,
-            regions: encode(level.regions),
-            solution: encode(level.cols),
-        });
-    });
-    console.log(`${size}x${size}: ${count} levels (${levels.length} total)`);
-});
+const fileOf = name => new URL(`../src/constants/${name}`, import.meta.url);
 
-writeFileSync(
-    new URL('../src/constants/levels.json', import.meta.url),
-    `[\n${levels.map(level => `    ${JSON.stringify(level)}`).join(',\n')}\n]\n`,
-);
+const save = (name, entries) =>
+    writeFileSync(
+        fileOf(name),
+        `[\n${entries.map(entry => `    ${JSON.stringify(entry)}`).join(',\n')}\n]\n`,
+    );
+
+// The same for a board and for any rotation or mirror of it.
+const shapeKey = (size, regions) => {
+    const end = size - 1;
+    const turns = [
+        (r, c) => [r, c],
+        (r, c) => [r, end - c],
+        (r, c) => [end - r, c],
+        (r, c) => [end - r, end - c],
+        (r, c) => [c, r],
+        (r, c) => [c, end - r],
+        (r, c) => [end - c, r],
+        (r, c) => [end - c, end - r],
+    ];
+    const keys = turns.map(turn => {
+        const moved = [];
+        regions.forEach((region, cell) => {
+            const [row, col] = turn(Math.floor(cell / size), cell % size);
+            moved[row * size + col] = region;
+        });
+        // Region numbers don't matter, only which cells go together.
+        const labels = new Map();
+        return moved
+            .map(region => labels.get(region) ?? labels.set(region, labels.size).get(region))
+            .join();
+    });
+    return keys.sort()[0];
+};
+
+const buildNumbered = () => {
+    const levels = [];
+    PLAN.forEach(rules => {
+        const { size, count } = rules;
+        const candidates = Array.from({ length: Math.ceil(count * SURPLUS) }, () =>
+            buildLevel(rules),
+        );
+        candidates.sort((a, b) => a.score - b.score);
+        candidates.slice(-count).forEach(level => {
+            levels.push({
+                id: levels.length + 1,
+                size,
+                regions: encode(level.regions),
+                solution: encode(level.cols),
+            });
+        });
+        console.log(`${size}x${size}: ${count} levels (${levels.length} total)`);
+    });
+    save('levels.json', levels);
+};
+
+const buildDaily = () => {
+    const numbered = JSON.parse(readFileSync(fileOf('levels.json'), 'utf8'));
+    const used = new Set(
+        numbered.map(({ size, regions }) =>
+            shapeKey(
+                size,
+                [...regions].map(char => parseInt(char, 16)),
+            ),
+        ),
+    );
+    const levels = [];
+
+    PLAN.forEach(rules => {
+        const { size } = rules;
+        let missing = DAILY_COUNTS[size];
+        while (missing) {
+            const level = buildLevel(rules);
+            const key = shapeKey(size, level.regions);
+            if (used.has(key)) continue;
+            used.add(key);
+            levels.push({ size, regions: encode(level.regions), solution: encode(level.cols) });
+            missing--;
+        }
+        console.log(`${size}x${size}: ${DAILY_COUNTS[size]} daily levels (${levels.length} total)`);
+    });
+
+    // Mixes the difficulties along the calendar.
+    save('daily-levels.json', shuffle(levels));
+};
+
+if (DAILY) buildDaily();
+else buildNumbered();

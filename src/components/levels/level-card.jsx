@@ -12,7 +12,7 @@ export const LevelCard = ({ level, completed, stars, current, delay }) => (
         data-block='LevelCard'
         aria-label={`Nivel ${level.id}, ${level.difficulty}${completed ? ', completado' : ''}`}
         className={cn(
-            'relative flex animate-rise flex-col gap-1 rounded-2xl p-1.5 transition-[scale] outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95',
+            'relative flex animate-rise flex-col gap-1 rounded-xl p-1.5 transition-[scale] outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95',
             { 'bg-card': current },
         )}
         style={{ animationDelay: `${delay}ms` }}
@@ -20,7 +20,6 @@ export const LevelCard = ({ level, completed, stars, current, delay }) => (
         <LevelPreview level={level} />
         <span className='flex flex-col items-center leading-tight'>
             <span className='font-heading text-lg font-semibold'>{level.id}</span>
-            <span className='text-xs text-muted-foreground'>{level.difficulty}</span>
             <Stars value={stars} className='pt-1' />
         </span>
         {completed && (

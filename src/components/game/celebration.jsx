@@ -36,7 +36,7 @@ const TimeSummary = ({ time, previousBest }) => {
     );
 };
 
-export const Celebration = ({ level, next, summary, onContinue }) => {
+export const Celebration = ({ level, next, random, summary, onContinue }) => {
     const [visible, setVisible] = useState(false);
 
     useEffect(() => {
@@ -85,7 +85,7 @@ export const Celebration = ({ level, next, summary, onContinue }) => {
                     <div className='flex w-full max-w-xs flex-col gap-3'>
                         {next && (
                             <Button autoFocus onClick={onContinue}>
-                                Siguiente nivel
+                                {random ? 'Otro al azar' : 'Siguiente nivel'}
                                 <ArrowRightIcon weight='bold' />
                             </Button>
                         )}

@@ -44,8 +44,11 @@ changed and what to test. The owner stages and commits unless they say otherwise
 - `hooks/use-board-gestures.js`: tap = X, double tap = cat, drag = paint or erase X.
 - `hooks/use-game.js`: board state (string of `.`, `x`, `c`), undo, persistence, stars and the
   `autoMark` setting.
-- `helpers/daily.js`: the daily level is a 7×7 to 11×11 level rotated or mirrored, chosen by the
-  local date; it records in `progressV2.daily`, not in `completed`.
+- `helpers/daily.js`: daily levels come from `constants/daily-levels.json` (366 of any size, none a
+  turn or mirror of a numbered one; `pnpm levels:daily`), chosen by the local date; they record in
+  `progressV2.daily`, not in `completed`.
+- Random mode is `/level/$id?random=true`: the next level is another draw among the 100.
+- Each difficulty has a color (`tone` in `helpers/levels.js`, `--tier-*` in the theme).
 - `helpers/stars.js`: 3 stars, minus one for hint or solution seen and one for going over `parTime`.
 - `helpers/backup.js`: progress export and import (import merges, never removes). Keep its `KEY` in
   step with the progress key.

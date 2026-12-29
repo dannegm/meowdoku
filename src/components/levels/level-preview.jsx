@@ -14,7 +14,11 @@ export const LevelPreview = ({ level }) => {
     });
 
     return (
-        <span className='block rounded-xl bg-board p-1'>
+        // The frame follows the corner tiles, which get smaller as the board grows.
+        <span
+            className='block rounded-[calc(0.25rem+1.4rem/var(--size))] bg-board p-1'
+            style={{ '--size': level.size }}
+        >
             <svg
                 viewBox={`0 0 ${level.size} ${level.size}`}
                 className='aspect-square w-full'

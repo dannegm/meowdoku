@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from '@tanstack/react-router';
+import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router';
 import { ArrowLeftIcon } from '@phosphor-icons/react';
 
 import { CatIcon } from '@/components/cat-icon';
@@ -9,7 +9,7 @@ import { GameMessage } from '@/components/game/game-message';
 import { GameToolbar } from '@/components/game/game-toolbar';
 import { ThemeToggle } from '@/components/layout/theme-toggle';
 import { useGame } from '@/hooks/use-game';
-import { findLevel } from '@/helpers/levels';
+import { findLevel, randomLevelId } from '@/helpers/levels';
 import { NotFoundPage } from '@/pages/not-found';
 import { settings } from '@/services/settings';
 import { Button } from '@/ui/button';
@@ -30,13 +30,15 @@ const CONFIRMATIONS = {
     },
 };
 
-export const LevelGame = ({ level }) => {
+export const LevelGame = ({ level, random = false }) => {
     const navigate = useNavigate();
     const game = useGame(level);
     const [confirming, setConfirming] = useState(null);
     // Keeps the last content on screen while the sheet animates out.
     const [kind, setKind] = useState('reset');
-    const next = level.date ? null : findLevel(level.id + 1);
+    // In random mode the next level is another draw, kept while the win screen is up.
+    const [drawn] = useState(() => (random ? randomLevelId(level.id) : level.id + 1));
+    const next = level.date ? null : findLevel(drawn);
     const confirmation = CONFIRMATIONS[kind];
 
     useEffect(() => {
@@ -51,7 +53,12 @@ export const LevelGame = ({ level }) => {
     }, []);
 
     const goOn = () => {
-        navigate({ to: '/level/$id', params: { id: String(next.id) }, replace: true });
+        navigate({
+            to: '/level/$id',
+            params: { id: String(next.id) },
+            search: random ? { random: true } : {},
+            replace: true,
+        });
     };
 
     const ask = value => {
@@ -82,7 +89,8 @@ export const LevelGame = ({ level }) => {
                         {level.date ? 'Nivel diario' : `Nivel ${level.id}`}
                     </h1>
                     <p className='text-xs text-muted-foreground'>
-                        {level.difficulty} · {level.size} × {level.size}
+                        <span className={level.tone}>{level.difficulty}</span> · {level.size} ×{' '}
+                        {level.size}
                     </p>
                 </div>
                 <ThemeToggle />
@@ -115,7 +123,13 @@ export const LevelGame = ({ level }) => {
             </Dialog>
 
             {game.solved && (
-                <Celebration level={level} next={next} summary={game.summary} onContinue={goOn} />
+                <Celebration
+                    level={level}
+                    next={next}
+                    random={random}
+                    summary={game.summary}
+                    onContinue={goOn}
+                />
             )}
         </main>
     );
@@ -123,8 +137,9 @@ export const LevelGame = ({ level }) => {
 
 export const LevelPage = () => {
     const { id } = useParams({ from: '/level/$id' });
+    const { random } = useSearch({ from: '/level/$id' });
     const level = findLevel(id);
 
     if (!level) return <NotFoundPage />;
-    return <LevelGame key={level.id} level={level} />;
+    return <LevelGame key={level.id} level={level} random={random} />;
 };

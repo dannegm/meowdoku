@@ -15,6 +15,11 @@
     --color-success-foreground: var(--success-foreground);
     --color-board: var(--board);
     --color-board-ink: var(--board-ink);
+    --color-tier-basic: var(--tier-basic);
+    --color-tier-easy: var(--tier-easy);
+    --color-tier-medium: var(--tier-medium);
+    --color-tier-hard: var(--tier-hard);
+    --color-tier-expert: var(--tier-expert);
 }
 
 :root {
@@ -32,6 +37,11 @@
     --success-foreground: oklch(0.22 0.06 150);
     --board: oklch(0.86 0.045 60);
     --board-ink: oklch(0.25 0.07 310);
+    --tier-basic: oklch(0.52 0.14 150);
+    --tier-easy: oklch(0.52 0.14 240);
+    --tier-medium: oklch(0.55 0.12 85);
+    --tier-hard: oklch(0.56 0.16 50);
+    --tier-expert: oklch(0.52 0.2 320);
 }
 
 .dark {
@@ -49,6 +59,11 @@
     --success-foreground: oklch(0.22 0.06 150);
     --board: oklch(0.13 0.035 295);
     --board-ink: oklch(0.2 0.06 300);
+    --tier-basic: oklch(0.82 0.17 150);
+    --tier-easy: oklch(0.8 0.11 235);
+    --tier-medium: oklch(0.88 0.16 95);
+    --tier-hard: oklch(0.76 0.16 50);
+    --tier-expert: oklch(0.75 0.17 320);
 }
 
 @layer base {

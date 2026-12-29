@@ -20,6 +20,7 @@ const homeRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', comp
 const levelRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: '/level/$id',
+    validateSearch: search => (search.random ? { random: true } : {}),
     component: LevelPage,
 });
 
