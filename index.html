@@ -12,6 +12,44 @@
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-title" content="Meowdoku" />
         <title>Meowdoku</title>
+        <script>
+            // If the app never shows up, say why on screen: phones have no console at hand.
+            (() => {
+                const errors = [];
+                const note = text => errors.push(String(text).slice(0, 600));
+
+                // Capture phase: a script or stylesheet that fails to load does not bubble.
+                addEventListener(
+                    'error',
+                    event => {
+                        const file = event.target?.src || event.target?.href;
+                        if (file) return note(`No cargó: ${file}`);
+                        note(`${event.message}\n${event.error?.stack ?? ''}`);
+                    },
+                    true,
+                );
+                addEventListener('unhandledrejection', event =>
+                    note(`${event.reason}\n${event.reason?.stack ?? ''}`),
+                );
+
+                setTimeout(() => {
+                    if (document.getElementById('root')?.innerText.trim()) return;
+
+                    const report = document.createElement('pre');
+                    report.style.cssText =
+                        'position:fixed;inset:0;z-index:999;margin:0;padding:4rem 1rem;overflow:auto;' +
+                        'white-space:pre-wrap;word-break:break-word;background:#22163a;color:#fff;font-size:12px';
+                    report.textContent = [
+                        'Meowdoku no pudo arrancar. Toma una captura de esta pantalla.',
+                        location.href,
+                        navigator.userAgent,
+                        `Service worker: ${navigator.serviceWorker?.controller ? 'sí' : 'no'}`,
+                        ...(errors.length ? errors : ['Sin errores registrados.']),
+                    ].join('\n\n');
+                    document.body.append(report);
+                }, 6000);
+            })();
+        </script>
     </head>
     <body>
         <div id="root"></div>

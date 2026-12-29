@@ -1,7 +1,7 @@
 {
     "name": "meowdoku",
     "private": true,
-    "version": "0.6.6",
+    "version": "0.6.7",
     "type": "module",
     "packageManager": "pnpm@12.16.1",
     "scripts": {
