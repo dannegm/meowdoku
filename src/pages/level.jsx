@@ -30,18 +30,18 @@ const CONFIRMATIONS = {
     },
 };
 
-const LevelGame = ({ level }) => {
+export const LevelGame = ({ level }) => {
     const navigate = useNavigate();
     const game = useGame(level);
     const [confirming, setConfirming] = useState(null);
     // Keeps the last content on screen while the sheet animates out.
     const [kind, setKind] = useState('reset');
-    const next = findLevel(level.id + 1);
+    const next = level.date ? null : findLevel(level.id + 1);
     const confirmation = CONFIRMATIONS[kind];
 
     useEffect(() => {
-        settings.set('progressV2.lastLevelId', level.id);
-    }, [level.id]);
+        if (!level.date) settings.set('progressV2.lastLevelId', level.id);
+    }, [level.id, level.date]);
 
     // Blocks pull-to-refresh and rubber banding while a board is on screen.
     useEffect(() => {
@@ -78,7 +78,9 @@ const LevelGame = ({ level }) => {
                     <ArrowLeftIcon weight='bold' />
                 </Button>
                 <div className='flex-1 text-center'>
-                    <h1 className='text-2xl font-semibold'>Nivel {level.id}</h1>
+                    <h1 className='text-2xl font-semibold'>
+                        {level.date ? 'Nivel diario' : `Nivel ${level.id}`}
+                    </h1>
                     <p className='text-xs text-muted-foreground'>
                         {level.difficulty} · {level.size} × {level.size}
                     </p>

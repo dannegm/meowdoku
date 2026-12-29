@@ -1,19 +1,53 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { ArrowLeftIcon, TrashIcon } from '@phosphor-icons/react';
+import {
+    ArrowLeftIcon,
+    DownloadSimpleIcon,
+    TrashIcon,
+    UploadSimpleIcon,
+} from '@phosphor-icons/react';
 
 import { CatIcon } from '@/components/cat-icon';
 import { defaultSettings } from '@/constants/default-settings';
 import { useSettings } from '@/hooks/use-settings';
+import { mergeBackup, saveBackup } from '@/helpers/backup';
 import { Button } from '@/ui/button';
 import { Dialog } from '@/ui/dialog';
 import { Switch } from '@/ui/switch';
+
+const Toggle = ({ label, description, ...props }) => (
+    <label data-block='Toggle' className='flex items-center gap-4 rounded-2xl bg-card p-4'>
+        <span className='flex flex-1 flex-col'>
+            {label}
+            <span className='text-sm text-muted-foreground'>{description}</span>
+        </span>
+        <Switch {...props} />
+    </label>
+);
 
 export const SettingsPage = () => {
     const [colorblindMode, setColorblindMode] = useSettings('colorblindMode', false);
     const [progress, setProgress] = useSettings('progressV2', defaultSettings.progressV2);
     const [confirming, setConfirming] = useState(false);
     const done = Object.keys(progress.completed).length;
+    const [autoMark, setAutoMark] = useSettings('autoMark', false);
+    const [restored, setRestored] = useState(null);
+    const $file = useRef(null);
+
+    const restore = async event => {
+        const input = event.target;
+        const file = input.files[0];
+        if (!file) return;
+
+        try {
+            setProgress(mergeBackup(progress, await file.text()));
+            setRestored('Listo: tu avance quedó restaurado.');
+        } catch {
+            setRestored('Ese archivo no es un respaldo de Meowdoku.');
+        }
+        // Lets the same file be chosen again.
+        input.value = '';
+    };
 
     const resetProgress = () => {
         setProgress(defaultSettings.progressV2);
@@ -36,18 +70,50 @@ export const SettingsPage = () => {
                 <span className='size-11' />
             </header>
 
-            <label
-                data-block='ColorblindSetting'
-                className='flex items-center gap-4 rounded-2xl bg-card p-4'
+            <Toggle
+                label='Modo daltónico'
+                description='Separa más cada región de color.'
+                checked={colorblindMode}
+                onCheckedChange={setColorblindMode}
+            />
+            <Toggle
+                label='Marcado automático'
+                description='Al poner un gato correcto, marca con X lo que descarta.'
+                checked={autoMark}
+                onCheckedChange={setAutoMark}
+            />
+
+            <section
+                data-block='BackupSetting'
+                className='flex flex-col gap-3 rounded-2xl bg-card p-4'
             >
-                <span className='flex flex-1 flex-col'>
-                    Modo daltónico
+                <p className='flex flex-col'>
+                    Respaldo
                     <span className='text-sm text-muted-foreground'>
-                        Separa más cada región de color.
+                        Guarda tu avance en un archivo para recuperarlo aquí o en otro dispositivo.
                     </span>
-                </span>
-                <Switch checked={colorblindMode} onCheckedChange={setColorblindMode} />
-            </label>
+                </p>
+                <Button onClick={() => saveBackup(progress)}>
+                    <DownloadSimpleIcon weight='bold' />
+                    Exportar avance
+                </Button>
+                <Button onClick={() => $file.current.click()}>
+                    <UploadSimpleIcon weight='bold' />
+                    Importar avance
+                </Button>
+                <input
+                    ref={$file}
+                    type='file'
+                    accept='.json,application/json'
+                    className='hidden'
+                    onChange={restore}
+                />
+                {restored && (
+                    <p role='status' className='text-sm'>
+                        {restored}
+                    </p>
+                )}
+            </section>
 
             <section
                 data-block='ProgressSetting'

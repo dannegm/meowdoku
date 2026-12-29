@@ -1,8 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { CAT, EMPTY, MARK, emptyBoard, foundRegions, isSolved, setCells } from '@/helpers/board';
+import {
+    CAT,
+    EMPTY,
+    MARK,
+    conflictsOf,
+    emptyBoard,
+    foundRegions,
+    isSolved,
+    setCells,
+} from '@/helpers/board';
 import { getHint } from '@/helpers/hints';
 import { puzzleOf } from '@/helpers/levels';
+import { starsFor } from '@/helpers/stars';
 import { settings } from '@/services/settings';
 
 const HISTORY_LIMIT = 200;
@@ -47,12 +57,34 @@ export const useGame = level => {
         return () => clearInterval(timer);
     }, [locked]);
 
+    // The daily level keeps its own record, apart from the numbered ones.
+    const record = (time, stars) => {
+        if (level.date) {
+            const path = `progressV2.daily.done.${level.date}`;
+            const previous = settings.get(path);
+            settings.set(path, {
+                time: Math.min(time, previous?.time ?? time),
+                stars: Math.max(stars, previous?.stars ?? stars),
+            });
+            return previous?.time ?? null;
+        }
+
+        const previousBest = settings.get(`progressV2.best.${level.id}`, null);
+        const previousStars = settings.get(`progressV2.stars.${level.id}`, 0);
+        settings.set(`progressV2.best.${level.id}`, Math.min(time, previousBest ?? time));
+        settings.set(`progressV2.stars.${level.id}`, Math.max(stars, previousStars));
+        settings.set(`progressV2.completed.${level.id}`, true);
+        return previousBest;
+    };
+
+    const markHinted = value => settings.set(`progressV2.hinted.${level.id}`, value);
+
     const finish = () => {
         const time = Math.max(1, $elapsed.current);
-        const previousBest = settings.get(`progressV2.best.${level.id}`, null);
-        setSummary({ time, previousBest });
-        settings.set(`progressV2.best.${level.id}`, Math.min(time, previousBest ?? time));
-        settings.set(`progressV2.completed.${level.id}`, true);
+        const hinted = settings.get(`progressV2.hinted.${level.id}`, false);
+        const stars = starsFor({ size: level.size, time, hinted });
+        setSummary({ time, stars, previousBest: record(time, stars) });
+        markHinted(false);
         keepTime(0);
     };
 
@@ -86,10 +118,19 @@ export const useGame = level => {
         commit(setCells($board.current, [cell], current === MARK ? EMPTY : MARK));
     };
 
+    // With the setting on, a correct cat crosses out everything it rules out.
+    const withAutoMarks = (next, cat) => {
+        const correct = level.solution.has(cat) && !conflictsOf(puzzle, next).has(cat);
+        if (!correct || !settings.get('autoMark', false)) return next;
+        const free = puzzle.seen[cat].filter(cell => next[cell] === EMPTY);
+        return setCells(next, free, MARK);
+    };
+
     const toggleCat = (cell, previous = $board.current[cell]) => {
         // Short buzz on phones that support it.
         navigator.vibrate?.(previous === CAT ? 10 : 25);
-        commit(setCells($board.current, [cell], previous === CAT ? EMPTY : CAT));
+        const next = setCells($board.current, [cell], previous === CAT ? EMPTY : CAT);
+        commit(previous === CAT ? next : withAutoMarks(next, cell));
     };
 
     const undo = () => {
@@ -108,9 +149,13 @@ export const useGame = level => {
         commit(emptyBoard(level.size));
     };
 
-    const askHint = () => setHint(getHint(puzzle, level.solution, $board.current));
+    const askHint = () => {
+        markHinted(true);
+        setHint(getHint(puzzle, level.solution, $board.current));
+    };
 
     const giveUp = () => {
+        markHinted(true);
         setHint(null);
         setRevealed(true);
     };

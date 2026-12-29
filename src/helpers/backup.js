@@ -1,0 +1,77 @@
+const APP = 'meowdoku';
+// Must follow the progress key in the settings: other keys mean other boards.
+const KEY = 'progressV2';
+
+const isObject = value => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+
+// Keeps only the entries with the expected shape: the file comes from outside.
+const pick = (value, isValid) =>
+    Object.fromEntries(
+        Object.entries(isObject(value) ? value : {}).filter(
+            ([key, item]) => !key.includes('.') && isValid(item),
+        ),
+    );
+
+const isNumber = value => Number.isFinite(value) && value >= 0;
+const isStars = value => [1, 2, 3].includes(value);
+
+const combine = (mine, theirs, choose) => {
+    const result = { ...theirs, ...mine };
+    Object.keys(mine).forEach(key => {
+        if (key in theirs) result[key] = choose(mine[key], theirs[key]);
+    });
+    return result;
+};
+
+export const serializeBackup = progress => JSON.stringify({ app: APP, key: KEY, progress });
+
+// Adds the backup to what is already here: nothing gets lost by restoring.
+export const mergeBackup = (current, text) => {
+    const data = JSON.parse(text);
+    if (data?.app !== APP || data.key !== KEY || !isObject(data.progress)) {
+        throw new Error('Not a meowdoku backup');
+    }
+
+    const incoming = data.progress;
+    const merge = (name, isValid, choose = mine => mine) =>
+        combine(current[name] ?? {}, pick(incoming[name], isValid), choose);
+
+    return {
+        ...current,
+        completed: merge('completed', value => value === true),
+        best: merge('best', isNumber, Math.min),
+        stars: merge('stars', isStars, Math.max),
+        elapsed: merge('elapsed', isNumber),
+        boards: merge('boards', value => typeof value === 'string' && /^[.xc]+$/.test(value)),
+        found: merge('found', value => Array.isArray(value) && value.every(isNumber)),
+        hinted: merge('hinted', value => value === true),
+        daily: {
+            done: combine(
+                current.daily?.done ?? {},
+                pick(incoming.daily?.done, item => isNumber(item?.time) && isStars(item?.stars)),
+                mine => mine,
+            ),
+        },
+        lastLevelId:
+            current.lastLevelId ?? (isNumber(incoming.lastLevelId) ? incoming.lastLevelId : null),
+    };
+};
+
+// Phones offer the share sheet (also inside the installed app); elsewhere the file downloads.
+export const saveBackup = async progress => {
+    const file = new File([serializeBackup(progress)], 'meowdoku-avance.json', {
+        type: 'application/json',
+    });
+
+    if (navigator.canShare?.({ files: [file] })) {
+        // Closing the share sheet rejects; there is nothing to do about it.
+        await navigator.share({ files: [file] }).catch(() => {});
+        return;
+    }
+
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(file);
+    link.download = file.name;
+    link.click();
+    URL.revokeObjectURL(link.href);
+};

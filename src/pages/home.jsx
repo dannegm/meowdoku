@@ -1,12 +1,14 @@
 import { Link } from '@tanstack/react-router';
-import { GearSixIcon, PawPrintIcon, PlayIcon } from '@phosphor-icons/react';
+import { GearSixIcon, PawPrintIcon, PlayIcon, StarIcon } from '@phosphor-icons/react';
 
+import { DailyCard } from '@/components/levels/daily-card';
 import { LevelCard } from '@/components/levels/level-card';
 import { LogoCat } from '@/components/layout/logo-cat';
 import { ThemeToggle } from '@/components/layout/theme-toggle';
 import { defaultSettings } from '@/constants/default-settings';
 import { useSettings } from '@/hooks/use-settings';
 import { LEVELS, LEVEL_GROUPS } from '@/helpers/levels';
+import { starsOf } from '@/helpers/stars';
 import { Button } from '@/ui/button';
 
 // The last level played if still unsolved; otherwise the first unsolved one.
@@ -19,6 +21,7 @@ export const HomePage = () => {
     const [progress] = useSettings('progressV2', defaultSettings.progressV2);
     const done = Object.keys(progress.completed).length;
     const resume = nextLevel(progress);
+    const stars = LEVELS.reduce((total, level) => total + starsOf(progress, level), 0);
 
     return (
         <main className='mx-auto flex max-w-lg flex-col gap-4 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-32'>
@@ -29,6 +32,8 @@ export const HomePage = () => {
                     <p className='flex items-center gap-1 text-sm text-muted-foreground'>
                         <PawPrintIcon weight='fill' className='size-4 text-brand' />
                         {done} de {LEVELS.length} resueltos
+                        <StarIcon weight='fill' className='ml-2 size-4 text-brand' />
+                        {stars}
                     </p>
                 </div>
                 <ThemeToggle />
@@ -55,6 +60,8 @@ export const HomePage = () => {
                 para poner un gato.
             </p>
 
+            <DailyCard done={progress.daily?.done} />
+
             {LEVEL_GROUPS.map(group => (
                 <section key={group.size} className='flex flex-col gap-3 pt-4'>
                     <h2 className='flex items-baseline justify-between text-lg font-semibold'>
@@ -69,6 +76,7 @@ export const HomePage = () => {
                                 key={level.id}
                                 level={level}
                                 completed={Boolean(progress.completed[level.id])}
+                                stars={starsOf(progress, level)}
                                 current={level.id === resume?.id}
                                 delay={index * 40}
                             />

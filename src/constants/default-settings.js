@@ -2,6 +2,8 @@ export const defaultSettings = {
     theme: 'dark', // 'dark' | 'light'
     // Spreads the color regions apart.
     colorblindMode: false,
+    // Fills with X everything a correct cat rules out.
+    autoMark: false,
     // Bump the number when levels.json changes: old boards no longer match.
     progressV2: {
         // { [levelId]: true }
@@ -13,6 +15,11 @@ export const defaultSettings = {
         // Seconds spent on each unfinished level, and the best time of each solved one.
         elapsed: {},
         best: {},
+        // Stars of each solved level, and the unfinished ones where a hint or the solution was seen.
+        stars: {},
+        hinted: {},
+        // Daily levels solved: { done: { [YYYY-MM-DD]: { time, stars } } }
+        daily: { done: {} },
         lastLevelId: null,
     },
 };

@@ -4,6 +4,8 @@ import { ArrowRightIcon, SquaresFourIcon } from '@phosphor-icons/react';
 
 import { CatIcon } from '@/components/cat-icon';
 import { Confetti } from '@/components/effects/confetti';
+import { Stars } from '@/components/stars';
+import { parTime } from '@/helpers/stars';
 import { formatTime } from '@/helpers/time';
 import { Button } from '@/ui/button';
 
@@ -58,11 +60,25 @@ export const Celebration = ({ level, next, summary, onContinue }) => {
                         <CatIcon mood='happy' className='size-40 animate-float' />
                     </span>
                     <span className='animate-rise font-heading text-4xl font-bold text-brand'>
-                        {CHEERS[level.id % CHEERS.length]}
+                        {CHEERS[(level.number ?? level.id) % CHEERS.length]}
                     </span>
                     <span className='animate-rise text-lg'>
-                        {next ? `Resolviste el nivel ${level.id}` : '¡Resolviste el último nivel!'}
+                        {level.date && 'Resolviste el nivel diario'}
+                        {!level.date && next && `Resolviste el nivel ${level.id}`}
+                        {!level.date && !next && '¡Resolviste el último nivel!'}
                     </span>
+
+                    {summary && (
+                        <span className='flex animate-rise flex-col items-center gap-1'>
+                            <Stars value={summary.stars} starClassName='size-10' />
+                            {summary.stars < 3 && (
+                                <span className='text-sm text-muted-foreground'>
+                                    Para las 3: sin pistas y en menos de{' '}
+                                    {formatTime(parTime(level.size))}
+                                </span>
+                            )}
+                        </span>
+                    )}
 
                     {summary && <TimeSummary {...summary} />}
 

@@ -14,13 +14,23 @@ export const DIFFICULTIES = [
 
 export const difficultyOf = size => DIFFICULTIES.find(item => size <= item.maxSize).label;
 
-export const LEVELS = data.map(level => ({
+// `regions` holds region ids and `solution` cell indexes; colors are assigned here.
+export const buildLevel = ({ id, size, regions, solution }) => ({
+    id,
+    size,
+    difficulty: difficultyOf(size),
+    regions: paintRegions(size, regions),
+    solution: new Set(solution),
+});
+
+export const RAW_LEVELS = data.map(level => ({
     id: level.id,
     size: level.size,
-    difficulty: difficultyOf(level.size),
-    regions: paintRegions(level.size, decode(level.regions)),
-    solution: new Set(decode(level.solution).map((col, row) => row * level.size + col)),
+    regions: decode(level.regions),
+    solution: decode(level.solution).map((col, row) => row * level.size + col),
 }));
+
+export const LEVELS = RAW_LEVELS.map(buildLevel);
 
 export const LEVEL_GROUPS = [...new Set(LEVELS.map(level => level.size))].map(size => ({
     size,
