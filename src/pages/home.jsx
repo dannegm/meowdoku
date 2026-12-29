@@ -3,13 +3,13 @@ import { GearSixIcon, PawPrintIcon, PlayIcon, ShuffleIcon, StarIcon } from '@pho
 
 import { DailyCard } from '@/components/levels/daily-card';
 import { LevelCard } from '@/components/levels/level-card';
+import { DifficultyBadge } from '@/components/difficulty-badge';
 import { LogoCat } from '@/components/layout/logo-cat';
 import { ThemeToggle } from '@/components/layout/theme-toggle';
 import { defaultSettings } from '@/constants/default-settings';
 import { useSettings } from '@/hooks/use-settings';
 import { LEVELS, LEVEL_GROUPS, randomLevelId } from '@/helpers/levels';
 import { starsOf } from '@/helpers/stars';
-import { cn } from '@/helpers/utils';
 import { Button } from '@/ui/button';
 
 // The last level played if still unsolved; otherwise the first unsolved one.
@@ -85,11 +85,9 @@ export const HomePage = () => {
             {LEVEL_GROUPS.map(group => (
                 <section key={group.size} className='flex flex-col gap-1 pt-2'>
                     {/* The negative margin cancels the safe-area padding until the header sticks. */}
-                    <h2 className='sticky top-0 z-20 -mx-4 -mt-[env(safe-area-inset-top)] flex items-baseline justify-between bg-background px-4 pt-[calc(env(safe-area-inset-top)+0.5rem)] pb-2 text-lg font-semibold'>
+                    <h2 className='sticky top-0 z-20 -mx-4 -mt-[env(safe-area-inset-top)] flex items-center justify-between bg-background px-4 pt-[calc(env(safe-area-inset-top)+0.5rem)] pb-2 text-lg font-semibold'>
                         {group.size} × {group.size}
-                        <span className={cn('font-sans text-sm font-semibold', group.tone)}>
-                            {group.difficulty}
-                        </span>
+                        <DifficultyBadge label={group.difficulty} tone={group.tone} />
                     </h2>
                     <div className='grid grid-cols-3 gap-2'>
                         {group.levels.map((level, index) => (

@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import { ArrowLeftIcon } from '@phosphor-icons/react';
 
 import { CatIcon } from '@/components/cat-icon';
+import { DifficultyBadge } from '@/components/difficulty-badge';
 import { Board } from '@/components/game/board';
 import { Celebration } from '@/components/game/celebration';
 import { GameMessage } from '@/components/game/game-message';
@@ -88,9 +89,9 @@ export const LevelGame = ({ level, random = false }) => {
                     <h1 className='text-2xl font-semibold'>
                         {level.date ? 'Nivel diario' : `Nivel ${level.id}`}
                     </h1>
-                    <p className='text-xs text-muted-foreground'>
-                        <span className={level.tone}>{level.difficulty}</span> · {level.size} ×{' '}
-                        {level.size}
+                    <p className='flex items-center justify-center gap-2 text-xs text-muted-foreground'>
+                        <DifficultyBadge label={level.difficulty} tone={level.tone} />
+                        {level.size} × {level.size}
                     </p>
                 </div>
                 <ThemeToggle />

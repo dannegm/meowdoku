@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { CheckCircleIcon, FireIcon, PlayIcon } from '@phosphor-icons/react';
 
+import { DifficultyBadge } from '@/components/difficulty-badge';
 import { LevelPreview } from '@/components/levels/level-preview';
 import { Stars } from '@/components/stars';
 import { dailyLevel, dateKey, streakOf } from '@/helpers/daily';
@@ -22,9 +23,9 @@ export const DailyCard = ({ done = {} }) => {
             </span>
             <span className='flex flex-1 flex-col'>
                 <span className='font-heading text-lg font-semibold'>Nivel diario</span>
-                <span className='text-sm text-muted-foreground'>
-                    {level.size} × {level.size} ·{' '}
-                    <span className={level.tone}>{level.difficulty}</span>
+                <span className='flex items-center gap-2 text-sm text-muted-foreground'>
+                    {level.size} × {level.size}
+                    <DifficultyBadge label={level.difficulty} tone={level.tone} />
                 </span>
                 {streak > 0 && (
                     <span className='flex items-center gap-1 text-sm'>
