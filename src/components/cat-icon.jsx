@@ -12,6 +12,10 @@ const PATCHES = {
     blaze: 'M50 23c4 14 6 27 15 37 11 4 17 11 15 18-8 9-18 13-30 13s-22-4-30-13c-2-7 4-14 15-18 9-10 11-23 15-37Z',
     mask: 'M50 38c8 9 27 16 27 32 0 13-13 20-27 20S23 83 23 70c0-16 19-23 27-32Z',
     chin: 'M22 80c10-4 20-5 30-1-2 7-5 11-8 12-9-1-17-5-22-11Z',
+    cap: 'M11 46c6-16 22-25 39-25s33 9 39 25c-12-6-20-4-26 3-7-8-19-8-26 0-6-7-14-9-26-3Z',
+    face: 'M50 40c3 11 10 19 22 24 9 3 16 5 19 9-7 13-23 19-41 19S16 86 9 73c3-4 10-6 19-9 12-5 19-13 22-24Z',
+    forehead: 'M42 23c5-2 11-2 16 0-1 8-4 15-8 15s-7-7-8-15Z',
+    mottle: 'M19 40c6-7 15-8 17-2s-6 8-9 13-12-4-8-11ZM59 26c8-1 16 4 13 9s-9 0-13 3-6-10 0-12ZM75 61c7-3 13 1 11 7s-8 4-12 7-5-11 1-14ZM13 65c6-1 12 5 8 9s-10 0-11-3 0-6 3-6Z',
 };
 
 // Dark faces need light lines on them.
@@ -47,29 +51,31 @@ const eyesFor = (cat, mood) => {
     }
     return (
         <g className='origin-[50px_56px] animate-blink'>
-            {[33, 67].map(x => (
-                <g key={x}>
-                    <ellipse
-                        cx={x}
-                        cy='56'
-                        rx='8'
-                        ry='9.5'
-                        fill={cat.iris ? paint(cat.iris) : INK}
-                    />
-                    {cat.iris && <ellipse cx={x} cy='56.5' rx='4.5' ry='7' fill={INK} />}
-                    <circle cx={x + 2.5} cy='52.5' r='3' fill='#fff' />
-                    <circle cx={x - 2} cy='60' r='1.6' fill='#fff' />
-                </g>
-            ))}
+            {[33, 67].map(x => {
+                // `iris2` gives the right eye its own color.
+                const iris = (x > 50 && cat.iris2) || cat.iris;
+
+                return (
+                    <g key={x}>
+                        <ellipse cx={x} cy='56' rx='8' ry='9.5' fill={iris ? paint(iris) : INK} />
+                        {iris && <ellipse cx={x} cy='56.5' rx='4.5' ry='7' fill={INK} />}
+                        <circle cx={x + 2.5} cy='52.5' r='3' fill='#fff' />
+                        <circle cx={x - 2} cy='60' r='1.6' fill='#fff' />
+                    </g>
+                );
+            })}
         </g>
     );
 };
 
-export const CatIcon = ({ cat = CATS[0], mood = 'open', className, ...props }) => {
+const DEFAULT_CAT = CATS.find(cat => cat.id === 'blanco');
+
+export const CatIcon = ({ cat = DEFAULT_CAT, mood = 'open', className, ...props }) => {
     const fur = paint(cat.fur);
-    // A blaze is its own light muzzle; otherwise the mouth sits on the mask or on the fur.
-    const blaze = cat.patches?.some(([name]) => name === 'blaze');
-    const darkMouth = !blaze && isDarkAt(cat, 'mask');
+    // A blaze or a white face is its own light muzzle; otherwise the mouth sits on the cat's muzzle
+    // color, the mask or the fur.
+    const ownMuzzle = cat.patches?.some(([name]) => name === 'blaze' || name === 'face');
+    const darkMouth = !ownMuzzle && !cat.muzzle && isDarkAt(cat, 'mask');
 
     return (
         <svg
@@ -114,7 +120,15 @@ export const CatIcon = ({ cat = CATS[0], mood = 'open', className, ...props }) =
                     <circle cx='83' cy='58' r='3' />
                 </g>
             )}
-            {!blaze && !darkMouth && <ellipse cx='50' cy='75' rx='21' ry='13' fill={LIGHT} />}
+            {!ownMuzzle && !darkMouth && (
+                <ellipse
+                    cx='50'
+                    cy='75'
+                    rx='21'
+                    ry='13'
+                    fill={cat.muzzle ? paint(cat.muzzle) : LIGHT}
+                />
+            )}
             <g fill='#ff6f91' opacity='0.55'>
                 <ellipse cx='20' cy='70' rx='8' ry='5' />
                 <ellipse cx='80' cy='70' rx='8' ry='5' />

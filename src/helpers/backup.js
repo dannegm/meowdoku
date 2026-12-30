@@ -1,3 +1,4 @@
+import { CATS } from '@/constants/cats';
 import { PREVIOUS_KEYS, migrateProgress } from '@/helpers/migrate';
 
 const APP = 'purrdoku';
@@ -27,7 +28,26 @@ const combine = (mine, theirs, choose) => {
     return result;
 };
 
-export const serializeBackup = progress => JSON.stringify({ app: APP, key: KEY, progress });
+export const serializeBackup = (progress, album) =>
+    JSON.stringify({ app: APP, key: KEY, progress, album });
+
+// Same rule for the cat album: found cats add up and what is already here wins.
+export const mergeAlbum = (current, text) => {
+    const incoming = JSON.parse(text).album;
+    const known = id => CATS.some(cat => cat.id === id);
+    const merge = (name, isValid) => ({
+        ...pick(incoming?.[name], isValid),
+        ...current[name],
+    });
+    const unlocked = merge('unlocked', value => typeof value === 'string');
+    const names = merge('names', value => typeof value === 'string' && value.length <= 16);
+
+    return {
+        ...current,
+        unlocked: Object.fromEntries(Object.entries(unlocked).filter(([id]) => known(id))),
+        names,
+    };
+};
 
 // Adds the backup to what is already here: nothing gets lost by restoring.
 export const mergeBackup = (current, text) => {
@@ -63,8 +83,8 @@ export const mergeBackup = (current, text) => {
 };
 
 // Phones offer the share sheet (also inside the installed app); elsewhere the file downloads.
-export const saveBackup = async progress => {
-    const file = new File([serializeBackup(progress)], 'purrdoku-avance.json', {
+export const saveBackup = async (progress, album) => {
+    const file = new File([serializeBackup(progress, album)], 'purrdoku-avance.json', {
         type: 'application/json',
     });
 

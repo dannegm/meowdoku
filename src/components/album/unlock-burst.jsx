@@ -1,0 +1,37 @@
+import { useEffect, useRef } from 'react';
+
+import { Fireworks } from '@/components/album/fireworks';
+import { CatIcon } from '@/components/cat-icon';
+import { defaultSettings } from '@/constants/default-settings';
+import { nameOf } from '@/helpers/album';
+import { useSettings } from '@/hooks/use-settings';
+
+const DURATION_MS = 3000;
+
+// Passes over the board without stopping the game.
+export const UnlockBurst = ({ cat, onDone }) => {
+    const [album] = useSettings('album', defaultSettings.album);
+    const $done = useRef(onDone);
+    $done.current = onDone;
+
+    useEffect(() => {
+        const timer = setTimeout(() => $done.current(), DURATION_MS);
+        return () => clearTimeout(timer);
+    }, []);
+
+    return (
+        <div
+            data-block='UnlockBurst'
+            role='status'
+            className='pointer-events-none fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 p-6 text-center'
+        >
+            <Fireworks />
+            <span className='flex animate-pop-in'>
+                <CatIcon cat={cat} mood='happy' className='size-40 animate-float' />
+            </span>
+            <span className='animate-fly-in rounded-3xl bg-brand px-6 py-3 font-heading text-2xl font-bold text-brand-foreground'>
+                ¡Desbloqueaste a {nameOf(album, cat)}!
+            </span>
+        </div>
+    );
+};

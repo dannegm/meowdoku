@@ -35,7 +35,19 @@ const edgesOf = (size, regions, cell) => {
     };
 };
 
-const Cell = ({ cell, size, region, edges, value, wrong, dimmed, targeted, revealed, solved }) => {
+const Cell = ({
+    cell,
+    skin,
+    size,
+    region,
+    edges,
+    value,
+    wrong,
+    dimmed,
+    targeted,
+    revealed,
+    solved,
+}) => {
     const row = Math.floor(cell / size);
     const col = cell % size;
     const mood = (wrong && 'upset') || (solved && 'happy') || 'open';
@@ -73,7 +85,7 @@ const Cell = ({ cell, size, region, edges, value, wrong, dimmed, targeted, revea
                     })}
                     style={{ animationDelay: solved ? `${(row + col) * 45}ms` : undefined }}
                 >
-                    <BoardCat region={region} mood={mood} className='size-full' />
+                    <BoardCat region={region} drawn={skin} mood={mood} className='size-full' />
                 </span>
             )}
             {value === MARK && (
@@ -90,7 +102,7 @@ const Cell = ({ cell, size, region, edges, value, wrong, dimmed, targeted, revea
     );
 };
 
-export const Board = ({ level, game }) => {
+export const Board = ({ level, game, skins }) => {
     const { size, regions, solution } = level;
     const { board, puzzle, hint, revealed, solved } = game;
     const gestures = useBoardGestures({ size, game });
@@ -117,6 +129,7 @@ export const Board = ({ level, game }) => {
                     <Cell
                         key={cell}
                         cell={cell}
+                        skin={skins?.[cell]}
                         size={size}
                         region={region}
                         edges={colorblindMode ? edgesOf(size, regions, cell) : null}

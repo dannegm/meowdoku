@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router';
 import { ArrowLeftIcon } from '@phosphor-icons/react';
 
+import { NewCat } from '@/components/album/new-cat';
+import { UnlockBurst } from '@/components/album/unlock-burst';
 import { CatIcon } from '@/components/cat-icon';
 import { DifficultyBadge } from '@/components/difficulty-badge';
 import { Board } from '@/components/game/board';
@@ -9,6 +11,7 @@ import { Celebration } from '@/components/game/celebration';
 import { GameMessage } from '@/components/game/game-message';
 import { GameToolbar } from '@/components/game/game-toolbar';
 import { ThemeToggle } from '@/components/layout/theme-toggle';
+import { useCatHunt } from '@/hooks/use-cat-hunt';
 import { useGame } from '@/hooks/use-game';
 import { findLevel, randomLevelId } from '@/helpers/levels';
 import { NotFoundPage } from '@/pages/not-found';
@@ -34,6 +37,7 @@ const CONFIRMATIONS = {
 export const LevelGame = ({ level, random = false }) => {
     const navigate = useNavigate();
     const game = useGame(level);
+    const hunt = useCatHunt(level, game.board);
     const [confirming, setConfirming] = useState(null);
     // Keeps the last content on screen while the sheet animates out.
     const [kind, setKind] = useState('reset');
@@ -103,7 +107,7 @@ export const LevelGame = ({ level, random = false }) => {
                     <GameMessage game={game} regions={level.regions} />
                 </div>
                 <div className='mx-auto w-full max-w-[max(19rem,calc(100dvh-16rem))]'>
-                    <Board level={level} game={game} />
+                    <Board level={level} game={game} skins={hunt.skins} />
                 </div>
                 <div className='flex-1 basis-0' />
             </div>
@@ -123,7 +127,14 @@ export const LevelGame = ({ level, random = false }) => {
                 </Button>
             </Dialog>
 
-            {game.solved && (
+            {hunt.bursting && <UnlockBurst cat={hunt.cat} onDone={hunt.endBurst} />}
+
+            {/* A cat found today is introduced before the usual summary. */}
+            {game.solved && hunt.waiting && !hunt.bursting && hunt.cat && (
+                <NewCat cat={hunt.cat} onContinue={hunt.saveName} />
+            )}
+
+            {game.solved && !hunt.waiting && (
                 <Celebration
                     level={level}
                     next={next}

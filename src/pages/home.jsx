@@ -1,6 +1,7 @@
 import { Link, useNavigate } from '@tanstack/react-router';
 import {
     BookOpenIcon,
+    CatIcon,
     GearSixIcon,
     HeartIcon,
     PawPrintIcon,
@@ -140,6 +141,12 @@ export const HomePage = () => {
             {remaining > 0 && <UnlockHint remaining={remaining} batch={batch} />}
 
             <nav className='flex flex-col gap-2 pt-2'>
+                <HomeLink
+                    to='/album'
+                    icon={CatIcon}
+                    title='Álbum de gatos'
+                    description='Búscalos en el nivel diario'
+                />
                 <HomeLink
                     to='/book'
                     icon={BookOpenIcon}

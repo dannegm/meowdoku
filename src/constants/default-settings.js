@@ -8,6 +8,9 @@ export const defaultSettings = {
     palette: 'classic',
     customPalette: null,
     // Bump the number when levels.json changes: old boards no longer match.
+    // Cats found in the daily level. `rolls`: per date, the cat drawn for each cell, the new one
+    // found and whether it was named. `unlocked`: { [catId]: date }. `greeted`: shown on the home.
+    album: { rolls: {}, unlocked: {}, names: {}, greeted: {} },
     progressV4: {
         // { [levelId]: true }
         completed: {},

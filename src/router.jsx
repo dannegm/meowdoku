@@ -1,6 +1,7 @@
 import { createRootRoute, createRoute, createRouter, Outlet } from '@tanstack/react-router';
 
 import { ThemeProvider } from '@/providers/theme-provider';
+import { AlbumPage } from '@/pages/album';
 import { BookPage } from '@/pages/book';
 import { CreditsPage } from '@/pages/credits';
 import { DailyPage } from '@/pages/daily';
@@ -44,7 +45,17 @@ const creditsRoute = createRoute({
     component: CreditsPage,
 });
 
-const bookRoute = createRoute({ getParentRoute: () => rootRoute, path: '/book', component: BookPage });
+const bookRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/book',
+    component: BookPage,
+});
+
+const albumRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/album',
+    component: AlbumPage,
+});
 
 const routeTree = rootRoute.addChildren([
     homeRoute,
@@ -53,6 +64,7 @@ const routeTree = rootRoute.addChildren([
     settingsRoute,
     creditsRoute,
     bookRoute,
+    albumRoute,
 ]);
 
 export const router = createRouter({

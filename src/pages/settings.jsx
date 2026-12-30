@@ -12,7 +12,7 @@ import { ThemeToggle } from '@/components/layout/theme-toggle';
 import { PaletteSetting } from '@/components/settings/palette-setting';
 import { defaultSettings } from '@/constants/default-settings';
 import { useSettings } from '@/hooks/use-settings';
-import { mergeBackup, saveBackup } from '@/helpers/backup';
+import { mergeAlbum, mergeBackup, saveBackup } from '@/helpers/backup';
 import { Button } from '@/ui/button';
 import { Dialog } from '@/ui/dialog';
 import { Switch } from '@/ui/switch';
@@ -30,6 +30,7 @@ const Toggle = ({ label, description, ...props }) => (
 export const SettingsPage = () => {
     const [colorblindMode, setColorblindMode] = useSettings('colorblindMode', false);
     const [progress, setProgress] = useSettings('progressV4', defaultSettings.progressV4);
+    const [album, setAlbum] = useSettings('album', defaultSettings.album);
     const [confirming, setConfirming] = useState(false);
     const done = Object.keys(progress.completed).length;
     const [autoMark, setAutoMark] = useSettings('autoMark', false);
@@ -42,7 +43,9 @@ export const SettingsPage = () => {
         if (!file) return;
 
         try {
-            setProgress(mergeBackup(progress, await file.text()));
+            const text = await file.text();
+            setProgress(mergeBackup(progress, text));
+            setAlbum(mergeAlbum(album, text));
             setRestored('Listo: tu avance quedó restaurado.');
         } catch {
             setRestored('Ese archivo no es un respaldo de Purrdoku.');
@@ -97,7 +100,7 @@ export const SettingsPage = () => {
                         Guarda tu avance en un archivo para recuperarlo aquí o en otro dispositivo.
                     </span>
                 </p>
-                <Button onClick={() => saveBackup(progress)}>
+                <Button onClick={() => saveBackup(progress, album)}>
                     <DownloadSimpleIcon weight='bold' />
                     Exportar avance
                 </Button>

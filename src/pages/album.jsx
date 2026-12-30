@@ -1,0 +1,49 @@
+import { CatIcon } from '@/components/cat-icon';
+import { PageHeader } from '@/components/layout/page-header';
+import { CATS } from '@/constants/cats';
+import { defaultSettings } from '@/constants/default-settings';
+import { foundCats, isUnlocked, nameOf } from '@/helpers/album';
+import { cn } from '@/helpers/utils';
+import { useSettings } from '@/hooks/use-settings';
+
+// Pan and Haku lead the album.
+const ORDERED = [...CATS].sort((a, b) => Boolean(b.starter) - Boolean(a.starter));
+
+export const AlbumPage = () => {
+    const [album] = useSettings('album', defaultSettings.album);
+    const found = foundCats(album).length;
+
+    return (
+        <main className='mx-auto flex max-w-lg flex-col gap-4 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-10'>
+            <PageHeader title='Álbum de gatos' />
+
+            <p className='text-center text-sm text-pretty text-muted-foreground'>
+                {found} de {CATS.length}. Los demás se esconden en el nivel diario,
+                <br />
+                uno por día y con un poco de suerte.
+            </p>
+
+            <ul data-block='Album' className='grid grid-cols-3 gap-2'>
+                {ORDERED.map(cat => {
+                    const unlocked = isUnlocked(album, cat);
+
+                    return (
+                        <li
+                            key={cat.id}
+                            className='flex flex-col items-center gap-2 rounded-2xl bg-card p-3'
+                        >
+                            <CatIcon
+                                cat={cat}
+                                className={cn('size-20', { 'opacity-20 brightness-0': !unlocked })}
+                            />
+                            <span className='font-heading font-semibold'>
+                                {unlocked && nameOf(album, cat)}
+                                {!unlocked && '???'}
+                            </span>
+                        </li>
+                    );
+                })}
+            </ul>
+        </main>
+    );
+};
