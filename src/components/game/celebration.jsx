@@ -9,8 +9,8 @@ import { parTime } from '@/helpers/stars';
 import { formatTime } from '@/helpers/time';
 import { Button } from '@/ui/button';
 
-// Lets the board cats hop on their own before the banner covers them.
-const REVEAL_MS = 900;
+// A moment to see the last cat land; then confetti and banner come in together.
+const REVEAL_MS = 450;
 
 const CHEERS = ['¡Miau-ravilloso!', '¡Purr-fecto!', '¡Qué michi!', '¡Gatástico!', '¡Eso, michi!'];
 
@@ -56,15 +56,15 @@ export const Celebration = ({ level, next, random, summary, onContinue }) => {
 
     return (
         <>
-            <Confetti />
+            {visible && <Confetti />}
             {/* Backdrop and content are siblings so the confetti can sit between them. */}
             {visible && (
-                <div className='fixed inset-0 z-30 animate-in bg-background/90 fade-in-0' />
+                <div className='fixed inset-0 z-30 animate-in bg-background/90 duration-500 fade-in-0' />
             )}
             {visible && (
                 <div
                     data-block='Celebration'
-                    className='fixed inset-0 z-50 flex animate-in flex-col items-center justify-center gap-4 p-6 text-center fade-in-0'
+                    className='fixed inset-0 z-50 flex animate-bounce-in flex-col items-center justify-center gap-4 p-6 text-center'
                 >
                     <span className='flex animate-pop-in'>
                         <CatIcon mood='happy' className='size-40 animate-float' />
