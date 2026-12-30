@@ -202,7 +202,7 @@ const DrawerHandle = ({ $popup }) => {
     );
 };
 
-export const DrawerContent = ({ title, children }) => {
+export const DrawerContent = ({ title, description, art, children }) => {
     const { dismissible, close } = useContext(DrawerContext);
     const $popup = useRef(null);
     const $close = useRef(close);
@@ -234,9 +234,15 @@ export const DrawerContent = ({ title, children }) => {
             >
                 {dismissible && <DrawerHandle $popup={$popup} />}
                 <div className='min-h-0 overflow-y-auto overscroll-contain px-6 pb-[max(2rem,env(safe-area-inset-bottom))] first:pt-6'>
+                    {art && <div className='mb-3 flex justify-center'>{art}</div>}
                     <DialogPrimitive.Title className='mb-3 text-center font-heading text-xl font-semibold'>
                         {title}
                     </DialogPrimitive.Title>
+                    {description && (
+                        <DialogPrimitive.Description className='mb-5 text-center text-muted-foreground'>
+                            {description}
+                        </DialogPrimitive.Description>
+                    )}
                     {children}
                 </div>
             </DialogPrimitive.Popup>
