@@ -10,7 +10,7 @@ import { formatTime } from '@/helpers/time';
 import { Button } from '@/ui/button';
 
 // A moment to see the last cat land; then confetti and banner come in together.
-const REVEAL_MS = 450;
+const REVEAL_MS = 700;
 
 const CHEERS = ['¡Miau-ravilloso!', '¡Purr-fecto!', '¡Qué michi!', '¡Gatástico!', '¡Eso, michi!'];
 
