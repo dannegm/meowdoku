@@ -11,11 +11,12 @@ export default defineConfig({
         tailwindcss(),
         VitePWA({
             registerType: 'autoUpdate',
-            includeAssets: ['favicon.svg'],
+            includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png'],
             manifest: {
                 name: 'Purrdoku',
                 short_name: 'Purrdoku',
                 description: 'Acomoda un gato por fila, columna y región sin que se toquen.',
+                id: '/',
                 lang: 'es',
                 start_url: '/',
                 display: 'standalone',
