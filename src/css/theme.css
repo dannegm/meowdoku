@@ -78,7 +78,7 @@
         @apply bg-background;
     }
     body {
-        @apply min-h-dvh touch-manipulation font-sans font-semibold text-foreground antialiased;
+        @apply min-h-dvh touch-manipulation font-sans font-semibold text-pretty text-foreground antialiased;
     }
     h1,
     h2 {
