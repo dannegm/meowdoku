@@ -3,6 +3,7 @@ import { MarkIcon } from '@/components/mark-icon';
 import { regionColor, regionInk } from '@/constants/regions';
 import { useBoardGestures } from '@/hooks/use-board-gestures';
 import { useSettings } from '@/hooks/use-settings';
+import { SWEEP_STEP_MS } from '@/hooks/use-win-sequence';
 import { CAT, MARK, conflictsOf } from '@/helpers/board';
 import { cn } from '@/helpers/utils';
 
@@ -51,6 +52,7 @@ const Cell = ({
     const row = Math.floor(cell / size);
     const col = cell % size;
     const mood = (wrong && 'upset') || (solved && 'happy') || 'open';
+    const sweepDelay = `${(row + col) * SWEEP_STEP_MS}ms`;
 
     return (
         <button
@@ -83,7 +85,7 @@ const Cell = ({
                         'animate-shake': wrong,
                         'animate-wiggle': solved,
                     })}
-                    style={{ animationDelay: solved ? `${(row + col) * 45}ms` : undefined }}
+                    style={{ animationDelay: solved ? sweepDelay : undefined }}
                 >
                     <BoardCat region={region} drawn={skin} mood={mood} className='size-full' />
                 </span>
@@ -95,6 +97,21 @@ const Cell = ({
                     })}
                 />
             )}
+            {solved && value !== CAT && value !== MARK && (
+                <span
+                    className='flex size-3/5 animate-pop-in items-center justify-center'
+                    style={{ animationDelay: sweepDelay }}
+                >
+                    <MarkIcon className='size-full text-(--ink) opacity-80' />
+                </span>
+            )}
+            {solved && (
+                <span
+                    aria-hidden='true'
+                    className='pointer-events-none absolute inset-0 animate-shine rounded-[inherit] bg-white'
+                    style={{ animationDelay: sweepDelay }}
+                />
+            )}
             {targeted && (
                 <span className='absolute size-2/5 animate-pulse rounded-full bg-board-ink ring-2 ring-white' />
             )}
@@ -102,9 +119,9 @@ const Cell = ({
     );
 };
 
-export const Board = ({ level, game, skins }) => {
+export const Board = ({ level, game, skins, finished }) => {
     const { size, regions, solution } = level;
-    const { board, puzzle, hint, revealed, solved } = game;
+    const { board, puzzle, hint, revealed } = game;
     const gestures = useBoardGestures({ size, game });
     const [colorblindMode] = useSettings('colorblindMode', false);
     const conflicts = conflictsOf(puzzle, board);
@@ -142,7 +159,7 @@ export const Board = ({ level, game, skins }) => {
                         dimmed={focus.size > 0 && !focus.has(cell) && !targets.has(cell)}
                         targeted={targets.has(cell)}
                         revealed={revealed}
-                        solved={solved}
+                        solved={finished}
                     />
                 ))}
             </div>

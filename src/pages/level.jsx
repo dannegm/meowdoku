@@ -13,6 +13,7 @@ import { GameToolbar } from '@/components/game/game-toolbar';
 import { ThemeToggle } from '@/components/layout/theme-toggle';
 import { useCatHunt } from '@/hooks/use-cat-hunt';
 import { useGame } from '@/hooks/use-game';
+import { useWinSequence } from '@/hooks/use-win-sequence';
 import { findLevel, randomLevelId } from '@/helpers/levels';
 import { NotFoundPage } from '@/pages/not-found';
 import { settings } from '@/services/settings';
@@ -38,6 +39,7 @@ export const LevelGame = ({ level, random = false }) => {
     const navigate = useNavigate();
     const game = useGame(level);
     const hunt = useCatHunt(level, game.board);
+    const phase = useWinSequence(game.solved, level.size);
     const [confirming, setConfirming] = useState(null);
     // Keeps the last content on screen while the sheet animates out.
     const [kind, setKind] = useState('reset');
@@ -107,7 +109,7 @@ export const LevelGame = ({ level, random = false }) => {
                     <GameMessage game={game} regions={level.regions} />
                 </div>
                 <div className='mx-auto w-full max-w-[max(19rem,calc(100dvh-16rem))]'>
-                    <Board level={level} game={game} skins={hunt.skins} />
+                    <Board level={level} game={game} skins={hunt.skins} finished={Boolean(phase)} />
                 </div>
                 <div className='flex-1 basis-0' />
             </div>
@@ -130,11 +132,11 @@ export const LevelGame = ({ level, random = false }) => {
             {hunt.bursting && <UnlockBurst cat={hunt.cat} onDone={hunt.endBurst} />}
 
             {/* A cat found today is introduced before the usual summary. */}
-            {game.solved && hunt.waiting && !hunt.bursting && hunt.cat && (
+            {phase === 'done' && hunt.waiting && !hunt.bursting && hunt.cat && (
                 <NewCat cat={hunt.cat} onContinue={hunt.saveName} />
             )}
 
-            {game.solved && !hunt.waiting && (
+            {phase === 'done' && !hunt.waiting && (
                 <Celebration
                     level={level}
                     next={next}
