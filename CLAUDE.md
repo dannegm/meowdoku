@@ -34,7 +34,7 @@ changed and what to test. The owner stages and commits unless they say otherwise
 - `/credits` shows Pan, Haku and Krys; its drawings (`public/credits/`) are written by
   `book/build.mjs`, so edit them there (`cover.png` and `duo.png`, only with `pnpm book`).
 - The home links `/book` (`constants/book.js`); `public/purrdoku.pdf` is a copy of
-  `book/out/purrdoku-completo-sin-notas.pdf`, to replace when the book changes.
+  `book/out/purrdoku-completo-con-notas.pdf`, to replace when the book changes.
 - Local settings through `services/settings.js` + `useSettings(path, default)` (ported from
   `../tabs`). In the console: `settings.set('colorblindMode', true)`.
 

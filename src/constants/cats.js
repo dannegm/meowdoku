@@ -11,9 +11,8 @@ const CHOCOLATE = tone(0.38, 0.055, 45);
 // `name` is the default one. `starter` cats are in the album from the start; `fixed` ones can't be
 // renamed.
 // `fur` drives the contrast check against the tile. `patches` name shapes drawn by CatIcon.
+// A cat's number in the album is its place in this list: add new ones at the end.
 export const CATS = [
-    { id: 'naranja', name: 'Mango', fur: ORANGE, stripes: tone(0.66, 0.16, 48) },
-    { id: 'gris', name: 'Humo', fur: GRAY, stripes: tone(0.5, 0.02, 270) },
     {
         id: 'negro',
         name: 'Pan',
@@ -30,6 +29,30 @@ export const CATS = [
         fur: WHITE,
         iris: tone(0.72, 0.13, 235),
     },
+    {
+        id: 'dugui',
+        name: 'Dugui',
+        fixed: true,
+        fur: tone(0.31, 0.035, 45),
+        iris: tone(0.87, 0.17, 95),
+        muzzle: tone(0.86, 0.07, 70),
+        patches: [
+            ['mottle', ORANGE],
+            ['left', ORANGE],
+            ['forehead', ORANGE],
+        ],
+    },
+    {
+        id: 'skibidi',
+        name: 'Skibidi',
+        fixed: true,
+        fur: tone(0.57, 0.035, 65),
+        stripes: tone(0.32, 0.035, 55),
+        iris: tone(0.74, 0.12, 115),
+        patches: [['face', WHITE]],
+    },
+    { id: 'naranja', name: 'Mango', fur: ORANGE, stripes: tone(0.66, 0.16, 48) },
+    { id: 'gris', name: 'Humo', fur: GRAY, stripes: tone(0.5, 0.02, 270) },
     { id: 'crema', name: 'Vainilla', fur: CREAM, stripes: tone(0.8, 0.09, 70) },
     { id: 'atigrado', name: 'Nuez', fur: BROWN, stripes: tone(0.34, 0.05, 45) },
     {
@@ -86,28 +109,6 @@ export const CATS = [
         iris: tone(0.78, 0.16, 135),
     },
     { id: 'bicolor', name: 'Waffle', fur: ORANGE, patches: [['blaze', WHITE]] },
-    {
-        id: 'dugui',
-        name: 'Dugui',
-        fixed: true,
-        fur: tone(0.31, 0.035, 45),
-        iris: tone(0.87, 0.17, 95),
-        muzzle: tone(0.86, 0.07, 70),
-        patches: [
-            ['mottle', ORANGE],
-            ['left', ORANGE],
-            ['forehead', ORANGE],
-        ],
-    },
-    {
-        id: 'skibidi',
-        name: 'Skibidi',
-        fixed: true,
-        fur: tone(0.57, 0.035, 65),
-        stripes: tone(0.32, 0.035, 55),
-        iris: tone(0.74, 0.12, 115),
-        patches: [['face', WHITE]],
-    },
     { id: 'canela', name: 'Canela', fur: tone(0.62, 0.12, 50), stripes: tone(0.48, 0.11, 45) },
     { id: 'copo', name: 'Copo', fur: WHITE, iris: tone(0.8, 0.15, 75) },
     {

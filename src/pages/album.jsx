@@ -2,12 +2,9 @@ import { CatIcon } from '@/components/cat-icon';
 import { PageHeader } from '@/components/layout/page-header';
 import { CATS } from '@/constants/cats';
 import { defaultSettings } from '@/constants/default-settings';
-import { foundCats, isUnlocked, nameOf } from '@/helpers/album';
+import { foundCats, isUnlocked, nameOf, numberOf } from '@/helpers/album';
 import { cn } from '@/helpers/utils';
 import { useSettings } from '@/hooks/use-settings';
-
-// Pan and Haku lead the album.
-const ORDERED = [...CATS].sort((a, b) => Boolean(b.starter) - Boolean(a.starter));
 
 export const AlbumPage = () => {
     const [album] = useSettings('album', defaultSettings.album);
@@ -24,14 +21,17 @@ export const AlbumPage = () => {
             </p>
 
             <ul data-block='Album' className='grid grid-cols-3 gap-2'>
-                {ORDERED.map(cat => {
+                {CATS.map(cat => {
                     const unlocked = isUnlocked(album, cat);
 
                     return (
                         <li
                             key={cat.id}
-                            className='flex flex-col items-center gap-2 rounded-2xl bg-card p-3'
+                            className='relative flex flex-col items-center gap-2 rounded-2xl bg-card p-3'
                         >
+                            <span className='absolute top-2 left-2.5 text-xs text-muted-foreground tabular-nums'>
+                                #{numberOf(cat)}
+                            </span>
                             <CatIcon
                                 cat={cat}
                                 className={cn('size-20', { 'opacity-20 brightness-0': !unlocked })}

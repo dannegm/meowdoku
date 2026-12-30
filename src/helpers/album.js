@@ -13,6 +13,8 @@ export const isUnlocked = (album, cat) => Boolean(cat.starter || album.unlocked[
 
 export const foundCats = album => CATS.filter(cat => isUnlocked(album, cat));
 
+export const numberOf = cat => CATS.indexOf(cat) + 1;
+
 export const nameOf = (album, cat) => (!cat.fixed && album.names[cat.id]) || cat.name;
 
 export const lockedCats = album => CATS.filter(cat => !isUnlocked(album, cat));

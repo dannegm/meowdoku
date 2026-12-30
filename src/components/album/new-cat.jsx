@@ -3,7 +3,7 @@ import { ArrowRightIcon, DiceFiveIcon } from '@phosphor-icons/react';
 
 import { Fireworks } from '@/components/album/fireworks';
 import { CatIcon } from '@/components/cat-icon';
-import { NAME_LIMIT, randomName } from '@/helpers/album';
+import { NAME_LIMIT, numberOf, randomName } from '@/helpers/album';
 import { Button } from '@/ui/button';
 
 export const NewCat = ({ cat, onContinue }) => {
@@ -21,7 +21,9 @@ export const NewCat = ({ cat, onContinue }) => {
                     <CatIcon cat={cat} mood='happy' className='size-40 animate-float' />
                 </span>
             </span>
-            <span className='relative animate-rise text-lg'>Nuevo gato en tu álbum</span>
+            <span className='relative animate-rise text-lg'>
+                Nuevo gato en tu álbum · #{numberOf(cat)}
+            </span>
 
             {cat.fixed && (
                 <span className='relative font-heading text-4xl font-bold text-brand'>
