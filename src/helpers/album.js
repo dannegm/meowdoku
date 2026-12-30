@@ -19,12 +19,12 @@ export const lockedCats = album => CATS.filter(cat => !isUnlocked(album, cat));
 
 export const randomName = current => pick(RANDOM_NAMES.filter(name => name !== current));
 
-// Who shows up behind a correct cat of the daily level: each found cat and, while today's new one
-// is still out there, one more ticket for it. The more cats in the album, the rarer a new one.
-export const drawCat = (album, canFind) => {
+// Who shows up behind a correct cat of the daily level: one ticket for each found cat and `tickets`
+// for a new one (0 once today's is found). The more cats in the album, the rarer a new one.
+export const drawCat = (album, tickets) => {
     const found = foundCats(album);
     const locked = lockedCats(album);
-    const ticket = Math.floor(Math.random() * (found.length + (canFind && locked.length ? 1 : 0)));
+    const ticket = Math.floor(Math.random() * (found.length + (locked.length ? tickets : 0)));
 
     return ticket < found.length
         ? { cat: found[ticket], isNew: false }
