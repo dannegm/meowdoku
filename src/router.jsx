@@ -1,5 +1,6 @@
 import { createRootRoute, createRoute, createRouter, Outlet } from '@tanstack/react-router';
 
+import { AppUpdateBubble } from '@/components/app/app-update-bubble';
 import { ThemeProvider } from '@/providers/theme-provider';
 import { AlbumPage } from '@/pages/album';
 import { BookPage } from '@/pages/book';
@@ -14,6 +15,7 @@ const rootRoute = createRootRoute({
     component: () => (
         <ThemeProvider>
             <Outlet />
+            <AppUpdateBubble />
         </ThemeProvider>
     ),
     notFoundComponent: NotFoundPage,

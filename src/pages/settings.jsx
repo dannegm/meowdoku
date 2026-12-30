@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import {
+    ArrowClockwiseIcon,
     ArrowLeftIcon,
     DownloadSimpleIcon,
     TrashIcon,
@@ -12,7 +13,9 @@ import { ThemeToggle } from '@/components/layout/theme-toggle';
 import { PaletteSetting } from '@/components/settings/palette-setting';
 import { defaultSettings } from '@/constants/default-settings';
 import { useSettings } from '@/hooks/use-settings';
+import { forceRefresh } from '@/helpers/app-update';
 import { mergeAlbum, mergeBackup, saveBackup } from '@/helpers/backup';
+import { cn } from '@/helpers/utils';
 import { Button } from '@/ui/button';
 import { Dialog } from '@/ui/dialog';
 import { Switch } from '@/ui/switch';
@@ -31,6 +34,7 @@ export const SettingsPage = () => {
     const [colorblindMode, setColorblindMode] = useSettings('colorblindMode', false);
     const [progress, setProgress] = useSettings('progressV4', defaultSettings.progressV4);
     const [album, setAlbum] = useSettings('album', defaultSettings.album);
+    const [reloading, setReloading] = useState(false);
     const [confirming, setConfirming] = useState(false);
     const done = Object.keys(progress.completed).length;
     const [autoMark, setAutoMark] = useSettings('autoMark', false);
@@ -152,6 +156,19 @@ export const SettingsPage = () => {
                     Cancelar
                 </Button>
             </Dialog>
+
+            <Button
+                data-block='Reload'
+                variant='secondary'
+                disabled={reloading}
+                onClick={() => {
+                    setReloading(true);
+                    forceRefresh();
+                }}
+            >
+                <ArrowClockwiseIcon weight='bold' className={cn({ 'animate-spin': reloading })} />
+                Recargar la app
+            </Button>
 
             <p
                 data-block='Version'

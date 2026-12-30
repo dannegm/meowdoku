@@ -19,16 +19,38 @@ const commitHash = () => {
     }
 };
 
+const commit = commitHash();
+
+// What the server has now, for open apps to compare with theirs.
+const versionFile = () => {
+    const source = JSON.stringify({ version, commit });
+
+    return {
+        name: 'version-file',
+        configureServer(server) {
+            server.middlewares.use('/version.json', (_, response) => {
+                response.setHeader('Content-Type', 'application/json');
+                response.end(source);
+            });
+        },
+        generateBundle() {
+            this.emitFile({ type: 'asset', fileName: 'version.json', source });
+        },
+    };
+};
+
 export default defineConfig({
     define: {
         __APP_VERSION__: JSON.stringify(version),
-        __COMMIT_HASH__: JSON.stringify(commitHash()),
+        __COMMIT_HASH__: JSON.stringify(commit),
     },
     plugins: [
+        versionFile(),
         react(),
         tailwindcss(),
         VitePWA({
-            registerType: 'autoUpdate',
+            // The player decides when: see components/app/app-update-bubble.jsx.
+            registerType: 'prompt',
             includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png'],
             manifest: {
                 name: 'Purrdoku',
