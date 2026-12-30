@@ -41,6 +41,9 @@ changed and what to test. The owner stages and commits unless they say otherwise
 - Colors must work for color-blind players: `helpers/region-colors.js` recolors each level at load
   (the color digits in `levels.json` only identify regions) and the board spreads them apart, with rounder
   corners, when the `colorblindMode` setting is on (off by default, toggled in `/settings`).
+- Palettes (`constants/palettes.js`, custom one in `customPalette`) recolor the 15 region slots
+  through the `--region-N` and `--region-ink-N` CSS variables set by the theme provider
+  (`helpers/palette.js`). `ui/color-selector.jsx` is ported from `../bins`.
 - `hooks/use-board-gestures.js`: tap = X, double tap = cat, drag = paint or erase X.
 - `hooks/use-game.js`: board state (string of `.`, `x`, `c`), undo, persistence, stars and the
   `autoMark` setting.

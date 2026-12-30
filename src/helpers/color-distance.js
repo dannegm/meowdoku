@@ -49,6 +49,25 @@ const toOklab = ([r, g, b]) => {
     ];
 };
 
+const toGamma = value => (value <= 0.0031308 ? value * 12.92 : 1.055 * value ** (1 / 2.4) - 0.055);
+
+const toLinear = value => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+
+export const oklchToHex = color =>
+    `#${toLinearRgb(color)
+        .map(value =>
+            Math.round(clamp(toGamma(value)) * 255)
+                .toString(16)
+                .padStart(2, '0'),
+        )
+        .join('')}`;
+
+export const hexToOklch = hex => {
+    const channels = [1, 3, 5].map(at => toLinear(parseInt(hex.slice(at, at + 2), 16) / 255));
+    const [l, a, b] = toOklab(channels);
+    return { l, c: Math.hypot(a, b), h: ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360 };
+};
+
 const simulate = color => {
     const rgb = toLinearRgb(color);
     return VISIONS.map(matrix =>

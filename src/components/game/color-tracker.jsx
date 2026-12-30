@@ -1,4 +1,5 @@
-import { REGIONS, isDarkRegion, regionColor } from '@/constants/regions';
+import { regionColor, regionInk } from '@/constants/regions';
+import { regionName } from '@/helpers/palette';
 import { cn } from '@/helpers/utils';
 
 const SILHOUETTE =
@@ -26,7 +27,7 @@ export const ColorTracker = ({ regions, found }) => {
                 return (
                     <li
                         key={region}
-                        aria-label={`Región ${REGIONS[region].name}: ${done ? 'encontrada' : 'pendiente'}`}
+                        aria-label={`Región ${regionName(region)}: ${done ? 'encontrada' : 'pendiente'}`}
                         className='aspect-square max-w-5.5 min-w-0 flex-1'
                     >
                         <svg
@@ -34,7 +35,7 @@ export const ColorTracker = ({ regions, found }) => {
                             aria-hidden='true'
                             strokeLinejoin='round'
                             className='size-full'
-                            style={{ '--color': regionColor(region) }}
+                            style={{ '--color': regionColor(region), '--ink': regionInk(region) }}
                         >
                             {/* Keeps the pale colors visible on the light theme. */}
                             <path
@@ -52,11 +53,7 @@ export const ColorTracker = ({ regions, found }) => {
                                 })}
                             />
                             {done && (
-                                <g
-                                    className={cn('animate-in fill-board-ink fade-in-0', {
-                                        'fill-white': isDarkRegion(region),
-                                    })}
-                                >
+                                <g className='animate-in fill-(--ink) fade-in-0'>
                                     <circle cx='9' cy='12.5' r='1.5' />
                                     <circle cx='15' cy='12.5' r='1.5' />
                                     <path d='M10.5 15.5h3L12 17.2Z' />

@@ -19,10 +19,8 @@ export const REGIONS = [
     { name: 'gris', l: 0.6, c: 0.011, h: 287 },
 ];
 
-export const regionColor = id => {
-    const { l, c, h } = REGIONS[id];
-    return `oklch(${l} ${c} ${h})`;
-};
+// The colors on screen come from the chosen palette, set as CSS variables (helpers/palette.js).
+export const regionColor = id => `var(--region-${id})`;
 
-// Dark regions need light marks on top.
-export const isDarkRegion = id => REGIONS[id].l < 0.66;
+// What goes on top of a region: white over the dark ones.
+export const regionInk = id => `var(--region-ink-${id})`;

@@ -8,6 +8,8 @@ import {
 } from '@phosphor-icons/react';
 
 import { CatIcon } from '@/components/cat-icon';
+import { ThemeToggle } from '@/components/layout/theme-toggle';
+import { PaletteSetting } from '@/components/settings/palette-setting';
 import { defaultSettings } from '@/constants/default-settings';
 import { useSettings } from '@/hooks/use-settings';
 import { mergeBackup, saveBackup } from '@/helpers/backup';
@@ -67,7 +69,7 @@ export const SettingsPage = () => {
                     <ArrowLeftIcon weight='bold' />
                 </Button>
                 <h1 className='flex-1 text-center text-2xl font-semibold'>Ajustes</h1>
-                <span className='size-11' />
+                <ThemeToggle />
             </header>
 
             <Toggle
@@ -82,6 +84,8 @@ export const SettingsPage = () => {
                 checked={autoMark}
                 onCheckedChange={setAutoMark}
             />
+
+            <PaletteSetting />
 
             <section
                 data-block='BackupSetting'

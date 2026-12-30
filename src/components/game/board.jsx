@@ -1,6 +1,6 @@
 import { BoardCat } from '@/components/game/board-cat';
 import { MarkIcon } from '@/components/mark-icon';
-import { isDarkRegion, regionColor } from '@/constants/regions';
+import { regionColor, regionInk } from '@/constants/regions';
 import { useBoardGestures } from '@/hooks/use-board-gestures';
 import { useSettings } from '@/hooks/use-settings';
 import { CAT, MARK, conflictsOf } from '@/helpers/board';
@@ -61,6 +61,7 @@ const Cell = ({ cell, size, region, edges, value, wrong, dimmed, targeted, revea
             )}
             style={{
                 '--cell-color': regionColor(region),
+                '--ink': regionInk(region),
                 animationDelay: `${(row + col) * 25}ms`,
             }}
         >
@@ -77,8 +78,7 @@ const Cell = ({ cell, size, region, edges, value, wrong, dimmed, targeted, revea
             )}
             {value === MARK && (
                 <MarkIcon
-                    className={cn('size-3/5 text-board-ink opacity-70', {
-                        'text-white opacity-90': isDarkRegion(region),
+                    className={cn('size-3/5 text-(--ink) opacity-80', {
                         'opacity-30': revealed,
                     })}
                 />

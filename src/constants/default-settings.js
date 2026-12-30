@@ -4,6 +4,9 @@ export const defaultSettings = {
     colorblindMode: false,
     // Fills with X everything a correct cat rules out.
     autoMark: false,
+    // Colors of the board regions; `customPalette` holds the 15 hex colors of the custom one.
+    palette: 'classic',
+    customPalette: null,
     // Bump the number when levels.json changes: old boards no longer match.
     progressV3: {
         // { [levelId]: true }

@@ -1,5 +1,5 @@
-import { REGIONS } from '@/constants/regions';
 import { CAT, MARK, catsOf, conflictsOf } from '@/helpers/board';
+import { regionName } from '@/helpers/palette';
 import { createState, findStep } from '@/helpers/solver';
 
 const TYPE_NAMES = {
@@ -8,7 +8,7 @@ const TYPE_NAMES = {
     region: { one: 'la región', many: 'las regiones' },
 };
 
-const nameOf = unit => (unit.type === 'region' ? REGIONS[unit.color].name : `${unit.index + 1}`);
+const nameOf = unit => (unit.type === 'region' ? regionName(unit.color) : `${unit.index + 1}`);
 
 const listOf = items =>
     items.length === 1 ? items[0] : `${items.slice(0, -1).join(', ')} y ${items.at(-1)}`;
