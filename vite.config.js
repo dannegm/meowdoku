@@ -1,3 +1,5 @@
+import { execSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath, URL } from 'node:url';
 
 import { defineConfig } from 'vite';
@@ -5,7 +7,23 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
+const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
+
+// Vercel says which commit it is building; locally git does.
+const commitHash = () => {
+    if (process.env.VERCEL_GIT_COMMIT_SHA) return process.env.VERCEL_GIT_COMMIT_SHA.slice(0, 7);
+    try {
+        return execSync('git rev-parse --short=7 HEAD').toString().trim();
+    } catch {
+        return 'sin git';
+    }
+};
+
 export default defineConfig({
+    define: {
+        __APP_VERSION__: JSON.stringify(version),
+        __COMMIT_HASH__: JSON.stringify(commitHash()),
+    },
     plugins: [
         react(),
         tailwindcss(),

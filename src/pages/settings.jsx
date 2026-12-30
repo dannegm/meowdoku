@@ -152,6 +152,13 @@ export const SettingsPage = () => {
                     Cancelar
                 </Button>
             </Dialog>
+
+            <p
+                data-block='Version'
+                className='text-center text-xs text-muted-foreground select-text'
+            >
+                Versión {__APP_VERSION__} · {__COMMIT_HASH__}
+            </p>
         </main>
     );
 };
