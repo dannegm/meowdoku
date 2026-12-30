@@ -33,7 +33,11 @@ export const ColorPicker = ({ value, onChange, children }) => {
         <div className='flex flex-col gap-3'>
             <ColorSelector value={color} onChange={preview} />
             <div className='flex gap-2'>
-                <Button variant='secondary' className='h-11 flex-1 bg-muted px-2 text-base' onClick={() => close(false)}>
+                <Button
+                    variant='secondary'
+                    className='h-11 flex-1 bg-muted px-2 text-base'
+                    onClick={() => close(false)}
+                >
                     Cancelar
                 </Button>
                 <Button className='h-11 flex-1 px-2 text-base' onClick={() => close(true)}>
