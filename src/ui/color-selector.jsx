@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Color from 'color';
-import { EyedropperIcon } from '@phosphor-icons/react';
+import { DiceFiveIcon, EyedropperIcon } from '@phosphor-icons/react';
 import { Slider } from '@base-ui/react/slider';
 import { cn } from '@/helpers/utils';
 
@@ -167,6 +167,17 @@ export const ColorSelector = ({ value = '#6366f1', onChange, className }) => {
         } catch {}
     }, [onChange]);
 
+    // Mid saturation and lightness, so a random color still reads under a cat.
+    const handleRandom = useCallback(() => {
+        const newH = Math.round(Math.random() * 360);
+        const newS = Math.round(55 + Math.random() * 30);
+        const newL = Math.round(38 + Math.random() * 14);
+        setH(newH);
+        setS(newS);
+        setL(newL);
+        emit(newH, newS, newL);
+    }, [emit]);
+
     const [posX, posY] = slToPosition(s, l);
 
     const background = useMemo(
@@ -179,6 +190,7 @@ export const ColorSelector = ({ value = '#6366f1', onChange, className }) => {
         <div className={cn('flex flex-col gap-3', className)}>
             <div
                 ref={$gradient}
+                data-base-ui-swipe-ignore
                 className='relative h-36 w-full cursor-crosshair touch-none rounded-md'
                 style={{ background }}
                 onPointerDown={e => {
@@ -194,6 +206,7 @@ export const ColorSelector = ({ value = '#6366f1', onChange, className }) => {
             </div>
 
             <Slider.Root
+                data-base-ui-swipe-ignore
                 className='relative flex h-4 w-full touch-none select-none'
                 max={360}
                 step={1}
@@ -228,6 +241,14 @@ export const ColorSelector = ({ value = '#6366f1', onChange, className }) => {
                     hexInput={hexInput}
                     onHexChange={handleHexInput}
                 />
+                <button
+                    type='button'
+                    aria-label='Color al azar'
+                    className='flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted'
+                    onClick={handleRandom}
+                >
+                    <DiceFiveIcon weight='bold' className='size-5' />
+                </button>
             </div>
         </div>
     );
