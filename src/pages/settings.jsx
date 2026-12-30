@@ -60,6 +60,7 @@ export const SettingsPage = () => {
 
     const resetProgress = () => {
         setProgress(defaultSettings.progressV4);
+        setAlbum(defaultSettings.album);
         setConfirming(false);
     };
 
@@ -146,7 +147,7 @@ export const SettingsPage = () => {
                 open={confirming}
                 onOpenChange={setConfirming}
                 title='¿Restablecer avance?'
-                description='Se borran los niveles resueltos y los tableros a medias. No se puede deshacer.'
+                description='Se borran los niveles resueltos, los tableros a medias y los gatos que desbloqueaste con sus nombres. No se puede deshacer.'
                 art={<CatIcon mood='upset' className='size-24' />}
             >
                 <Button variant='destructive' onClick={resetProgress}>
