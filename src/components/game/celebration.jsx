@@ -21,6 +21,16 @@ const Stat = ({ label, value }) => (
     </div>
 );
 
+// Says only what was missing for the third star.
+const tipFor = (size, { time, hinted }) => {
+    const par = formatTime(parTime(size));
+    const slow = time > parTime(size);
+
+    if (hinted && slow) return `Resuelve sin pistas en menos de ${par} para ganar 3 estrellas.`;
+    if (hinted) return 'Resuelve sin pistas para ganar 3 estrellas.';
+    return `Resuelve en menos de ${par} para ganar 3 estrellas.`;
+};
+
 const TimeSummary = ({ time, previousBest }) => {
     const isRecord = previousBest !== null && time < previousBest;
     const best = Math.min(time, previousBest ?? time);
@@ -73,8 +83,7 @@ export const Celebration = ({ level, next, random, summary, onContinue }) => {
                             <Stars value={summary.stars} starClassName='size-10' />
                             {summary.stars < 3 && (
                                 <span className='text-sm text-muted-foreground'>
-                                    Para las 3: sin pistas y en menos de{' '}
-                                    {formatTime(parTime(level.size))}
+                                    {tipFor(level.size, summary)}
                                 </span>
                             )}
                         </span>

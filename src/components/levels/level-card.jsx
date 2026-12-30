@@ -18,9 +18,9 @@ export const LevelCard = ({ level, completed, stars, current, delay }) => (
         style={{ animationDelay: `${delay}ms` }}
     >
         <LevelPreview level={level} />
-        <span className='flex flex-col items-center leading-tight'>
-            <span className='font-heading text-lg font-semibold'>{level.id}</span>
-            <Stars value={stars} className='pt-1' />
+        <span className='flex items-center justify-between px-1'>
+            <span className='font-heading text-lg leading-tight font-semibold'>{level.id}</span>
+            <Stars value={stars} />
         </span>
         {completed && (
             <span className='absolute top-0 right-0 flex size-6 animate-pop-in items-center justify-center rounded-full bg-success text-success-foreground [&>svg]:size-4'>

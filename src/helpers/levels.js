@@ -31,20 +31,29 @@ export const parseLevel = ({ size, regions, solution }) => ({
     solution: decode(solution).map((col, row) => row * size + col),
 });
 
-export const LEVELS = data.map(entry => buildLevel({ id: entry.id, ...parseLevel(entry) }));
+// The final level stands apart from the difficulty of its size.
+const FINAL_TIER = { difficulty: 'Legendario', tone: 'text-tier-legendary', boss: true };
 
-export const LEVEL_GROUPS = [...new Set(LEVELS.map(level => level.size))].map(size => ({
+export const LEVELS = data.map(entry => ({
+    ...buildLevel({ id: entry.id, ...parseLevel(entry) }),
+    ...(entry.boss && FINAL_TIER),
+}));
+
+export const REGULAR_LEVELS = LEVELS.filter(level => !level.boss);
+export const BOSS = LEVELS.find(level => level.boss);
+
+export const LEVEL_GROUPS = [...new Set(REGULAR_LEVELS.map(level => level.size))].map(size => ({
     size,
     difficulty: tierOf(size).label,
     tone: tierOf(size).tone,
-    levels: LEVELS.filter(level => level.size === size),
+    levels: REGULAR_LEVELS.filter(level => level.size === size),
 }));
 
 export const findLevel = id => LEVELS.find(level => level.id === Number(id));
 
-// Any of the numbered levels, other than the one given.
+// Any numbered level but the final one, other than the one given.
 export const randomLevelId = current => {
-    const others = LEVELS.filter(level => level.id !== current);
+    const others = REGULAR_LEVELS.filter(level => level.id !== current);
     return others[Math.floor(Math.random() * others.length)].id;
 };
 

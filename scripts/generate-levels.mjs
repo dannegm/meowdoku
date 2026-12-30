@@ -4,20 +4,20 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 import { createPuzzle, solve } from '../src/helpers/solver.js';
 
-// Per size: how many levels, free (single cell) regions allowed, smallest and largest region, and
+// Per size: how many numbered levels, free (single cell) regions allowed, smallest and largest region, and
 // the least number of non-trivial deductions a level must ask for.
 const PLAN = [
-    { size: 5, count: 8, singles: 2, min: 1, max: 10, hard: 0 },
-    { size: 6, count: 10, singles: 1, min: 1, max: 12, hard: 2 },
-    { size: 7, count: 10, singles: 1, min: 1, max: 14, hard: 3 },
-    { size: 8, count: 10, singles: 1, min: 1, max: 17, hard: 4 },
-    { size: 9, count: 10, singles: 0, min: 2, max: 19, hard: 5 },
-    { size: 10, count: 10, singles: 0, min: 2, max: 21, hard: 6 },
-    { size: 11, count: 10, singles: 0, min: 2, max: 24, hard: 7 },
+    { size: 5, count: 9, singles: 2, min: 1, max: 10, hard: 0 },
+    { size: 6, count: 9, singles: 1, min: 1, max: 12, hard: 2 },
+    { size: 7, count: 9, singles: 1, min: 1, max: 14, hard: 3 },
+    { size: 8, count: 9, singles: 1, min: 1, max: 17, hard: 4 },
+    { size: 9, count: 9, singles: 0, min: 2, max: 19, hard: 5 },
+    { size: 10, count: 9, singles: 0, min: 2, max: 21, hard: 6 },
+    { size: 11, count: 9, singles: 0, min: 2, max: 24, hard: 7 },
     { size: 12, count: 9, singles: 0, min: 2, max: 27, hard: 8 },
-    { size: 13, count: 8, singles: 0, min: 2, max: 30, hard: 9 },
-    { size: 14, count: 8, singles: 0, min: 2, max: 34, hard: 10 },
-    { size: 15, count: 7, singles: 0, min: 2, max: 38, hard: 11 },
+    { size: 13, count: 9, singles: 0, min: 2, max: 30, hard: 9 },
+    { size: 14, count: 9, singles: 0, min: 2, max: 34, hard: 10 },
+    { size: 15, count: 9, singles: 0, min: 2, max: 38, hard: 11 },
 ];
 // Daily levels per size, a leap year in total. They follow the same rules as the numbered ones.
 const DAILY_COUNTS = {
@@ -34,6 +34,8 @@ const DAILY_COUNTS = {
     15: 18,
 };
 const DAILY = process.argv.includes('--daily');
+// The last level is the hardest of this many boards of the largest size.
+const BOSS_CANDIDATES = 60;
 // Extra candidates per size, so the easiest ones can be dropped.
 const SURPLUS = 1.6;
 
@@ -240,24 +242,66 @@ const shapeKey = (size, regions) => {
     return keys.sort()[0];
 };
 
-const buildNumbered = () => {
+const readEntries = name => JSON.parse(readFileSync(fileOf(name), 'utf8'));
+
+const decode = text => [...text].map(char => parseInt(char, 16));
+
+const keyOf = ({ size, regions }) => shapeKey(size, decode(regions));
+
+// A stored entry back into what `buildLevel` returns, to compare difficulties.
+const restore = ({ size, regions, solution }) => ({
+    size,
+    regions: decode(regions),
+    cols: decode(solution),
+    score: solve(createPuzzle(size, decode(regions))).score,
+});
+
+const buildNew = (rules, amount, used) => {
     const levels = [];
+    while (levels.length < amount) {
+        const level = buildLevel(rules);
+        const key = shapeKey(rules.size, level.regions);
+        if (used.has(key)) continue;
+        used.add(key);
+        levels.push(level);
+    }
+    return levels.sort((a, b) => a.score - b.score);
+};
+
+// Keeps the levels already there, so progress can follow them, and only builds the missing ones.
+const buildNumbered = () => {
+    const existing = readEntries('levels.json');
+    const used = new Set([...existing, ...readEntries('daily-levels.json')].map(keyOf));
+    const levels = [];
+    const add = ({ size, regions, cols }, extra) =>
+        levels.push({
+            id: levels.length + 1,
+            size,
+            regions: encode(regions),
+            solution: encode(cols),
+            ...extra,
+        });
+
     PLAN.forEach(rules => {
         const { size, count } = rules;
-        const candidates = Array.from({ length: Math.ceil(count * SURPLUS) }, () =>
-            buildLevel(rules),
-        );
-        candidates.sort((a, b) => a.score - b.score);
-        candidates.slice(-count).forEach(level => {
-            levels.push({
-                id: levels.length + 1,
-                size,
-                regions: encode(level.regions),
-                solution: encode(level.cols),
-            });
-        });
+        const kept = existing
+            .filter(entry => entry.size === size && !entry.boss)
+            .map(restore)
+            .sort((a, b) => a.score - b.score)
+            .slice(-count);
+        const missing = count - kept.length;
+        const fresh = missing
+            ? buildNew(rules, Math.ceil(missing * SURPLUS), used).slice(-missing)
+            : [];
+        [...kept, ...fresh].sort((a, b) => a.score - b.score).forEach(level => add(level));
         console.log(`${size}x${size}: ${count} levels (${levels.length} total)`);
     });
+
+    const stored = existing.find(entry => entry.boss);
+    const boss = stored ? restore(stored) : buildNew(PLAN.at(-1), BOSS_CANDIDATES, used).at(-1);
+    add(boss, { boss: true });
+    console.log(`Final level: score ${boss.score}`);
+
     save('levels.json', levels);
 };
 

@@ -5,7 +5,7 @@ export const defaultSettings = {
     // Fills with X everything a correct cat rules out.
     autoMark: false,
     // Bump the number when levels.json changes: old boards no longer match.
-    progressV2: {
+    progressV3: {
         // { [levelId]: true }
         completed: {},
         // In-progress boards, { [levelId]: string } with one of . x c per cell.

@@ -20,6 +20,7 @@
     --color-tier-medium: var(--tier-medium);
     --color-tier-hard: var(--tier-hard);
     --color-tier-expert: var(--tier-expert);
+    --color-tier-legendary: var(--tier-legendary);
 }
 
 :root {
@@ -42,6 +43,7 @@
     --tier-medium: oklch(0.55 0.12 85);
     --tier-hard: oklch(0.56 0.16 50);
     --tier-expert: oklch(0.52 0.2 320);
+    --tier-legendary: oklch(0.45 0.12 75);
 }
 
 .dark {
@@ -64,6 +66,7 @@
     --tier-medium: oklch(0.88 0.16 95);
     --tier-hard: oklch(0.76 0.16 50);
     --tier-expert: oklch(0.75 0.17 320);
+    --tier-legendary: oklch(0.94 0.09 95);
 }
 
 @layer base {

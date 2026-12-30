@@ -4,25 +4,32 @@ import { GearSixIcon, PawPrintIcon, PlayIcon, ShuffleIcon, StarIcon } from '@pho
 import { DailyCard } from '@/components/levels/daily-card';
 import { LevelCard } from '@/components/levels/level-card';
 import { DifficultyBadge } from '@/components/difficulty-badge';
+import { UnlockHint } from '@/components/levels/unlock-hint';
 import { LogoCat } from '@/components/layout/logo-cat';
 import { ThemeToggle } from '@/components/layout/theme-toggle';
 import { defaultSettings } from '@/constants/default-settings';
 import { useSettings } from '@/hooks/use-settings';
-import { LEVELS, LEVEL_GROUPS, randomLevelId } from '@/helpers/levels';
+import { BOSS, LEVELS, LEVEL_GROUPS, randomLevelId } from '@/helpers/levels';
 import { starsOf } from '@/helpers/stars';
+import { unlockedLevels } from '@/helpers/unlock';
 import { Button } from '@/ui/button';
 
-// The last level played if still unsolved; otherwise the first unsolved one.
-const nextLevel = ({ completed, lastLevelId }) => {
-    if (lastLevelId && !completed[lastLevelId]) return LEVELS.find(item => item.id === lastLevelId);
-    return LEVELS.find(item => !completed[item.id]);
+// The last level played if still unsolved; otherwise the first unsolved one. Only unlocked ones.
+const nextLevel = ({ completed, lastLevelId }, ids) => {
+    const pending = LEVELS.filter(level => ids.has(level.id) && !completed[level.id]);
+    return pending.find(level => level.id === lastLevelId) ?? pending[0];
 };
 
 export const HomePage = () => {
     const navigate = useNavigate();
-    const [progress] = useSettings('progressV2', defaultSettings.progressV2);
+    const [progress] = useSettings('progressV3', defaultSettings.progressV3);
     const done = Object.keys(progress.completed).length;
-    const resume = nextLevel(progress);
+    const { ids, remaining, batch } = unlockedLevels(progress.completed);
+    const resume = nextLevel(progress, ids);
+    const groups = LEVEL_GROUPS.map(group => ({
+        ...group,
+        levels: group.levels.filter(level => ids.has(level.id)),
+    })).filter(group => group.levels.length);
     const stars = LEVELS.reduce((total, level) => total + starsOf(progress, level), 0);
 
     // Picked on tap, so every visit is a new draw.
@@ -82,7 +89,7 @@ export const HomePage = () => {
                 Nivel al azar
             </Button>
 
-            {LEVEL_GROUPS.map(group => (
+            {groups.map(group => (
                 <section key={group.size} className='flex flex-col gap-1 pt-2'>
                     {/* The negative margin cancels the safe-area padding until the header sticks. */}
                     <h2 className='sticky top-0 z-20 -mx-4 -mt-[env(safe-area-inset-top)] flex items-center justify-between bg-background px-4 pt-[calc(env(safe-area-inset-top)+0.5rem)] pb-2 text-lg font-semibold'>
@@ -103,6 +110,25 @@ export const HomePage = () => {
                     </div>
                 </section>
             ))}
+
+            {BOSS && ids.has(BOSS.id) && (
+                <section className='flex flex-col gap-2 pt-2'>
+                    <h2 className='flex items-center justify-between py-2 text-lg font-semibold'>
+                        Nivel final
+                        <DifficultyBadge label={BOSS.difficulty} tone={BOSS.tone} />
+                    </h2>
+                    <div className='mx-auto w-2/3'>
+                        <LevelCard
+                            level={BOSS}
+                            completed={Boolean(progress.completed[BOSS.id])}
+                            stars={starsOf(progress, BOSS)}
+                            current={BOSS.id === resume?.id}
+                        />
+                    </div>
+                </section>
+            )}
+
+            {remaining > 0 && <UnlockHint remaining={remaining} batch={batch} />}
 
             {resume && (
                 <div className='fixed inset-x-0 bottom-0 z-30 bg-linear-to-t from-background from-60% to-transparent px-4 pt-6 pb-[max(1rem,env(safe-area-inset-bottom))]'>

@@ -1,6 +1,8 @@
+import { PREVIOUS_KEY, migrateProgress } from '@/helpers/migrate';
+
 const APP = 'meowdoku';
 // Must follow the progress key in the settings: other keys mean other boards.
-const KEY = 'progressV2';
+const KEY = 'progressV3';
 
 const isObject = value => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 
@@ -28,11 +30,12 @@ export const serializeBackup = progress => JSON.stringify({ app: APP, key: KEY, 
 // Adds the backup to what is already here: nothing gets lost by restoring.
 export const mergeBackup = (current, text) => {
     const data = JSON.parse(text);
-    if (data?.app !== APP || data.key !== KEY || !isObject(data.progress)) {
+    const known = data?.key === KEY || data?.key === PREVIOUS_KEY;
+    if (data?.app !== APP || !known || !isObject(data.progress)) {
         throw new Error('Not a meowdoku backup');
     }
 
-    const incoming = data.progress;
+    const incoming = data.key === KEY ? data.progress : migrateProgress(data.progress);
     const merge = (name, isValid, choose = mine => mine) =>
         combine(current[name] ?? {}, pick(incoming[name], isValid), choose);
 

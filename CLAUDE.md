@@ -9,7 +9,7 @@ React SPA on Vercel, installable PWA, dark mode by default. Progress is local on
 ## Commands
 
 pnpm, Node 24: `pnpm dev`, `pnpm build`, `pnpm preview`, `pnpm format`, `pnpm levels` (regenerates
-`src/constants/levels.json`; deterministic, and changing it invalidates saved progress: bump the `progressV2` key). Difficulty
+`src/constants/levels.json`; deterministic, and changing it invalidates saved progress: bump the progress key and map old ids in `helpers/migrate.js`). Difficulty
 rules per size (region shapes, minimum hard deductions) live in `scripts/generate-levels.mjs`.
 
 ## Development process
@@ -46,7 +46,11 @@ changed and what to test. The owner stages and commits unless they say otherwise
   `autoMark` setting.
 - `helpers/daily.js`: daily levels come from `constants/daily-levels.json` (366 of any size, none a
   turn or mirror of a numbered one; `pnpm levels:daily`), chosen by the local date; they record in
-  `progressV2.daily`, not in `completed`.
+  `progressV3.daily`, not in `completed`.
+- `helpers/unlock.js`: the home shows 6 levels at first and 3 more per 3 solved (random mode draws
+  from all 99 regular ones). Level 100 (`boss`) opens once the other 99 are solved.
+- Numbered levels are 9 per size plus the final one; `pnpm levels` keeps the stored ones and only
+  builds what is missing.
 - Random mode is `/level/$id?random=true`: the next level is another draw among the 100.
 - Each difficulty has a color (`tone` in `helpers/levels.js`, `--tier-*` in the theme).
 - `helpers/stars.js`: 3 stars, minus one for hint or solution seen and one for going over `parTime`.

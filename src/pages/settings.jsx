@@ -27,7 +27,7 @@ const Toggle = ({ label, description, ...props }) => (
 
 export const SettingsPage = () => {
     const [colorblindMode, setColorblindMode] = useSettings('colorblindMode', false);
-    const [progress, setProgress] = useSettings('progressV2', defaultSettings.progressV2);
+    const [progress, setProgress] = useSettings('progressV3', defaultSettings.progressV3);
     const [confirming, setConfirming] = useState(false);
     const done = Object.keys(progress.completed).length;
     const [autoMark, setAutoMark] = useSettings('autoMark', false);
@@ -50,7 +50,7 @@ export const SettingsPage = () => {
     };
 
     const resetProgress = () => {
-        setProgress(defaultSettings.progressV2);
+        setProgress(defaultSettings.progressV3);
         setConfirming(false);
     };
 
