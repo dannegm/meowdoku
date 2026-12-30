@@ -1,6 +1,15 @@
 import { Link, useNavigate } from '@tanstack/react-router';
-import { GearSixIcon, PawPrintIcon, PlayIcon, ShuffleIcon, StarIcon } from '@phosphor-icons/react';
+import {
+    BookOpenIcon,
+    GearSixIcon,
+    HeartIcon,
+    PawPrintIcon,
+    PlayIcon,
+    ShuffleIcon,
+    StarIcon,
+} from '@phosphor-icons/react';
 
+import { HomeLink } from '@/components/book/home-link';
 import { DailyCard } from '@/components/levels/daily-card';
 import { LevelCard } from '@/components/levels/level-card';
 import { DifficultyBadge } from '@/components/difficulty-badge';
@@ -22,7 +31,7 @@ const nextLevel = ({ completed, lastLevelId }, ids) => {
 
 export const HomePage = () => {
     const navigate = useNavigate();
-    const [progress] = useSettings('progressV3', defaultSettings.progressV3);
+    const [progress] = useSettings('progressV4', defaultSettings.progressV4);
     const done = Object.keys(progress.completed).length;
     const { ids, remaining, batch } = unlockedLevels(progress.completed);
     const resume = nextLevel(progress, ids);
@@ -44,7 +53,7 @@ export const HomePage = () => {
         <main className='mx-auto flex max-w-lg flex-col gap-4 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-32'>
             <header className='flex items-center gap-2'>
                 <LogoCat />
-                <h1 className='flex-1 text-3xl font-semibold'>meowdoku</h1>
+                <h1 className='flex-1 text-3xl font-semibold'>purrdoku</h1>
                 <ThemeToggle />
                 <Button
                     variant='secondary'
@@ -129,6 +138,21 @@ export const HomePage = () => {
             )}
 
             {remaining > 0 && <UnlockHint remaining={remaining} batch={batch} />}
+
+            <nav className='flex flex-col gap-2 pt-2'>
+                <HomeLink
+                    to='/book'
+                    icon={BookOpenIcon}
+                    title='El libro'
+                    description='Descárgalo o cómpralo'
+                />
+                <HomeLink
+                    to='/credits'
+                    icon={HeartIcon}
+                    title='Créditos'
+                    description='Conoce a Pan, Haku y Krys'
+                />
+            </nav>
 
             {resume && (
                 <div className='fixed inset-x-0 bottom-0 z-30 bg-linear-to-t from-background from-60% to-transparent px-4 pt-6 pb-[max(1rem,env(safe-area-inset-bottom))]'>

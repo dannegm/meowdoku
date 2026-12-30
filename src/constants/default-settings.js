@@ -8,7 +8,7 @@ export const defaultSettings = {
     palette: 'classic',
     customPalette: null,
     // Bump the number when levels.json changes: old boards no longer match.
-    progressV3: {
+    progressV4: {
         // { [levelId]: true }
         completed: {},
         // In-progress boards, { [levelId]: string } with one of . x c per cell.

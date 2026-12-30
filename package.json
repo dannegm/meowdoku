@@ -1,7 +1,7 @@
 {
-    "name": "meowdoku",
+    "name": "purrdoku",
     "private": true,
-    "version": "0.10.0",
+    "version": "0.11.0",
     "type": "module",
     "packageManager": "pnpm@12.16.1",
     "scripts": {
@@ -10,7 +10,8 @@
         "preview": "vite preview",
         "format": "prettier . --write --log-level=warn",
         "levels": "node scripts/generate-levels.mjs",
-        "levels:daily": "node scripts/generate-levels.mjs --daily"
+        "levels:daily": "node scripts/generate-levels.mjs --daily",
+        "book": "PDF=1 node book/build.mjs"
     },
     "dependencies": {
         "@base-ui/react": "^1.10.0",
@@ -29,6 +30,7 @@
         "@tailwindcss/vite": "^4.3.5",
         "@vitejs/plugin-react": "^6.4.0",
         "prettier": "^3.10.3",
+        "qrcode": "^1.5.4",
         "tailwindcss": "^4.3.5",
         "tw-animate-css": "^1.5.0",
         "vite": "^8.4.6",

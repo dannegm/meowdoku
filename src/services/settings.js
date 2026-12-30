@@ -1,6 +1,7 @@
 import { defaultSettings } from '@/constants/default-settings';
 import { getByPath, setByPath } from '@/helpers/objects';
 
+// Keeps the old name: changing it would lose everyone's progress.
 const STORAGE_KEY = 'meowdoku:settings';
 const CHANNEL = 'settings';
 const listeners = new Set();

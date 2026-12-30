@@ -43,7 +43,7 @@ export const LevelGame = ({ level, random = false }) => {
     const confirmation = CONFIRMATIONS[kind];
 
     useEffect(() => {
-        if (!level.date) settings.set('progressV3.lastLevelId', level.id);
+        if (!level.date) settings.set('progressV4.lastLevelId', level.id);
     }, [level.id, level.date]);
 
     // Blocks pull-to-refresh and rubber banding while a board is on screen.

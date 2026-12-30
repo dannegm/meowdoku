@@ -13,8 +13,8 @@ export default defineConfig({
             registerType: 'autoUpdate',
             includeAssets: ['favicon.svg'],
             manifest: {
-                name: 'Meowdoku',
-                short_name: 'Meowdoku',
+                name: 'Purrdoku',
+                short_name: 'Purrdoku',
                 description: 'Acomoda un gato por fila, columna y región sin que se toquen.',
                 lang: 'es',
                 start_url: '/',
@@ -35,6 +35,8 @@ export default defineConfig({
             },
             workbox: {
                 navigateFallback: '/index.html',
+                // The book is a file, not a page of the app.
+                navigateFallbackDenylist: [/\.pdf$/],
                 globPatterns: ['**/*.{js,css,html,svg,png,woff,woff2}'],
                 globIgnores: [
                     '**/*-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese,devanagari}-*',

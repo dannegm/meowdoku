@@ -20,12 +20,12 @@ const HISTORY_LIMIT = 200;
 export const useGame = level => {
     const [puzzle] = useState(() => puzzleOf(level));
     const [board, setBoard] = useState(() => {
-        const saved = settings.get(`progressV3.boards.${level.id}`);
+        const saved = settings.get(`progressV4.boards.${level.id}`);
         const usable = saved?.length === level.size ** 2 && !isSolved(puzzle, saved);
         return usable ? saved : emptyBoard(level.size);
     });
     const [found, setFound] = useState(() => {
-        const saved = settings.get(`progressV3.found.${level.id}`, []);
+        const saved = settings.get(`progressV4.found.${level.id}`, []);
         return foundRegions(puzzle, level, board, saved);
     });
     const [hint, setHint] = useState(null);
@@ -41,11 +41,11 @@ export const useGame = level => {
     const locked = solved || revealed;
 
     const [summary, setSummary] = useState(null);
-    const $elapsed = useRef(settings.get(`progressV3.elapsed.${level.id}`, 0));
+    const $elapsed = useRef(settings.get(`progressV4.elapsed.${level.id}`, 0));
 
     const keepTime = seconds => {
         $elapsed.current = seconds;
-        settings.set(`progressV3.elapsed.${level.id}`, seconds);
+        settings.set(`progressV4.elapsed.${level.id}`, seconds);
     };
 
     // Seconds spent playing: stops once the level is over or the app is in the background.
@@ -60,7 +60,7 @@ export const useGame = level => {
     // The daily level keeps its own record, apart from the numbered ones.
     const record = (time, stars) => {
         if (level.date) {
-            const path = `progressV3.daily.done.${level.date}`;
+            const path = `progressV4.daily.done.${level.date}`;
             const previous = settings.get(path);
             settings.set(path, {
                 time: Math.min(time, previous?.time ?? time),
@@ -69,19 +69,19 @@ export const useGame = level => {
             return previous?.time ?? null;
         }
 
-        const previousBest = settings.get(`progressV3.best.${level.id}`, null);
-        const previousStars = settings.get(`progressV3.stars.${level.id}`, 0);
-        settings.set(`progressV3.best.${level.id}`, Math.min(time, previousBest ?? time));
-        settings.set(`progressV3.stars.${level.id}`, Math.max(stars, previousStars));
-        settings.set(`progressV3.completed.${level.id}`, true);
+        const previousBest = settings.get(`progressV4.best.${level.id}`, null);
+        const previousStars = settings.get(`progressV4.stars.${level.id}`, 0);
+        settings.set(`progressV4.best.${level.id}`, Math.min(time, previousBest ?? time));
+        settings.set(`progressV4.stars.${level.id}`, Math.max(stars, previousStars));
+        settings.set(`progressV4.completed.${level.id}`, true);
         return previousBest;
     };
 
-    const markHinted = value => settings.set(`progressV3.hinted.${level.id}`, value);
+    const markHinted = value => settings.set(`progressV4.hinted.${level.id}`, value);
 
     const finish = () => {
         const time = Math.max(1, $elapsed.current);
-        const hinted = settings.get(`progressV3.hinted.${level.id}`, false);
+        const hinted = settings.get(`progressV4.hinted.${level.id}`, false);
         const stars = starsFor({ size: level.size, time, hinted });
         setSummary({ time, stars, hinted, previousBest: record(time, stars) });
         markHinted(false);
@@ -95,8 +95,8 @@ export const useGame = level => {
         $found.current = foundRegions(puzzle, level, next, $found.current);
         setFound($found.current);
         const won = isSolved(puzzle, next);
-        settings.set(`progressV3.found.${level.id}`, won ? [] : $found.current);
-        settings.set(`progressV3.boards.${level.id}`, won ? emptyBoard(level.size) : next);
+        settings.set(`progressV4.found.${level.id}`, won ? [] : $found.current);
+        settings.set(`progressV4.boards.${level.id}`, won ? emptyBoard(level.size) : next);
         if (won) finish();
     };
 

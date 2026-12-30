@@ -29,7 +29,7 @@ const Toggle = ({ label, description, ...props }) => (
 
 export const SettingsPage = () => {
     const [colorblindMode, setColorblindMode] = useSettings('colorblindMode', false);
-    const [progress, setProgress] = useSettings('progressV3', defaultSettings.progressV3);
+    const [progress, setProgress] = useSettings('progressV4', defaultSettings.progressV4);
     const [confirming, setConfirming] = useState(false);
     const done = Object.keys(progress.completed).length;
     const [autoMark, setAutoMark] = useSettings('autoMark', false);
@@ -45,14 +45,14 @@ export const SettingsPage = () => {
             setProgress(mergeBackup(progress, await file.text()));
             setRestored('Listo: tu avance quedó restaurado.');
         } catch {
-            setRestored('Ese archivo no es un respaldo de Meowdoku.');
+            setRestored('Ese archivo no es un respaldo de Purrdoku.');
         }
         // Lets the same file be chosen again.
         input.value = '';
     };
 
     const resetProgress = () => {
-        setProgress(defaultSettings.progressV3);
+        setProgress(defaultSettings.progressV4);
         setConfirming(false);
     };
 

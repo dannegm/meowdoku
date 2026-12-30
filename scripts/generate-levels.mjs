@@ -39,7 +39,7 @@ const BOSS_CANDIDATES = 60;
 // Extra candidates per size, so the easiest ones can be dropped.
 const SURPLUS = 1.6;
 
-let seed = DAILY ? 20270101 : 20261228;
+let seed = DAILY ? 20270101 : 20270301;
 const random = () => {
     seed = (seed + 0x6d2b79f5) | 0;
     let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
@@ -271,7 +271,9 @@ const buildNew = (rules, amount, used) => {
 // Keeps the levels already there, so progress can follow them, and only builds the missing ones.
 const buildNumbered = () => {
     const existing = readEntries('levels.json');
-    const used = new Set([...existing, ...readEntries('daily-levels.json')].map(keyOf));
+    // The printed book keeps its own puzzles (book/puzzles.json): the app never repeats them.
+    const printed = JSON.parse(readFileSync(new URL('../book/puzzles.json', import.meta.url), 'utf8'));
+    const used = new Set([...existing, ...readEntries('daily-levels.json'), ...printed].map(keyOf));
     const levels = [];
     const add = ({ size, regions, cols }, extra) =>
         levels.push({
