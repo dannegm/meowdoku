@@ -60,11 +60,12 @@ const Cell = ({
             data-cell={cell}
             aria-label={`Fila ${row + 1}, columna ${col + 1}, ${VALUE_LABELS[value] ?? 'vacía'}`}
             className={cn(
-                'relative flex min-h-0 animate-pop-in items-center justify-center rounded-(--cell-radius) bg-(--cell-color) transition-[opacity,filter,scale] duration-200 focus-visible:z-10 focus-visible:outline-3 active:scale-90',
+                'relative flex min-h-0 items-center justify-center rounded-(--cell-radius) bg-(--cell-color) transition-[opacity,filter,scale] duration-200 focus-visible:z-10 focus-visible:outline-3 active:scale-90',
                 {
                     'opacity-30 saturate-50': dimmed,
                     'bg-destructive': wrong,
                     // Each cell jumps as the shine reaches it.
+                    'animate-pop-in': !solved,
                     'z-10 animate-hop': solved,
                 },
                 edges && {
@@ -86,7 +87,8 @@ const Cell = ({
         >
             {value === CAT && (
                 <span
-                    className={cn('relative flex size-[83%] animate-wiggle-in', {
+                    className={cn('relative flex size-[83%]', {
+                        'animate-wiggle-in': !solved && !wrong,
                         'animate-shake': wrong,
                         'animate-wiggle': solved,
                     })}
