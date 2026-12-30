@@ -7,7 +7,7 @@ import { foundCats } from '@/helpers/album';
 import { randomCat } from '@/helpers/cats';
 import { settings } from '@/services/settings';
 
-const FIREWORKS_MS = 2800;
+const FIREWORKS_MS = 1700;
 
 // Found cats that haven't shown up here yet: their first time gets fireworks.
 const newcomers = album => foundCats(album).filter(cat => !cat.starter && !album.greeted?.[cat.id]);
@@ -38,11 +38,14 @@ export const LogoCat = () => {
     };
 
     return (
-        <>
+        <span className='relative z-40 flex shrink-0'>
+            {/* A single pulse, born where the cat is and behind it. */}
+            {party > 0 && <Fireworks key={party} pulses={1} reach={4.5} />}
+
             <button
                 type='button'
                 aria-label='Cambiar de gato'
-                className='shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring'
+                className='relative rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring'
                 onClick={change}
             >
                 {/* The key restarts the wiggle for every new cat. */}
@@ -50,12 +53,6 @@ export const LogoCat = () => {
                     <CatIcon cat={cat} className='size-16 animate-float' />
                 </span>
             </button>
-
-            {party > 0 && (
-                <div key={party} className='pointer-events-none fixed inset-0 z-50'>
-                    <Fireworks />
-                </div>
-            )}
-        </>
+        </span>
     );
 };

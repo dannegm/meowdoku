@@ -2,49 +2,51 @@ import { useState } from 'react';
 
 import { REGIONS, regionColor } from '@/constants/regions';
 
-// Where (in % of the screen) and when (in seconds) each explosion goes off.
-const BURSTS = [
-    { x: 50, y: 40, delay: 0 },
-    { x: 22, y: 26, delay: 0.45 },
-    { x: 78, y: 30, delay: 0.9 },
-    { x: 30, y: 66, delay: 1.35 },
-    { x: 72, y: 62, delay: 1.8 },
-];
-const PIECES = 24;
-const DURATION = 2.25;
+const PIECES = 26;
+const GAP_S = 0.45;
+export const PULSES = { min: 3, max: 6 };
 
-const createPieces = () =>
-    BURSTS.flatMap((burst, b) =>
-        Array.from({ length: PIECES }, (_, i) => {
+const randomPulses = () => PULSES.min + Math.floor(Math.random() * (PULSES.max - PULSES.min + 1));
+
+const between = (min, max) => min + Math.random() * (max - min);
+
+const createPieces = pulses =>
+    Array.from({ length: pulses }, (_, pulse) => {
+        // Each pulse goes off somewhere else, in % of the screen; the first one in the middle.
+        const x = pulse ? between(18, 82) : 50;
+        const y = pulse ? between(18, 65) : 38;
+
+        return Array.from({ length: PIECES }, (_, i) => {
             const angle = ((i + Math.random()) / PIECES) * Math.PI * 2;
-            const reach = 4 + Math.random() * 7;
+            const reach = between(4, 11);
 
             return {
-                id: `${b}-${i}`,
+                id: `${pulse}-${i}`,
                 style: {
-                    left: `${burst.x}%`,
-                    top: `${burst.y}%`,
-                    animationDelay: `${burst.delay}s`,
-                    animationDuration: `${DURATION}s`,
-                    '--color': regionColor((b + i) % (REGIONS.length - 2)),
+                    left: `${x}%`,
+                    top: `${y}%`,
+                    animationDelay: `${pulse * GAP_S}s`,
+                    animationDuration: `${between(1.8, 2.3)}s`,
+                    '--color': regionColor((pulse + i) % (REGIONS.length - 2)),
                     '--x': `${Math.cos(angle) * reach}rem`,
                     '--y': `${Math.sin(angle) * reach}rem`,
-                    '--spin': `${Math.random() * 1080 - 540}deg`,
+                    '--spin': `${between(-540, 540)}deg`,
+                    '--fall': `${between(5, 10)}rem`,
                 },
             };
-        }),
-    );
+        });
+    }).flat();
 
-// Keeps exploding for as long as it stays mounted.
-export const Confetti = () => {
-    const [pieces] = useState(createPieces);
+// A few explosions one after another, whose pieces tumble down. `pulses` forces how many.
+export const Confetti = ({ pulses }) => {
+    const [pieces] = useState(() => createPieces(pulses ?? randomPulses()));
 
     return (
         <div aria-hidden='true' className='pointer-events-none fixed inset-0 z-40 overflow-hidden'>
             {pieces.map(piece => (
                 <span
                     key={piece.id}
-                    className='absolute h-3 w-2 animate-burst rounded-sm bg-(--color)'
+                    className='absolute h-3 w-2 animate-firework rounded-sm bg-(--color)'
                     style={piece.style}
                 />
             ))}

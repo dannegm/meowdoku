@@ -13,16 +13,20 @@ export const NewCat = ({ cat, onContinue }) => {
     return (
         <div
             data-block='NewCat'
-            className='fixed inset-0 z-50 flex animate-in flex-col items-center justify-center gap-4 bg-background p-6 text-center fade-in-0'
+            className='fixed inset-0 z-50 flex animate-in flex-col items-center justify-center gap-4 overflow-hidden bg-background p-6 text-center fade-in-0'
         >
-            <Fireworks />
-            <span className='flex animate-pop-in'>
-                <CatIcon cat={cat} mood='happy' className='size-40 animate-float' />
+            <span className='relative flex'>
+                <Fireworks />
+                <span className='relative flex animate-pop-in'>
+                    <CatIcon cat={cat} mood='happy' className='size-40 animate-float' />
+                </span>
             </span>
-            <span className='animate-rise text-lg'>Nuevo gato en tu álbum</span>
+            <span className='relative animate-rise text-lg'>Nuevo gato en tu álbum</span>
 
             {cat.fixed && (
-                <span className='font-heading text-4xl font-bold text-brand'>{cat.name}</span>
+                <span className='relative font-heading text-4xl font-bold text-brand'>
+                    {cat.name}
+                </span>
             )}
 
             {!cat.fixed && (

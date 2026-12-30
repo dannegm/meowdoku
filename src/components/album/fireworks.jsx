@@ -1,49 +1,48 @@
 import { useState } from 'react';
 
 const COLORS = ['#ffac5f', '#ff6f91', '#8bfcc7', '#b691f5', '#5fd0ff', '#ffe600'];
-const BURSTS = [
-    { x: 50, y: 30, delay: 0 },
-    { x: 20, y: 22, delay: 0.3 },
-    { x: 80, y: 24, delay: 0.55 },
-    { x: 28, y: 70, delay: 0.8 },
-    { x: 74, y: 68, delay: 1.05 },
-];
-const SPARKS = 28;
+const SPARKS = 30;
+const GAP_S = 0.45;
+export const PULSES = { min: 2, max: 5 };
 
-const createSparks = () =>
-    BURSTS.flatMap((burst, b) =>
-        Array.from({ length: SPARKS }, (_, i) => {
-            const angle = (i / SPARKS) * Math.PI * 2;
-            const reach = 6 + Math.random() * 3;
+const randomPulses = () => PULSES.min + Math.floor(Math.random() * (PULSES.max - PULSES.min + 1));
+
+const createSparks = (pulses, reach) =>
+    Array.from({ length: pulses }, (_, pulse) => {
+        // Each pulse turns a little and changes size, so they don't retrace each other.
+        const turn = Math.random() * Math.PI;
+        const size = reach * (0.75 + Math.random() * 0.4);
+
+        return Array.from({ length: SPARKS }, (_, i) => {
+            const angle = turn + (i / SPARKS) * Math.PI * 2;
+            const distance = size * (0.75 + Math.random() * 0.3);
 
             return {
-                id: `${b}-${i}`,
+                id: `${pulse}-${i}`,
                 style: {
-                    left: `${burst.x}%`,
-                    top: `${burst.y}%`,
-                    animationDelay: `${burst.delay}s`,
-                    '--color': COLORS[(b + (i % 2)) % COLORS.length],
-                    '--x': `${Math.cos(angle) * reach}rem`,
-                    '--y': `${Math.sin(angle) * reach}rem`,
-                    '--spin': '0deg',
+                    animationDelay: `${pulse * GAP_S}s`,
+                    '--color': COLORS[(pulse + (i % 2)) % COLORS.length],
+                    '--x': `${Math.cos(angle) * distance}rem`,
+                    '--y': `${Math.sin(angle) * distance}rem`,
                 },
             };
-        }),
-    );
+        });
+    }).flat();
 
-// Round sparks flying out in even rings, unlike the tumbling confetti of a solved level.
-export const Fireworks = () => {
-    const [sparks] = useState(createSparks);
+// Explodes from the center of its positioned parent, one pulse after another, and the sparks fall.
+// Put what goes on top (the cat) after it, with `relative`. `reach` is the radius in rem.
+export const Fireworks = ({ pulses, reach = 9 }) => {
+    const [sparks] = useState(() => createSparks(pulses ?? randomPulses(), reach));
 
     return (
-        <div aria-hidden='true' className='pointer-events-none absolute inset-0 overflow-hidden'>
+        <span aria-hidden='true' className='pointer-events-none absolute top-1/2 left-1/2 size-0'>
             {sparks.map(spark => (
                 <span
                     key={spark.id}
-                    className='absolute size-2 animate-burst rounded-full bg-(--color)'
+                    className='absolute -top-1 -left-1 size-2 animate-firework rounded-full bg-(--color)'
                     style={spark.style}
                 />
             ))}
-        </div>
+        </span>
     );
 };
