@@ -8,6 +8,7 @@ const SOUNDS = [
     'spell',
     'shine',
     'bell',
+    'whoosh',
     'click-01',
     'click-02',
     'click-03',

@@ -1,5 +1,6 @@
 import { regionColor, regionInk } from '@/constants/regions';
 import { regionName } from '@/helpers/palette';
+import { playSound } from '@/helpers/sound';
 import { cn } from '@/helpers/utils';
 
 const SILHOUETTE =
@@ -11,6 +12,7 @@ const gapOf = total => `${Math.max(0.125, 0.5 - total * 0.025)}rem`;
 // Hops every tile of a color, one right after another. Played through the Web Animations API so it
 // doesn't fight the animation classes of the tiles.
 const bounce = region => {
+    playSound('whoosh');
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     document
