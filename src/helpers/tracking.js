@@ -46,14 +46,26 @@ export const trackVisit = async code => {
     }
 };
 
-// Null when the key is wrong.
-export const fetchStats = async key => {
+const call = async (name, params) => {
     const db = await client();
     if (!db) throw new Error('Faltan las variables de Supabase.');
-    const { data, error } = await db.rpc('stats', {
-        p_key: key,
-        p_timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-    });
+    const { data, error } = await db.rpc(name, params);
     if (error) throw new Error(error.message);
     return data;
 };
+
+// Both are null when the key is wrong.
+export const fetchStats = key =>
+    call('stats', { p_key: key, p_timezone: Intl.DateTimeFormat().resolvedOptions().timeZone });
+
+export const fetchVisits = (key, { kind, code, search, sort, dir, page, perPage }) =>
+    call('visit_list', {
+        p_key: key,
+        p_kind: kind,
+        p_code: code,
+        p_search: search,
+        p_sort: sort,
+        p_dir: dir,
+        p_page: page,
+        p_per_page: perPage,
+    });

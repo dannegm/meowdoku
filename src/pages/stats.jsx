@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { PageHeader } from '@/components/layout/page-header';
-import { BotsTable } from '@/components/stats/bots-table';
 import { Breakdown } from '@/components/stats/breakdown';
 import { CodeCard } from '@/components/stats/code-card';
 import { DailyChart } from '@/components/stats/daily-chart';
 import { StatsSkeleton } from '@/components/stats/stats-skeleton';
+import { VisitsTable } from '@/components/stats/visits-table';
 import { TRACKING_CODES } from '@/constants/tracking';
 import { fetchStats } from '@/helpers/tracking';
 import { settings } from '@/services/settings';
@@ -120,7 +120,7 @@ export const StatsPage = () => {
                             />
                         ))}
                     </div>
-                    <BotsTable visits={stats.bot_visits} />
+                    <VisitsTable refreshKey={stats} />
                     <Button
                         variant='secondary'
                         disabled={busy}
