@@ -17,6 +17,21 @@ const CREDITS = [
     ['Idea, diseño y desarrollo', 'Daniel García (@dannegm)'],
     ['Hecho con', 'Ayuda de inteligencia artificial'],
     ['Tipografías', 'Fredoka, Nunito y Caveat (SIL Open Font License)'],
+    [
+        'Sonidos',
+        <>
+            De{' '}
+            <a
+                href='https://pixabay.com/sound-effects/'
+                target='_blank'
+                rel='noreferrer'
+                className='underline'
+            >
+                Pixabay
+            </a>
+            , editados para el juego
+        </>,
+    ],
 ];
 
 export const CreditsPage = () => (
