@@ -5,6 +5,7 @@ import {
     CaretRightIcon,
     CaretUpIcon,
     RobotIcon,
+    StarIcon,
     UserIcon,
 } from '@phosphor-icons/react';
 
@@ -18,6 +19,7 @@ import {
 } from '@/components/stats/icons';
 import { TRACKING_CODES } from '@/constants/tracking';
 import { fetchVisits } from '@/helpers/tracking';
+import { useSettings } from '@/hooks/use-settings';
 import { cn } from '@/helpers/utils';
 import { settings } from '@/services/settings';
 import { Button } from '@/ui/button';
@@ -78,12 +80,33 @@ const COLUMNS = [
     {
         key: 'visitor',
         title: 'Usuario',
-        render: (visit, mine) => (
-            <span title={visit.visitor}>
-                <code>{visit.visitor.slice(0, 8)}</code>
-                {visit.visitor === mine && <span className='ml-1 text-brand'>(tú)</span>}
-            </span>
-        ),
+        render: (visit, { mine, toggleMine }) => {
+            const isMine = mine.includes(visit.visitor);
+
+            return (
+                <button
+                    type='button'
+                    aria-pressed={isMine}
+                    title={isMine ? 'Quitar la marca' : 'Marcar: soy yo'}
+                    onClick={() => toggleMine(visit.visitor)}
+                    className='flex items-center gap-1.5'
+                >
+                    <StarIcon
+                        weight={isMine ? 'fill' : 'regular'}
+                        className={cn('size-4 shrink-0', {
+                            'text-brand': isMine,
+                            'text-muted-foreground': !isMine,
+                        })}
+                    />
+                    <code>{visit.visitor.slice(0, 8)}</code>
+                    {isMine && (
+                        <span className='rounded-full bg-brand px-2 py-0.5 text-xs font-bold text-brand-foreground'>
+                            tú
+                        </span>
+                    )}
+                </button>
+            );
+        },
     },
     {
         key: 'device',
@@ -139,7 +162,16 @@ export const VisitsTable = ({ refreshKey }) => {
     const [data, setData] = useState(null);
     const [error, setError] = useState(null);
     const [busy, setBusy] = useState(true);
-    const mine = settings.get('trackId');
+    // The ids marked as one's own, besides this browser's. Kept in this browser only.
+    const [marked, setMarked] = useSettings('myTrackIds', []);
+    const own = settings.get('trackId');
+    const mine = own && !marked.includes(own) ? [own, ...marked] : marked;
+
+    // This browser's is always one's own, so it can't be unmarked.
+    const toggleMine = id => {
+        if (id === own) return;
+        setMarked(marked.includes(id) ? marked.filter(other => other !== id) : [...marked, id]);
+    };
 
     // Any change but the page starts again from the first one.
     const change = next => setQuery(current => ({ ...current, page: 1, ...next }));
@@ -257,7 +289,7 @@ export const VisitsTable = ({ refreshKey }) => {
                             <tr key={visit.id} className='border-t border-muted-foreground/20'>
                                 {COLUMNS.map(column => (
                                     <td key={column.title} className='py-2 pr-4'>
-                                        {column.render(visit, mine) || '—'}
+                                        {column.render(visit, { mine, toggleMine }) || '—'}
                                     </td>
                                 ))}
                             </tr>
