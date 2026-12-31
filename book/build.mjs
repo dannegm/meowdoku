@@ -368,6 +368,12 @@ ${h(52, 'También lo puedes<br>tener en tus manos', 'text-align:center')}
 <span style="${F};font-size:24px;font-weight:600">purrdoku.axolote.me/getbook</span>
 ${guide('Pan', 'En papel puedo sentarme encima.', { center: true, bg: '#fff' })}`, 'align-items:center;justify-content:center;gap:22px;padding:48px 68px');
 
+// Marks the puzzle pages of the free sample: one badge halfway down each side, on the same margin as the number and the folio.
+const DEMO = '#f2557a';
+const demoBadge = (side, turn) => `<span style="position:absolute;${side}:68px;top:50%;transform:translateY(-50%) rotate(${turn}deg);writing-mode:vertical-rl;background:${DEMO};color:#fff;border-radius:999px;padding:16px 6px;${F};font-size:16px;font-weight:600;line-height:1;letter-spacing:2px">demo</span>`;
+const asDemo = html => html.replace('\n</div>\n</x-dc>', () => `\n${demoBadge('left', 180)}${demoBadge('right', 0)}\n</div>\n</x-dc>`);
+files['Muestra-acertijo.dc.html'] = asDemo(files['Acertijo.dc.html']);
+
 // Credits
 const credit = (role, name) => `<div style="display:flex;flex-direction:column;align-items:center;gap:2px"><span style="font-size:14px;font-weight:700;letter-spacing:2px;color:${MUTED}">${role}</span><span style="${F};font-size:24px;font-weight:600">${name}</span></div>`;
 files['Creditos.dc.html'] = page('Créditos', PAPER, INK, `
@@ -540,6 +546,7 @@ const BOOK = [
     ['Separador-intermedio', 'Separador Intermedio'], ['Separador-dificil', 'Separador Difícil'],
     ['Separador-experto', 'Separador Experto'], ['Notas', 'Notas (página izquierda)'], ['Acertijo', 'Acertijo (página derecha)'], ['Acertijo-15', 'Acertijo 15×15'], ['Separador-soluciones', 'Separador de soluciones'],
     ['Soluciones', 'Soluciones 3×3'], ['Soluciones-10', 'Soluciones 3×3 (10×10)'], ['Soluciones-15', 'Soluciones 2×2 (15×15)'], ['App', 'Invitación a la app'], ['Creditos', 'Créditos'], ['Uso-de-IA', 'Uso de IA'], ['Contraportada', 'Contraportada'],
+    ['Muestra-acertijo', 'Muestra: página de acertijo'],
     ['Muestra-compra', 'Muestra: compra el libro'],
     ['Digital-compra', 'Digital: el libro impreso'],
 ];
@@ -724,9 +731,13 @@ ${folio(folioNumber)}`, 'padding:52px 68px 44px;gap:12px');
     const sample = [files['Main.dc.html'], files['Legal.dc.html'].replace('<br>ISBN [pendiente]', '')];
     const numbered = html => html.replace(/<span>purrdoku<\/span><span>\d+<\/span>/, `<span>purrdoku</span><span>${sample.length + 1}</span>`);
     for (const name of ['Michis', 'Reglas', 'Estrategia']) sample.push(numbered(files[`${name}.dc.html`]));
+    let opened = null;
     for (const id of picks) {
         const tier = tierOf(id);
-        sample.push(puzzle(level(id), tier.name, tier.bg, tier.ink, sample.length + 1));
+        // Each difficulty opens with its divider, as in the book.
+        if (tier !== opened) sample.push(files[`${tier.file}.dc.html`]);
+        opened = tier;
+        sample.push(asDemo(puzzle(level(id), tier.name, tier.bg, tier.ink, sample.length + 1)));
     }
     const answers = (ids, size, columns) => {
         const cells = ids.map(id => `<div style="display:flex;flex-direction:column;align-items:center;gap:6px">${board(level(id), size, { solved: true, label: `Solución ${id}` })}<span style="${F};font-size:15px;font-weight:600">#${id}</span></div>`).join('');
