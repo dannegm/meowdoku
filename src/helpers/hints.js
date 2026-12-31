@@ -88,5 +88,6 @@ export const getHint = (puzzle, solution, board) => {
     const step = findStep(puzzle, state);
     if (!step)
         return { message: 'Ya no hay más pistas para este tablero.', focus: [], targets: [] };
-    return hintFromStep(puzzle, step);
+    // Every target of a step is a cell to cross out.
+    return { ...hintFromStep(puzzle, step), cross: true };
 };

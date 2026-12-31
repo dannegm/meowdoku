@@ -138,8 +138,16 @@ const Cell = ({
             )}
             {/* Where an X is wanted, the pointer is a small one. */}
             {targeted && cross && (
-                <span className='absolute flex size-1/3 animate-pulse drop-shadow-[0_0_2px_white]'>
-                    <MarkIcon strokeWidth='12' className='size-full text-board-ink' />
+                <span className='absolute size-1/3 animate-pulse'>
+                    {/* A wider white X underneath outlines it, like the ring of the circle. */}
+                    <MarkIcon
+                        strokeWidth='17'
+                        className='absolute inset-0 size-full overflow-visible text-white'
+                    />
+                    <MarkIcon
+                        strokeWidth='12'
+                        className='absolute inset-0 size-full overflow-visible text-board-ink'
+                    />
                 </span>
             )}
         </button>
@@ -189,7 +197,7 @@ export const Board = ({ level, game, skins, finished }) => {
                             (conflicts.has(cell) || !solution.has(cell))
                         }
                         dimmed={focus.size > 0 && !focus.has(cell) && !targets.has(cell)}
-                        targeted={targets.has(cell)}
+                        targeted={targets.has(cell) && !(hint.cross && board[cell] === MARK)}
                         soft={hint?.soft}
                         cross={hint?.cross}
                         revealed={revealed}
