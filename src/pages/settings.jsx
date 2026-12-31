@@ -114,7 +114,10 @@ export const SettingsPage = () => {
                 />
                 {sound && (
                     <div className='flex animate-in flex-col gap-2 px-4 pb-4 duration-200 fade-in-0'>
-                        <span className='text-sm text-muted-foreground'>Volumen</span>
+                        <span className='flex justify-between text-sm text-muted-foreground'>
+                            Volumen
+                            <span className='tabular-nums'>{Math.round(volume * 100)}%</span>
+                        </span>
                         <BarSlider
                             className='w-full flex-none'
                             value={Math.round(volume * 20)}

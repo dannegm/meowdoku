@@ -4,6 +4,7 @@ import {
     BookOpenIcon,
     CatIcon,
     GearSixIcon,
+    GraduationCapIcon,
     HeartIcon,
     PawPrintIcon,
     PlayIcon,
@@ -105,6 +106,13 @@ export const HomePage = () => {
                         Un gato por fila, columna y color, sin tocarse. Toca para marcar y da doble
                         toque para poner un gato.
                     </p>
+
+                    <HomeLink
+                        to='/tutorial'
+                        icon={GraduationCapIcon}
+                        title='Cómo jugar'
+                        description='Un tutorial de un minuto'
+                    />
 
                     <DailyCard done={progress.daily?.done} />
 

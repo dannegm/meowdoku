@@ -17,6 +17,7 @@ import { HomePage } from '@/pages/home';
 import { LevelPage } from '@/pages/level';
 import { NotFoundPage } from '@/pages/not-found';
 import { SettingsPage } from '@/pages/settings';
+import { TutorialPage } from '@/pages/tutorial';
 
 const rootRoute = createRootRoute({
     component: () => (
@@ -47,6 +48,12 @@ const settingsRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: '/settings',
     component: SettingsPage,
+});
+
+const tutorialRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/tutorial',
+    component: TutorialPage,
 });
 
 const creditsRoute = createRoute({
@@ -85,6 +92,7 @@ const routeTree = rootRoute.addChildren([
     creditsRoute,
     bookRoute,
     albumRoute,
+    tutorialRoute,
     qrRoute,
 ]);
 
