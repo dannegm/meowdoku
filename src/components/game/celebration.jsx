@@ -1,9 +1,11 @@
+import { useEffect } from 'react';
 import { Link } from '@tanstack/react-router';
 import { ArrowRightIcon, SquaresFourIcon } from '@phosphor-icons/react';
 
 import { CatIcon } from '@/components/cat-icon';
 import { Confetti } from '@/components/effects/confetti';
 import { Stars } from '@/components/stars';
+import { playSound } from '@/helpers/sound';
 import { parTime } from '@/helpers/stars';
 import { formatTime } from '@/helpers/time';
 import { Button } from '@/ui/button';
@@ -43,6 +45,12 @@ const TimeSummary = ({ time, previousBest }) => {
 };
 
 export const Celebration = ({ level, next, random, summary, onContinue }) => {
+    // The timeout keeps development's double effects from ringing it twice.
+    useEffect(() => {
+        const timer = setTimeout(() => playSound('bell'));
+        return () => clearTimeout(timer);
+    }, []);
+
     return (
         <>
             <Confetti />
