@@ -22,7 +22,7 @@ let lit = null;
 const glowBehind = tiles => {
     const layer = document.createElement('div');
     layer.className = 'pointer-events-none absolute inset-0 z-5';
-    layer.style.filter = 'drop-shadow(0 0 4px white) drop-shadow(0 0 10px white)';
+    layer.style.filter = 'drop-shadow(0 0 4px white) drop-shadow(0 0 8px white) drop-shadow(0 0 18px white)';
 
     tiles.forEach(tile => {
         const copy = document.createElement('span');
