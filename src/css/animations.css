@@ -12,6 +12,8 @@
     --animate-wiggle: wiggle 1s ease-in-out infinite;
     --animate-float: float 3s ease-in-out infinite;
     --animate-blink: blink 4s infinite;
+    --animate-twitch: twitch 0.4s ease-in-out 3;
+    --animate-yawn: yawn 1.6s ease-in-out both;
 
     @keyframes fly-in {
         from {
@@ -109,6 +111,21 @@
     @keyframes float {
         50% {
             transform: translateY(-0.4rem) rotate(3deg);
+        }
+    }
+    @keyframes twitch {
+        50% {
+            transform: rotate(-9deg);
+        }
+    }
+    @keyframes yawn {
+        0%,
+        100% {
+            transform: scale(0.3);
+        }
+        35%,
+        70% {
+            transform: scale(1);
         }
     }
     @keyframes blink {

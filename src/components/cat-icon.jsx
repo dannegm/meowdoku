@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 import { CATS } from '@/constants/cats';
 import { cn } from '@/helpers/utils';
 
@@ -24,8 +26,16 @@ const isDarkAt = (cat, patch) => {
     return (found?.[1] ?? cat.fur).l < 0.5;
 };
 
-const eyesFor = (cat, mood) => {
+// Which eyes each gesture closes, and how.
+const SHUT = { sleep: 'both', yawn: 'both', wink: 'right' };
+const LOOK = { 'look-left': -3, 'look-right': 3, 'turn-left': -3, 'turn-right': 3 };
+// The head leans, or the face slides to one side as if turning.
+const TILT = { 'tilt-left': -10, 'tilt-right': 10, sleep: 7 };
+const TURN = { 'turn-left': -6, 'turn-right': 6 };
+
+const eyesFor = (cat, mood, gesture, blink) => {
     const line = isDarkAt(cat, 'mask') ? LIGHT : INK;
+    if (gesture === 'purr') mood = 'happy';
 
     if (mood === 'happy') {
         return (
@@ -50,27 +60,78 @@ const eyesFor = (cat, mood) => {
         );
     }
     return (
-        <g className='origin-[50px_56px] animate-blink'>
-            {[33, 67].map(x => {
-                // `iris2` gives the right eye its own color.
-                const iris = (x > 50 && cat.iris2) || cat.iris;
+        <g
+            className='transition-transform duration-300'
+            style={{ transform: `translateX(${LOOK[gesture] ?? 0}px)` }}
+        >
+            <g className='origin-[50px_56px] animate-blink' style={blink}>
+                {[33, 67].map(x => {
+                    // `iris2` gives the right eye its own color.
+                    const iris = (x > 50 && cat.iris2) || cat.iris;
 
-                return (
-                    <g key={x}>
-                        <ellipse cx={x} cy='56' rx='8' ry='9.5' fill={iris ? paint(iris) : INK} />
-                        {iris && <ellipse cx={x} cy='56.5' rx='4.5' ry='7' fill={INK} />}
-                        <circle cx={x + 2.5} cy='52.5' r='3' fill='#fff' />
-                        <circle cx={x - 2} cy='60' r='1.6' fill='#fff' />
-                    </g>
-                );
-            })}
+                    if (SHUT[gesture] === 'both' || (SHUT[gesture] === 'right' && x > 50)) {
+                        return (
+                            <path
+                                key={x}
+                                d={`M${x - 8} 57q8 7 16 0`}
+                                fill='none'
+                                stroke={line}
+                                strokeWidth='4.5'
+                                strokeLinecap='round'
+                            />
+                        );
+                    }
+
+                    return (
+                        <g key={x}>
+                            <ellipse
+                                cx={x}
+                                cy='56'
+                                rx='8'
+                                ry={gesture === 'glare' ? 5 : 9.5}
+                                fill={iris ? paint(iris) : INK}
+                            />
+                            {iris && (
+                                <ellipse
+                                    cx={x}
+                                    cy='56.5'
+                                    rx='4.5'
+                                    ry={gesture === 'glare' ? 4 : 7}
+                                    fill={INK}
+                                />
+                            )}
+                            <circle cx={x + 2.5} cy='53.5' r='2.5' fill='#fff' />
+                            {gesture !== 'glare' && (
+                                <circle cx={x - 2} cy='60' r='1.6' fill='#fff' />
+                            )}
+                        </g>
+                    );
+                })}
+                {gesture === 'glare' && (
+                    <path
+                        d='M24 45l17 7M76 45l-17 7'
+                        stroke={line}
+                        strokeWidth='4.5'
+                        strokeLinecap='round'
+                    />
+                )}
+            </g>
         </g>
     );
 };
 
 const DEFAULT_CAT = CATS.find(cat => cat.id === 'blanco');
 
-export const CatIcon = ({ cat = DEFAULT_CAT, mood = 'open', className, ...props }) => {
+export const CatIcon = ({ cat = DEFAULT_CAT, mood = 'open', gesture, className, ...props }) => {
+    // Every cat blinks at its own pace, so a group of them never does it together.
+    const [blink] = useState(() => ({
+        animationDelay: `-${Math.random() * 6}s`,
+        animationDuration: `${3 + Math.random() * 4}s`,
+    }));
+    const face = {
+        className: 'transition-transform duration-300',
+        style: { transform: `translateX(${TURN[gesture] ?? 0}px)` },
+    };
     const fur = paint(cat.fur);
     // A blaze or a white face is its own light muzzle; otherwise the mouth sits on the cat's muzzle
     // color, the mask or the fur.
@@ -85,66 +146,112 @@ export const CatIcon = ({ cat = DEFAULT_CAT, mood = 'open', className, ...props 
             {...props}
         >
             <g
-                fill={cat.ears ? paint(cat.ears) : fur}
-                stroke={INK}
-                strokeWidth='4.5'
-                strokeLinejoin='round'
+                className='origin-[50px_80px] transition-transform duration-500'
+                style={{ transform: `rotate(${TILT[gesture] ?? 0}deg)` }}
             >
-                <path d='M12 50 13 15q1-9 9-5l27 17Z' />
-                <path d='M88 50 87 15q-1-9-9-5L51 27Z' />
-            </g>
-            <g fill='#ff8fb1'>
-                <path d='M19 35 20 19l15 10Z' />
-                <path d='M81 35 80 19 65 29Z' />
-            </g>
-            <path
-                d='M50 21c27 0 43 17 43 37 0 23-19 34-43 34S7 81 7 58c0-20 16-37 43-37Z'
-                fill={fur}
-                stroke={INK}
-                strokeWidth='4.5'
-            />
-            {cat.patches?.map(([name, color]) => (
-                <path key={name} d={PATCHES[name]} fill={paint(color)} />
-            ))}
-            {cat.stripes && (
-                <g stroke={paint(cat.stripes)} strokeWidth='5' strokeLinecap='round'>
-                    <path d='M50 27v11M37 29l3 8M63 29l-3 8' />
+                <g
+                    fill={cat.ears ? paint(cat.ears) : fur}
+                    stroke={INK}
+                    strokeWidth='4.5'
+                    strokeLinejoin='round'
+                >
+                    <path
+                        d='M12 50 13 15q1-9 9-5l27 17Z'
+                        className={cn({ 'origin-[25px_35px] animate-twitch': gesture === 'ears' })}
+                    />
+                    <path d='M88 50 87 15q-1-9-9-5L51 27Z' />
                 </g>
-            )}
-            {cat.spots && (
-                <g fill={paint(cat.spots)}>
-                    <circle cx='50' cy='31' r='4' />
-                    <circle cx='36' cy='37' r='3' />
-                    <circle cx='64' cy='37' r='3' />
-                    <circle cx='17' cy='58' r='3' />
-                    <circle cx='83' cy='58' r='3' />
+                <g fill='#ff8fb1'>
+                    <path d='M19 35 20 19l15 10Z' />
+                    <path d='M81 35 80 19 65 29Z' />
                 </g>
-            )}
-            {!ownMuzzle && !darkMouth && (
-                <ellipse
-                    cx='50'
-                    cy='75'
-                    rx='21'
-                    ry='13'
-                    fill={cat.muzzle ? paint(cat.muzzle) : LIGHT}
+                <path
+                    d='M50 21c27 0 43 17 43 37 0 23-19 34-43 34S7 81 7 58c0-20 16-37 43-37Z'
+                    fill={fur}
+                    stroke={INK}
+                    strokeWidth='4.5'
+                />
+                {cat.patches?.map(([name, color]) => (
+                    <path key={name} d={PATCHES[name]} fill={paint(color)} />
+                ))}
+                {cat.stripes && (
+                    <g stroke={paint(cat.stripes)} strokeWidth='5' strokeLinecap='round'>
+                        <path d='M50 27v11M37 29l3 8M63 29l-3 8' />
+                    </g>
+                )}
+                {cat.spots && (
+                    <g fill={paint(cat.spots)}>
+                        <circle cx='50' cy='31' r='4' />
+                        <circle cx='36' cy='37' r='3' />
+                        <circle cx='64' cy='37' r='3' />
+                        <circle cx='17' cy='58' r='3' />
+                        <circle cx='83' cy='58' r='3' />
+                    </g>
+                )}
+                <g {...face}>
+                    {!ownMuzzle && !darkMouth && (
+                        <ellipse
+                            cx='50'
+                            cy='75'
+                            rx='21'
+                            ry='13'
+                            fill={cat.muzzle ? paint(cat.muzzle) : LIGHT}
+                        />
+                    )}
+                    <g fill='#ff6f91' opacity='0.55'>
+                        <ellipse cx='20' cy='70' rx='8' ry='5' />
+                        <ellipse cx='80' cy='70' rx='8' ry='5' />
+                    </g>
+                    {eyesFor(cat, mood, gesture, blink)}
+                    <path d='M45 68.5q5-3 10 0-1 5-5 6-4-1-5-6Z' fill='#e8557f' />
+                    {gesture === 'yawn' && (
+                        <g className='origin-[50px_80px] animate-yawn'>
+                            <ellipse
+                                cx='50'
+                                cy='81'
+                                rx='9'
+                                ry='10'
+                                fill={INK}
+                                stroke={darkMouth ? LIGHT : INK}
+                                strokeWidth='2.5'
+                            />
+                            <ellipse cx='50' cy='86' rx='5.5' ry='4' fill='#ff8fb1' />
+                        </g>
+                    )}
+                    {gesture !== 'yawn' && (
+                        <path
+                            d='M50 74v3c-1 5-8 5-10 1m10-1c1 5 8 5 10 1'
+                            fill='none'
+                            stroke={darkMouth ? LIGHT : INK}
+                            strokeWidth='3'
+                            strokeLinecap='round'
+                        />
+                    )}
+                    {gesture === 'tongue' && (
+                        <path
+                            d='M45 80q5 2 10 0v5a5 5 0 0 1-10 0Z'
+                            fill='#ff8fb1'
+                            stroke={INK}
+                            strokeWidth='2'
+                            strokeLinejoin='round'
+                            className='origin-[50px_80px] animate-pop-in'
+                        />
+                    )}
+                    <g stroke={INK} strokeWidth='2.5' strokeLinecap='round'>
+                        <path d='M14 61 0 58M15 77 2 82M86 61l14-3M85 77l13 5' />
+                    </g>
+                </g>
+            </g>
+            {gesture === 'sleep' && (
+                <path
+                    d='M78 4h9l-9 9h9M92-8h6l-6 6h6'
+                    fill='none'
+                    strokeWidth='3'
+                    strokeLinecap='round'
+                    strokeLinejoin='round'
+                    className='animate-rise stroke-foreground'
                 />
             )}
-            <g fill='#ff6f91' opacity='0.55'>
-                <ellipse cx='20' cy='70' rx='8' ry='5' />
-                <ellipse cx='80' cy='70' rx='8' ry='5' />
-            </g>
-            {eyesFor(cat, mood)}
-            <path d='M45 68.5q5-3 10 0-1 5-5 6-4-1-5-6Z' fill='#e8557f' />
-            <path
-                d='M50 74v3c-1 5-8 5-10 1m10-1c1 5 8 5 10 1'
-                fill='none'
-                stroke={darkMouth ? LIGHT : INK}
-                strokeWidth='3'
-                strokeLinecap='round'
-            />
-            <g stroke={INK} strokeWidth='2.5' strokeLinecap='round'>
-                <path d='M14 61 0 58M15 77 2 82M86 61l14-3M85 77l13 5' />
-            </g>
         </svg>
     );
 };

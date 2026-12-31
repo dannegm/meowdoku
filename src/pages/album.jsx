@@ -1,7 +1,9 @@
+import { AlbumCat } from '@/components/album/album-cat';
 import { CatIcon } from '@/components/cat-icon';
 import { PageHeader } from '@/components/layout/page-header';
 import { CATS } from '@/constants/cats';
 import { defaultSettings } from '@/constants/default-settings';
+import { PERSONALITIES } from '@/constants/personalities';
 import { foundCats, isUnlocked, nameOf, numberOf } from '@/helpers/album';
 import { meow } from '@/helpers/meow';
 import { cn } from '@/helpers/utils';
@@ -41,16 +43,22 @@ export const AlbumPage = () => {
                                 <span className='absolute top-2 left-2.5 text-xs text-muted-foreground tabular-nums'>
                                     #{numberOf(cat)}
                                 </span>
-                                <CatIcon
-                                    cat={cat}
-                                    className={cn('size-20', {
-                                        'opacity-20 brightness-0': !visible,
-                                    })}
-                                />
+                                {visible && <AlbumCat cat={cat} className='size-20' />}
+                                {!visible && (
+                                    <CatIcon
+                                        cat={cat}
+                                        className='size-20 opacity-20 brightness-0'
+                                    />
+                                )}
                                 <span className='font-heading font-semibold'>
                                     {visible && nameOf(album, cat)}
                                     {!visible && '???'}
                                 </span>
+                                {visible && (
+                                    <span className='-mt-2 text-xs text-muted-foreground'>
+                                        {PERSONALITIES[cat.personality].label}
+                                    </span>
+                                )}
                             </button>
                         </li>
                     );

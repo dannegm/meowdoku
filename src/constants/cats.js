@@ -13,12 +13,14 @@ const CHOCOLATE = tone(0.38, 0.055, 45);
 
 // `name` is the default one. `starter` cats are in the album from the start; `fixed` ones can't be
 // renamed.
+// `personality` is one of constants/personalities.js.
 // `fur` drives the contrast check against the tile. `patches` name shapes drawn by CatIcon.
 // A cat's number in the album is its place in this list: add new ones at the end.
 export const CATS = [
     {
         id: 'negro',
         voice: voice(1),
+        personality: 'grumpy',
         name: 'Pan',
         fixed: true,
         starter: true,
@@ -28,6 +30,7 @@ export const CATS = [
     {
         id: 'blanco',
         voice: voice(6, -2.5),
+        personality: 'playful',
         name: 'Haku',
         fixed: true,
         starter: true,
@@ -37,6 +40,7 @@ export const CATS = [
     {
         id: 'dugui',
         voice: voice(6),
+        personality: 'flirty',
         name: 'Dugui',
         fixed: true,
         fur: tone(0.31, 0.035, 45),
@@ -51,6 +55,7 @@ export const CATS = [
     {
         id: 'skibidi',
         voice: voice(4),
+        personality: 'playful',
         name: 'Skibidi',
         fixed: true,
         fur: tone(0.57, 0.035, 65),
@@ -58,13 +63,42 @@ export const CATS = [
         iris: tone(0.74, 0.12, 115),
         patches: [['face', WHITE]],
     },
-    { id: 'naranja', voice: voice(5), name: 'Mango', fur: ORANGE, stripes: tone(0.66, 0.16, 48) },
-    { id: 'gris', voice: voice(3), name: 'Humo', fur: GRAY, stripes: tone(0.5, 0.02, 270) },
-    { id: 'crema', voice: voice(7), name: 'Vainilla', fur: CREAM, stripes: tone(0.8, 0.09, 70) },
-    { id: 'atigrado', voice: voice(9), name: 'Nuez', fur: BROWN, stripes: tone(0.34, 0.05, 45) },
+    {
+        id: 'naranja',
+        voice: voice(5),
+        personality: 'playful',
+        name: 'Mango',
+        fur: ORANGE,
+        stripes: tone(0.66, 0.16, 48),
+    },
+    {
+        id: 'gris',
+        voice: voice(3),
+        personality: 'sleepy',
+        name: 'Humo',
+        fur: GRAY,
+        stripes: tone(0.5, 0.02, 270),
+    },
+    {
+        id: 'crema',
+        voice: voice(7),
+        personality: 'sleepy',
+        name: 'Vainilla',
+        fur: CREAM,
+        stripes: tone(0.8, 0.09, 70),
+    },
+    {
+        id: 'atigrado',
+        voice: voice(9),
+        personality: 'curious',
+        name: 'Nuez',
+        fur: BROWN,
+        stripes: tone(0.34, 0.05, 45),
+    },
     {
         id: 'esmoquin',
         voice: voice(10),
+        personality: 'foodie',
         name: 'Frac',
         fur: BLACK,
         iris: tone(0.82, 0.17, 140),
@@ -73,6 +107,7 @@ export const CATS = [
     {
         id: 'calico',
         voice: voice(1, -2.5),
+        personality: 'playful',
         name: 'Confeti',
         fur: WHITE,
         patches: [
@@ -83,6 +118,7 @@ export const CATS = [
     {
         id: 'siames',
         voice: voice(2, -2.5),
+        personality: 'curious',
         name: 'Mochi',
         fur: CREAM,
         iris: tone(0.7, 0.14, 240),
@@ -92,6 +128,7 @@ export const CATS = [
     {
         id: 'ruso',
         voice: voice(3, -2.5),
+        personality: 'curious',
         name: 'Zafiro',
         fur: tone(0.55, 0.045, 250),
         iris: tone(0.82, 0.17, 140),
@@ -99,6 +136,7 @@ export const CATS = [
     {
         id: 'chocolate',
         voice: voice(4, -2.5),
+        personality: 'foodie',
         name: 'Cacao',
         fur: CHOCOLATE,
         iris: tone(0.8, 0.15, 75),
@@ -106,6 +144,7 @@ export const CATS = [
     {
         id: 'vaca',
         voice: voice(5, -2.5),
+        personality: 'foodie',
         name: 'Panda',
         fur: WHITE,
         ears: BLACK,
@@ -117,6 +156,7 @@ export const CATS = [
     {
         id: 'carey',
         voice: voice(2),
+        personality: 'curious',
         name: 'Trufa',
         fur: tone(0.34, 0.035, 40),
         iris: tone(0.85, 0.17, 90),
@@ -128,6 +168,7 @@ export const CATS = [
     {
         id: 'bengala',
         voice: voice(7, -2.5),
+        personality: 'playful',
         name: 'Chispa',
         fur: tone(0.8, 0.12, 80),
         spots: CHOCOLATE,
@@ -136,6 +177,7 @@ export const CATS = [
     {
         id: 'bicolor',
         voice: voice(9, -2.5),
+        personality: 'foodie',
         name: 'Waffle',
         fur: ORANGE,
         patches: [['blaze', WHITE]],
@@ -143,23 +185,40 @@ export const CATS = [
     {
         id: 'canela',
         voice: voice(10, -2.5),
+        personality: 'curious',
         name: 'Canela',
         fur: tone(0.62, 0.12, 50),
         stripes: tone(0.48, 0.11, 45),
     },
-    { id: 'copo', voice: voice(1, 2.5), name: 'Copo', fur: WHITE, iris: tone(0.8, 0.15, 75) },
+    {
+        id: 'copo',
+        voice: voice(1, 2.5),
+        personality: 'calm',
+        name: 'Copo',
+        fur: WHITE,
+        iris: tone(0.8, 0.15, 75),
+    },
     {
         id: 'opalo',
         voice: voice(2, 2.5),
+        personality: 'curious',
         name: 'Yuki',
         fur: WHITE,
         iris: tone(0.72, 0.13, 235),
         iris2: tone(0.8, 0.15, 75),
     },
-    { id: 'carbon', voice: voice(8), name: 'Carbón', fur: BLACK, iris: tone(0.68, 0.16, 50) },
+    {
+        id: 'carbon',
+        voice: voice(8),
+        personality: 'grumpy',
+        name: 'Carbón',
+        fur: BLACK,
+        iris: tone(0.68, 0.16, 50),
+    },
     {
         id: 'plata',
         voice: voice(3, 2.5),
+        personality: 'calm',
         name: 'Plata',
         fur: tone(0.83, 0.012, 260),
         stripes: tone(0.55, 0.02, 270),
@@ -168,6 +227,7 @@ export const CATS = [
     {
         id: 'sombra',
         voice: voice(8, -3),
+        personality: 'grumpy',
         name: 'Sombra',
         fur: tone(0.45, 0.012, 270),
         iris: tone(0.87, 0.17, 95),
@@ -175,6 +235,7 @@ export const CATS = [
     {
         id: 'indigo',
         voice: voice(4, 2.5),
+        personality: 'shy',
         name: 'Índigo',
         fur: tone(0.6, 0.06, 255),
         iris: tone(0.68, 0.16, 50),
@@ -182,6 +243,7 @@ export const CATS = [
     {
         id: 'lavanda',
         voice: voice(5, 2.5),
+        personality: 'flirty',
         name: 'Lavanda',
         fur: tone(0.74, 0.05, 320),
         iris: tone(0.87, 0.17, 95),
@@ -189,6 +251,7 @@ export const CATS = [
     {
         id: 'almendra',
         voice: voice(6, 2.5),
+        personality: 'calm',
         name: 'Almendra',
         fur: tone(0.84, 0.06, 65),
         iris: tone(0.82, 0.17, 140),
@@ -196,6 +259,7 @@ export const CATS = [
     {
         id: 'durazno',
         voice: voice(7, 2.5),
+        personality: 'flirty',
         name: 'Durazno',
         fur: tone(0.82, 0.08, 40),
         iris: tone(0.72, 0.13, 235),
@@ -203,6 +267,7 @@ export const CATS = [
     {
         id: 'miel',
         voice: voice(9, 2.5),
+        personality: 'foodie',
         name: 'Miel',
         fur: tone(0.82, 0.13, 80),
         stripes: tone(0.68, 0.13, 65),
@@ -210,24 +275,41 @@ export const CATS = [
     {
         id: 'chile',
         voice: voice(10, 2.5),
+        personality: 'shy',
         name: 'Churro',
         fur: tone(0.62, 0.17, 45),
         stripes: tone(0.48, 0.14, 40),
         iris: tone(0.87, 0.17, 95),
     },
-    { id: 'nimbo', voice: voice(1, -4), name: 'Tomás', fur: GRAY, patches: [['blaze', WHITE]] },
+    {
+        id: 'nimbo',
+        voice: voice(1, -4),
+        personality: 'shy',
+        name: 'Tomás',
+        fur: GRAY,
+        patches: [['blaze', WHITE]],
+    },
     {
         id: 'moka',
         voice: voice(2, -4),
+        personality: 'sleepy',
         name: 'Moka',
         fur: CHOCOLATE,
         iris: tone(0.8, 0.15, 75),
         patches: [['blaze', CREAM]],
     },
-    { id: 'nata', voice: voice(3, -4), name: 'Nata', fur: CREAM, patches: [['blaze', WHITE]] },
+    {
+        id: 'nata',
+        voice: voice(3, -4),
+        personality: 'sleepy',
+        name: 'Nata',
+        fur: CREAM,
+        patches: [['blaze', WHITE]],
+    },
     {
         id: 'perla',
         voice: voice(4, -4),
+        personality: 'calm',
         name: 'Perla',
         fur: tone(0.93, 0.02, 80),
         iris: tone(0.72, 0.13, 235),
@@ -237,6 +319,7 @@ export const CATS = [
     {
         id: 'toston',
         voice: voice(5, -4),
+        personality: 'foodie',
         name: 'Tostón',
         fur: CREAM,
         iris: tone(0.72, 0.13, 235),
@@ -246,6 +329,7 @@ export const CATS = [
     {
         id: 'violeta',
         voice: voice(6, -4),
+        personality: 'flirty',
         name: 'Violeta',
         fur: tone(0.93, 0.015, 320),
         iris: tone(0.72, 0.13, 235),
@@ -255,6 +339,7 @@ export const CATS = [
     {
         id: 'algodon',
         voice: voice(7, -4),
+        personality: 'sleepy',
         name: 'Algodón',
         fur: WHITE,
         patches: [
@@ -265,6 +350,7 @@ export const CATS = [
     {
         id: 'napolitano',
         voice: voice(9, -4),
+        personality: 'foodie',
         name: 'Napolitano',
         fur: CREAM,
         patches: [
@@ -272,19 +358,35 @@ export const CATS = [
             ['right', tone(0.74, 0.11, 20)],
         ],
     },
-    { id: 'kiko', voice: voice(10, -4), name: 'Kiko', fur: WHITE, patches: [['cap', ORANGE]] },
+    {
+        id: 'kiko',
+        voice: voice(10, -4),
+        personality: 'playful',
+        name: 'Kiko',
+        fur: WHITE,
+        patches: [['cap', ORANGE]],
+    },
     {
         id: 'oreo',
         voice: voice(1, 4),
+        personality: 'foodie',
         name: 'Galleta',
         fur: WHITE,
         ears: BLACK,
         patches: [['cap', BLACK]],
     },
-    { id: 'yogur', voice: voice(2, 4), name: 'Yogur', fur: WHITE, patches: [['mottle', GRAY]] },
+    {
+        id: 'yogur',
+        voice: voice(2, 4),
+        personality: 'sleepy',
+        name: 'Yogur',
+        fur: WHITE,
+        patches: [['mottle', GRAY]],
+    },
     {
         id: 'tinto',
         voice: voice(3, 4),
+        personality: 'calm',
         name: 'Tinto',
         fur: BLACK,
         iris: tone(0.87, 0.17, 95),
@@ -293,6 +395,7 @@ export const CATS = [
     {
         id: 'lucero',
         voice: voice(4, 4),
+        personality: 'flirty',
         name: 'Lucero',
         fur: BLACK,
         iris: tone(0.72, 0.13, 235),
@@ -301,6 +404,7 @@ export const CATS = [
     {
         id: 'domino',
         voice: voice(5, 4),
+        personality: 'shy',
         name: 'Dominó',
         fur: WHITE,
         patches: [
@@ -311,6 +415,7 @@ export const CATS = [
     {
         id: 'pancho',
         voice: voice(6, 4),
+        personality: 'foodie',
         name: 'Pancho',
         fur: BROWN,
         stripes: tone(0.34, 0.05, 45),
@@ -319,6 +424,7 @@ export const CATS = [
     {
         id: 'churro',
         voice: voice(7, 4),
+        personality: 'playful',
         name: 'Bacon',
         fur: ORANGE,
         stripes: tone(0.66, 0.16, 48),
@@ -327,6 +433,7 @@ export const CATS = [
     {
         id: 'oliver',
         voice: voice(9, 4),
+        personality: 'shy',
         name: 'Oliver',
         fur: BLACK,
         iris: tone(0.82, 0.17, 140),
@@ -335,6 +442,7 @@ export const CATS = [
     {
         id: 'niebla',
         voice: voice(10, 4),
+        personality: 'calm',
         name: 'Niebla',
         fur: tone(0.62, 0.02, 280),
         iris: tone(0.8, 0.15, 75),
@@ -346,6 +454,7 @@ export const CATS = [
     {
         id: 'pizza',
         voice: voice(1, 1.25),
+        personality: 'playful',
         name: 'Pizza',
         fur: ORANGE,
         patches: [['mottle', tone(0.58, 0.19, 35)]],
@@ -353,6 +462,7 @@ export const CATS = [
     {
         id: 'chia',
         voice: voice(2, 1.25),
+        personality: 'curious',
         name: 'Chía',
         fur: tone(0.93, 0.02, 90),
         spots: tone(0.5, 0.02, 270),
@@ -361,6 +471,7 @@ export const CATS = [
     {
         id: 'jaguar',
         voice: voice(8, 3),
+        personality: 'grumpy',
         name: 'Jaguar',
         fur: tone(0.72, 0.13, 65),
         spots: tone(0.3, 0.03, 40),
