@@ -17,7 +17,7 @@ const bounce = region => {
 
     document.querySelectorAll('[data-block="Board"] [data-region]').forEach(cell => {
         if (cell.dataset.region !== String(region)) {
-            const dark = { filter: 'brightness(0.55)' };
+            const dark = { filter: 'brightness(0.85)' };
             cell.animate([{}, { ...dark, offset: 0.2 }, { ...dark, offset: 0.7 }, {}], 700);
             return;
         }
