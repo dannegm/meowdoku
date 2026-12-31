@@ -8,7 +8,11 @@ const PITCHES = [0, -2.5, 2.5, -4, 4, 1.25];
 const GRUMPY_SAMPLE = 8;
 const GRUMPY_PITCHES = [0, -3, 3];
 
-const voiceOf = cat => {
+// Cats that trade voices: Haku (`blanco`) with Trufa (`carey`), Dugui with Humo (`gris`).
+const SWAPS = { blanco: 'carey', carey: 'blanco', dugui: 'gris', gris: 'dugui' };
+
+const voiceOf = who => {
+    const cat = SWAPS[who.id] ? CATS.find(item => item.id === SWAPS[who.id]) : who;
     const peers = CATS.filter(item => Boolean(item.grumpy) === Boolean(cat.grumpy));
     const index = peers.findIndex(item => item.id === cat.id);
 
