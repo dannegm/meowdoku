@@ -37,7 +37,7 @@ export const BookSetting = () => {
                 <p className='flex flex-col'>
                     ¿Tienes el libro?
                     <span className='text-sm text-muted-foreground'>
-                        Escanea su código QR para jugar aquí sus 100 niveles.
+                        Escanea su código QR.
                     </span>
                 </p>
             )}

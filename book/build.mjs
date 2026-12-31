@@ -355,15 +355,15 @@ ${h(56, 'Sigue jugando<br>en tu cel', 'text-align:center')}
 const buyQr = (await QRCode.toString('https://purrdoku.axolote.me/getbook', { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: INK, light: '#0000' } })).replace('<svg ', '<svg width="220" height="220" role="img" aria-label="Código QR para comprar el libro" ');
 files['Muestra-compra.dc.html'] = page('Muestra: compra el libro', ORANGE, INK, `
 ${h(52, 'El resto está<br>en el libro', 'text-align:center')}
-<p style="margin:0;font-size:19px;line-height:1.5;text-align:center;max-width:540px;text-wrap:pretty">Te faltan 89 acertijos, de 5×5 a 15×15, con sus soluciones. El libro también desbloquea sus 100 niveles en la app.</p>
+<p style="margin:0;font-size:19px;line-height:1.5;text-align:center;max-width:540px;text-wrap:pretty">La versión completa tiene 100 niveles, de 5×5 a 15×15.<br>Escanea el código para comprarla.</p>
 <div style="background:${PAPER};border-radius:28px;padding:26px;display:flex">${buyQr}</div>
 <span style="${F};font-size:24px;font-weight:600">purrdoku.axolote.me/getbook</span>
 ${guide('Haku', 'Los mejores me los guardé para el libro.', { center: true, bg: '#fff' })}`, 'align-items:center;justify-content:center;gap:22px;padding:48px 68px');
 
 // In the digital copy, the app page gives way to the printed book.
 files['Digital-compra.dc.html'] = page('Digital: el libro impreso', ORANGE, INK, `
-${h(52, 'También<br>en papel', 'text-align:center')}
-<p style="margin:0;font-size:19px;line-height:1.5;text-align:center;max-width:540px;text-wrap:pretty">Para rayarlo con lápiz o regalarlo. El impreso además desbloquea sus 100 niveles en la app.</p>
+${h(52, 'También lo puedes<br>tener en tus manos', 'text-align:center')}
+<p style="margin:0;font-size:19px;line-height:1.5;text-align:center;max-width:540px;text-wrap:pretty">Para rayarlo, dibujarlo, regalarlo o dejar que<br>tus michis duerman sobre él.</p>
 <div style="background:${PAPER};border-radius:28px;padding:26px;display:flex">${buyQr}</div>
 <span style="${F};font-size:24px;font-weight:600">purrdoku.axolote.me/getbook</span>
 ${guide('Pan', 'En papel puedo sentarme encima.', { center: true, bg: '#fff' })}`, 'align-items:center;justify-content:center;gap:22px;padding:48px 68px');
