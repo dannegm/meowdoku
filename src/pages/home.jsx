@@ -197,7 +197,7 @@ export const HomePage = () => {
                             to='/book'
                             icon={BookOpenIcon}
                             title='El libro'
-                            description='Descárgalo o cómpralo'
+                            description='Prueba una muestra o cómpralo'
                         />
                         <HomeLink
                             to='/credits'

@@ -8,6 +8,7 @@ import {
 
 import { AdminBadge } from '@/components/app/admin-badge';
 import { AppUpdateBubble } from '@/components/app/app-update-bubble';
+import { BOOK } from '@/constants/book';
 import { DIRECT, trackVisit } from '@/helpers/tracking';
 import { ThemeProvider } from '@/providers/theme-provider';
 import { settings } from '@/services/settings';
@@ -94,6 +95,19 @@ const qrRoute = createRoute({
     },
 });
 
+// The QR of the free sample: on to the shop, or to the book's page while there is no listing.
+const getBookRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/getbook',
+    beforeLoad: () => {
+        trackVisit('gb');
+        if (!BOOK.amazonUrl) throw redirect({ to: '/book', replace: true });
+        window.location.replace(BOOK.amazonUrl);
+        // Keeps the app blank while the shop loads.
+        return new Promise(() => {});
+    },
+});
+
 const statsRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: '/stats',
@@ -117,6 +131,7 @@ const routeTree = rootRoute.addChildren([
     albumRoute,
     tutorialRoute,
     qrRoute,
+    getBookRoute,
     statsRoute,
     botRoute,
 ]);

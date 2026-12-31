@@ -347,9 +347,26 @@ ${folio(226)}`, 'padding:52px 68px 44px;gap:12px');
 const qr = (await QRCode.toString('https://purrdoku.axolote.me/qr?t=b1', { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: INK, light: '#0000' } })).replace('<svg ', '<svg width="250" height="250" role="img" aria-label="Código QR de purrdoku.axolote.me" ');
 files['App.dc.html'] = page('Juega en la app', ORANGE, INK, `
 ${h(56, 'Sigue jugando<br>en tu cel', 'text-align:center')}
-<p style="margin:0;font-size:20px;line-height:1.5;text-align:center;max-width:520px">Un nivel nuevo cada día, pistas, rachas y estrellas.<br>Gratis y sin descargar nada de una tienda.</p>
+<p style="margin:0;font-size:20px;line-height:1.5;text-align:center;max-width:520px">Un nivel nuevo cada día, pistas, rachas y estrellas.<br>Gratis y sin descargar nada de una tienda.<br>Ahí también puedes bajar la versión digital de este libro.</p>
 <div style="background:${PAPER};border-radius:28px;padding:28px;display:flex">${qr}</div>
 <span style="${F};font-size:28px;font-weight:600">purrdoku.axolote.me</span>`, 'align-items:center;justify-content:center;gap:26px;padding:68px');
+
+// Last page of the free sample: buy the book.
+const buyQr = (await QRCode.toString('https://purrdoku.axolote.me/getbook', { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: INK, light: '#0000' } })).replace('<svg ', '<svg width="220" height="220" role="img" aria-label="Código QR para comprar el libro" ');
+files['Muestra-compra.dc.html'] = page('Muestra: compra el libro', ORANGE, INK, `
+${h(52, 'El resto está<br>en el libro', 'text-align:center')}
+<p style="margin:0;font-size:19px;line-height:1.5;text-align:center;max-width:540px;text-wrap:pretty">Te faltan 89 acertijos, de 5×5 a 15×15, con sus soluciones. El libro también desbloquea sus 100 niveles en la app.</p>
+<div style="background:${PAPER};border-radius:28px;padding:26px;display:flex">${buyQr}</div>
+<span style="${F};font-size:24px;font-weight:600">purrdoku.axolote.me/getbook</span>
+${guide('Haku', 'Los mejores me los guardé para el libro.', { center: true, bg: '#fff' })}`, 'align-items:center;justify-content:center;gap:22px;padding:48px 68px');
+
+// In the digital copy, the app page gives way to the printed book.
+files['Digital-compra.dc.html'] = page('Digital: el libro impreso', ORANGE, INK, `
+${h(52, 'También<br>en papel', 'text-align:center')}
+<p style="margin:0;font-size:19px;line-height:1.5;text-align:center;max-width:540px;text-wrap:pretty">Para rayarlo con lápiz o regalarlo. El impreso además desbloquea sus 100 niveles en la app.</p>
+<div style="background:${PAPER};border-radius:28px;padding:26px;display:flex">${buyQr}</div>
+<span style="${F};font-size:24px;font-weight:600">purrdoku.axolote.me/getbook</span>
+${guide('Pan', 'En papel puedo sentarme encima.', { center: true, bg: '#fff' })}`, 'align-items:center;justify-content:center;gap:22px;padding:48px 68px');
 
 // Credits
 const credit = (role, name) => `<div style="display:flex;flex-direction:column;align-items:center;gap:2px"><span style="font-size:14px;font-weight:700;letter-spacing:2px;color:${MUTED}">${role}</span><span style="${F};font-size:24px;font-weight:600">${name}</span></div>`;
@@ -523,6 +540,8 @@ const BOOK = [
     ['Separador-intermedio', 'Separador Intermedio'], ['Separador-dificil', 'Separador Difícil'],
     ['Separador-experto', 'Separador Experto'], ['Notas', 'Notas (página izquierda)'], ['Acertijo', 'Acertijo (página derecha)'], ['Acertijo-15', 'Acertijo 15×15'], ['Separador-soluciones', 'Separador de soluciones'],
     ['Soluciones', 'Soluciones 3×3'], ['Soluciones-10', 'Soluciones 3×3 (10×10)'], ['Soluciones-15', 'Soluciones 2×2 (15×15)'], ['App', 'Invitación a la app'], ['Creditos', 'Créditos'], ['Uso-de-IA', 'Uso de IA'], ['Contraportada', 'Contraportada'],
+    ['Muestra-compra', 'Muestra: compra el libro'],
+    ['Digital-compra', 'Digital: el libro impreso'],
 ];
 const order = BOOK.map(([name]) => `${name}.dc.html`);
 const titles = BOOK.map(([, title]) => title);
@@ -673,10 +692,12 @@ ${folio(folioNumber)}`, 'padding:52px 68px 44px;gap:12px');
         }).join('\n');
         print(`purrdoku-completo-${suffix}`, '816px 816px', read(pages));
 
-        // The free download of the app: without the QR page, which unlocks the book's levels.
+        // What the app gives to those who bought the book: no QR that unlocks, so sharing it
+        // gives nothing away.
         if (withNotes) {
-            print('purrdoku-web', '816px 816px', read(pages.filter(html => html !== files['App.dc.html'])));
-            copyFileSync(`${OUT}/purrdoku-web.pdf`, `${REPO}/public/purrdoku.pdf`);
+            const digital = pages.map(html => (html === files['App.dc.html'] ? files['Digital-compra.dc.html'] : html));
+            print('purrdoku-digital', '816px 816px', read(digital));
+            copyFileSync(`${OUT}/purrdoku-digital.pdf`, `${REPO}/public/purrdoku-completo.pdf`);
         }
 
         // Cover: back, spine and front on one sheet. Spine for color on white paper (KDP).
@@ -694,4 +715,33 @@ ${folio(folioNumber)}`, 'padding:52px 68px 44px;gap:12px');
         print(`purrdoku-portada-${suffix}`, `${width}in 8.75in`, sheet);
         console.log('PDF', suffix, 'pages', pages.length, 'spine', spine.toFixed(3), 'cover', width.toFixed(3), 'index', numbers.join(','));
     }
+
+    // The free download of the app: one puzzle of each size, their solutions and where to buy. It
+    // has no QR of the app, which would unlock the book's levels for free.
+    const sizes = [...new Set(LEVELS.map(entry => entry.size))];
+    const picks = sizes.map(size => LEVELS.findIndex(entry => entry.size === size) + 1);
+    const tierOf = id => TIERS[Math.min(4, Math.floor((LEVELS[id - 1].size - 5) / 2))];
+    const sample = [files['Main.dc.html'], files['Legal.dc.html'].replace('<br>ISBN [pendiente]', '')];
+    const numbered = html => html.replace(/<span>purrdoku<\/span><span>\d+<\/span>/, `<span>purrdoku</span><span>${sample.length + 1}</span>`);
+    for (const name of ['Michis', 'Reglas', 'Estrategia']) sample.push(numbered(files[`${name}.dc.html`]));
+    for (const id of picks) {
+        const tier = tierOf(id);
+        sample.push(puzzle(level(id), tier.name, tier.bg, tier.ink, sample.length + 1));
+    }
+    const answers = (ids, size, columns) => {
+        const cells = ids.map(id => `<div style="display:flex;flex-direction:column;align-items:center;gap:6px">${board(level(id), size, { solved: true, label: `Solución ${id}` })}<span style="${F};font-size:15px;font-weight:600">#${id}</span></div>`).join('');
+        sample.push(page('Soluciones', PAPER, INK, `
+${h(28, 'Soluciones')}
+<div style="display:grid;grid-template-columns:repeat(${columns},minmax(0,1fr));row-gap:18px;column-gap:24px;justify-items:center;flex:1;align-content:center">${cells}</div>
+${folio(sample.length + 1)}`, 'padding:52px 68px 44px;gap:12px'));
+    };
+    // Bigger boards get fewer to a page.
+    answers(picks.slice(0, 6), 200, 3);
+    answers(picks.slice(6, 10), 280, 2);
+    answers(picks.slice(10), 480, 1);
+    sample.push(files['Muestra-compra.dc.html']);
+
+    print('purrdoku-muestra', '816px 816px', sample.map(html => `<section style="position:relative;width:816px;height:816px;overflow:hidden;break-after:page">${box(html)}</section>`).join('\n'));
+    copyFileSync(`${OUT}/purrdoku-muestra.pdf`, `${REPO}/public/purrdoku.pdf`);
+    console.log('PDF muestra', 'pages', sample.length, 'puzzles', picks.join(','));
 }

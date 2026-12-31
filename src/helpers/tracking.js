@@ -24,11 +24,14 @@ export const trackArrival = () => {
     sessionStorage.setItem('arrived', '1');
     // Bots never reach the router, so their tracked links and panel visits are recorded here.
     if (navigator.webdriver || isBotAgent(navigator.userAgent)) {
-        const code = pathname === '/qr' && new URLSearchParams(search).get('t');
+        const code =
+            (pathname === '/getbook' && 'gb') ||
+            (pathname === '/qr' && new URLSearchParams(search).get('t'));
         if (!seen) trackVisit(code || DIRECT);
         return;
     }
-    if (!seen && pathname !== '/qr' && pathname !== '/stats') trackVisit(DIRECT);
+    const own = ['/qr', '/getbook', '/stats'].includes(pathname);
+    if (!seen && !own) trackVisit(DIRECT);
 };
 
 // Goes through api/visit.js, which adds where it comes from. Never gets in the way of the player:
