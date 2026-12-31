@@ -9,7 +9,7 @@ const SILHOUETTE =
 // Fewer colors leave room for wider gaps, the same way the board spaces its cells.
 const gapOf = total => `${Math.max(0.125, 0.5 - total * 0.025)}rem`;
 
-// Hops every tile of a color, one right after another. Played through the Web Animations API so it
+// Hops every tile of a color at once. Played through the Web Animations API so it
 // doesn't fight the animation classes of the tiles.
 const bounce = region => {
     playSound('whoosh');
@@ -17,10 +17,10 @@ const bounce = region => {
 
     document
         .querySelectorAll(`[data-block="Board"] [data-region="${region}"]`)
-        .forEach((cell, index) =>
+        .forEach(cell =>
             cell.animate(
                 [{}, { transform: 'translateY(-30%) scale(1.12)', zIndex: 10, offset: 0.4 }, {}],
-                { duration: 500, delay: index * 20, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' },
+                { duration: 500, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' },
             ),
         );
 };
