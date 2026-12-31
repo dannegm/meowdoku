@@ -30,7 +30,7 @@ changed and what to test. The owner stages and commits unless they say otherwise
 - Winning shows `components/game/celebration.jsx` (time summary); the player decides when to move on.
 - Red is reserved for wrong cats (broken rule or not in the solution), so the palette has no red.
 - Renamed from meowdoku: the folder and the storage key `meowdoku:settings`
-  keep the old name (the domain is purrdoku.hckr.mx); don't change the key, it holds the progress.
+  keep the old name (the domain is purrdoku.axolote.me); don't change the key, it holds the progress.
 - `/credits` shows Pan, Haku and Krys; its drawings (`public/credits/`) are written by
   `book/build.mjs`, so edit them there (`cover.png` and `duo.png`, only with `pnpm book`).
 - The home links `/book` (`constants/book.js`); `public/purrdoku.pdf` is a copy of

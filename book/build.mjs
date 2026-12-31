@@ -344,12 +344,12 @@ ${h(28, 'Soluciones 46 a 54')}
 ${folio(226)}`, 'padding:52px 68px 44px;gap:12px');
 
 // App invitation with QR
-const qr = (await QRCode.toString('https://purrdoku.hckr.mx', { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: INK, light: '#0000' } })).replace('<svg ', '<svg width="250" height="250" role="img" aria-label="Código QR de purrdoku.hckr.mx" ');
+const qr = (await QRCode.toString('https://purrdoku.axolote.me', { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: INK, light: '#0000' } })).replace('<svg ', '<svg width="250" height="250" role="img" aria-label="Código QR de purrdoku.axolote.me" ');
 files['App.dc.html'] = page('Juega en la app', ORANGE, INK, `
 ${h(56, 'Sigue jugando<br>en tu cel', 'text-align:center')}
 <p style="margin:0;font-size:20px;line-height:1.5;text-align:center;max-width:520px">Un nivel nuevo cada día, pistas, rachas y estrellas.<br>Gratis y sin descargar nada de una tienda.</p>
 <div style="background:${PAPER};border-radius:28px;padding:28px;display:flex">${qr}</div>
-<span style="${F};font-size:28px;font-weight:600">purrdoku.hckr.mx</span>`, 'align-items:center;justify-content:center;gap:26px;padding:68px');
+<span style="${F};font-size:28px;font-weight:600">purrdoku.axolote.me</span>`, 'align-items:center;justify-content:center;gap:26px;padding:68px');
 
 // Credits
 const credit = (role, name) => `<div style="display:flex;flex-direction:column;align-items:center;gap:2px"><span style="font-size:14px;font-weight:700;letter-spacing:2px;color:${MUTED}">${role}</span><span style="${F};font-size:24px;font-weight:600">${name}</span></div>`;
@@ -481,7 +481,7 @@ files['Legal.dc.html'] = page('Página legal', PAPER, INK, `
 <p style="margin:0">Ninguna parte de esta publicación puede reproducirse, almacenarse ni transmitirse en forma alguna sin permiso previo y por escrito del autor, salvo citas breves en reseñas.</p>
 <p style="margin:0">Primera edición, 2026.<br>ISBN [pendiente]</p>
 <p style="margin:0">Acertijos, ilustraciones y diseño originales.<br>Tipografías Fredoka, Nunito y Caveat, bajo SIL Open Font License.</p>
-<p style="margin:0">purrdoku.hckr.mx</p>`, 'justify-content:flex-end;gap:14px;padding:68px;font-size:14px;line-height:1.6');
+<p style="margin:0">purrdoku.axolote.me</p>`, 'justify-content:flex-end;gap:14px;padding:68px;font-size:14px;line-height:1.6');
 
 const entry = (title, at, detail = '') => `<div style="display:flex;align-items:baseline;gap:10px"><span style="${F};font-size:21px;font-weight:600">${title}</span><span style="font-size:14px;color:${MUTED}">${detail}</span><span style="flex:1;border-bottom:2px dotted #c9bda9"></span><span style="font-size:18px;font-weight:700">${at}</span></div>`;
 files['Indice.dc.html'] = page('Índice', PAPER, INK, `
@@ -502,7 +502,7 @@ ${folio(4)}`, 'padding:68px;gap:20px');
 files['Contraportada.dc.html'] = page('Contraportada', NIGHT, PAPER, `
 ${h(46, '¿Dónde va cada gato?')}
 <p style="margin:0;font-size:19px;line-height:1.6;color:#cfc4e6">Cien acertijos para resolver con un lápiz y sin prisa. Acomoda un gato en cada fila, columna y color sin que se toquen. Empiezas en tableros de 5×5 y terminas en 15×15, con Pan y Haku dando consejos en el camino.</p>
-<div style="display:flex;gap:24px;align-items:center;margin-top:8px"><div style="background:${PAPER};border-radius:18px;padding:14px;display:flex">${qr.replace('width="250" height="250"', 'width="130" height="130"')}</div><div style="display:flex;flex-direction:column;gap:4px"><span style="${F};font-size:22px;font-weight:600">Sigue jugando en tu cel</span><span style="font-size:17px;color:#cfc4e6">purrdoku.hckr.mx</span></div></div>
+<div style="display:flex;gap:24px;align-items:center;margin-top:8px"><div style="background:${PAPER};border-radius:18px;padding:14px;display:flex">${qr.replace('width="250" height="250"', 'width="130" height="130"')}</div><div style="display:flex;flex-direction:column;gap:4px"><span style="${F};font-size:22px;font-weight:600">Sigue jugando en tu cel</span><span style="font-size:17px;color:#cfc4e6">purrdoku.axolote.me</span></div></div>
 <div style="display:flex;justify-content:space-between;align-items:flex-end;flex:1">
 <div style="display:flex;gap:8px">${cat(96, '', 'negro')}${cat(96, '', 'blanco')}</div>
 <div aria-label="Espacio para el código de barras" style="width:192px;height:115px;background:#fff;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;color:#777">Código de barras</div>
