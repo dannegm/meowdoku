@@ -32,7 +32,8 @@ Artifact: https://claude.ai/artifact/AKCg6S48Xt8YCFHa1v6JLE (privado, slug
 - Impreso: la página «Juega en la app» lleva el QR y dice que ahí se baja la versión digital.
 - Digital (`public/purrdoku-completo.pdf`): el libro con notas, con una invitación a comprar el
   impreso en lugar de esa página. La app la da a quien desbloqueó el libro.
-- La app ofrece a los demás `public/purrdoku.pdf`, una muestra gratis: un acertijo de cada tamaño, sus
+- La app ofrece a los demás `public/purrdoku.pdf`, una muestra gratis (solo
+  con las primeras 6 soluciones): un acertijo de cada tamaño, sus
   soluciones y una página con QR a `/getbook` (manda a Amazon cuando `amazonUrl` tenga el enlace,
   en `src/constants/book.js`). No lleva el QR de la app. `pnpm book` la escribe solo.
 - 8.5 × 8.5 in. Fredoka en títulos, Nunito en texto. Paleta pastel, marco del tablero oscuro.

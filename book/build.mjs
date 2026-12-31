@@ -374,6 +374,18 @@ const demoBadge = (side, turn) => `<span style="position:absolute;${side}:68px;t
 const asDemo = html => html.replace('\n</div>\n</x-dc>', () => `\n${demoBadge('left', 180)}${demoBadge('right', 0)}\n</div>\n</x-dc>`);
 files['Muestra-acertijo.dc.html'] = asDemo(files['Acertijo.dc.html']);
 
+// The sample answers only its first six puzzles, one of each size: the rest come with the full copy.
+const sampleSolutions = folioNumber => {
+    const firstOfEachSize = [...new Set(LEVELS.map(entry => entry.size))].map(size => LEVELS.findIndex(entry => entry.size === size) + 1);
+    const cells = firstOfEachSize.slice(0, 6).map(id => `<div style="display:flex;flex-direction:column;align-items:center;gap:6px">${board(level(id), 200, { solved: true, label: `Solución ${id}` })}<span style="${F};font-size:15px;font-weight:600">#${id}</span></div>`).join('');
+    return page('Muestra: soluciones', PAPER, INK, `
+${h(28, 'Soluciones')}
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));row-gap:18px;column-gap:24px;justify-items:center;flex:1;align-content:center">${cells}</div>
+${guide('Pan', 'El resto de las soluciones está en la versión completa.', { center: true })}
+${folio(folioNumber)}`, 'padding:52px 68px 44px;gap:12px');
+};
+files['Muestra-soluciones.dc.html'] = sampleSolutions(22);
+
 // Credits
 const credit = (role, name) => `<div style="display:flex;flex-direction:column;align-items:center;gap:2px"><span style="font-size:14px;font-weight:700;letter-spacing:2px;color:${MUTED}">${role}</span><span style="${F};font-size:24px;font-weight:600">${name}</span></div>`;
 files['Creditos.dc.html'] = page('Créditos', PAPER, INK, `
@@ -547,6 +559,7 @@ const BOOK = [
     ['Separador-experto', 'Separador Experto'], ['Notas', 'Notas (página izquierda)'], ['Acertijo', 'Acertijo (página derecha)'], ['Acertijo-15', 'Acertijo 15×15'], ['Separador-soluciones', 'Separador de soluciones'],
     ['Soluciones', 'Soluciones 3×3'], ['Soluciones-10', 'Soluciones 3×3 (10×10)'], ['Soluciones-15', 'Soluciones 2×2 (15×15)'], ['App', 'Invitación a la app'], ['Creditos', 'Créditos'], ['Uso-de-IA', 'Uso de IA'], ['Contraportada', 'Contraportada'],
     ['Muestra-acertijo', 'Muestra: página de acertijo'],
+    ['Muestra-soluciones', 'Muestra: soluciones'],
     ['Muestra-compra', 'Muestra: compra el libro'],
     ['Digital-compra', 'Digital: el libro impreso'],
 ];
@@ -739,18 +752,10 @@ ${folio(folioNumber)}`, 'padding:52px 68px 44px;gap:12px');
         opened = tier;
         sample.push(asDemo(puzzle(level(id), tier.name, tier.bg, tier.ink, sample.length + 1)));
     }
-    const answers = (ids, size, columns) => {
-        const cells = ids.map(id => `<div style="display:flex;flex-direction:column;align-items:center;gap:6px">${board(level(id), size, { solved: true, label: `Solución ${id}` })}<span style="${F};font-size:15px;font-weight:600">#${id}</span></div>`).join('');
-        sample.push(page('Soluciones', PAPER, INK, `
-${h(28, 'Soluciones')}
-<div style="display:grid;grid-template-columns:repeat(${columns},minmax(0,1fr));row-gap:18px;column-gap:24px;justify-items:center;flex:1;align-content:center">${cells}</div>
-${folio(sample.length + 1)}`, 'padding:52px 68px 44px;gap:12px'));
-    };
-    // Bigger boards get fewer to a page.
-    answers(picks.slice(0, 6), 200, 3);
-    answers(picks.slice(6, 10), 280, 2);
-    answers(picks.slice(10), 480, 1);
-    sample.push(files['Muestra-compra.dc.html']);
+    sample.push(sampleSolutions(sample.length + 1));
+    // It closes like the book: the invitation where the app page goes, credits and back cover.
+    sample.push(files['Muestra-compra.dc.html'], files['Creditos.dc.html']);
+    sample.push(files['Contraportada.dc.html'].replace(/<div aria-label="Espacio para el código de barras"[^>]*>Código de barras<\/div>/, ''));
 
     print('purrdoku-muestra', '816px 816px', sample.map(html => `<section style="position:relative;width:816px;height:816px;overflow:hidden;break-after:page">${box(html)}</section>`).join('\n'));
     copyFileSync(`${OUT}/purrdoku-muestra.pdf`, `${REPO}/public/purrdoku.pdf`);
