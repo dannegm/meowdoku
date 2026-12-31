@@ -17,11 +17,7 @@ export const StatsSkeleton = () => (
                 <Block key={item} className='h-24 flex-1' />
             ))}
         </div>
-        <div className='grid grid-cols-3 gap-3'>
-            {[0, 1, 2].map(item => (
-                <Block key={item} className='h-36' />
-            ))}
-        </div>
+        <Block className='h-48' />
         <Block className='h-72' />
     </div>
 );

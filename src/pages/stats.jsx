@@ -3,9 +3,9 @@ import { BroadcastIcon, EyeIcon, RobotIcon, UsersIcon } from '@phosphor-icons/re
 
 import { PageHeader } from '@/components/layout/page-header';
 import { Breakdown } from '@/components/stats/breakdown';
-import { CodeCard } from '@/components/stats/code-card';
 import { DailyChart } from '@/components/stats/daily-chart';
 import { BrowserIcon, Flag, SystemIcon, countryName } from '@/components/stats/icons';
+import { Sources } from '@/components/stats/sources';
 import { StatsSkeleton } from '@/components/stats/stats-skeleton';
 import { VisitsTable } from '@/components/stats/visits-table';
 import { TRACKING_CODES } from '@/constants/tracking';
@@ -138,11 +138,7 @@ export const StatsPage = () => {
                         <Total label='Personas' value={stats.uniques} icon={UsersIcon} />
                         <Total label='Bots' value={stats.bots ?? 0} icon={RobotIcon} />
                     </div>
-                    <div className='grid grid-cols-3 gap-3'>
-                        {cardsOf(stats.codes).map(item => (
-                            <CodeCard key={item.code} {...item} />
-                        ))}
-                    </div>
+                    <Sources items={cardsOf(stats.codes)} total={stats.total} />
                     <DailyChart days={stats.daily} />
                     <div className='grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-4'>
                         {BREAKDOWNS.map(({ kind, title, format, icon }) => (
