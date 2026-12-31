@@ -6,7 +6,7 @@ import { MarkIcon } from '@/components/mark-icon';
 import { regionColor } from '@/constants/regions';
 import { cn } from '@/helpers/utils';
 
-const TILES = [0, 0, 1, 2, 3, 1, 2, 2, 1];
+const TILES = [0, 0, 1, 12, 3, 1, 12, 12, 1];
 const CENTER = 4;
 // The X's appear around the cat, clockwise from the top left corner.
 const AROUND = [0, 1, 2, 5, 8, 7, 6, 3];

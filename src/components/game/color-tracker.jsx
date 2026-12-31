@@ -15,12 +15,12 @@ const HOP_TIMING = { duration: 500, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' 
 
 let lit = null;
 
-// One shadow for the whole group: copies of its tiles in a layer that glows around their joint
-// shape, above the darkened tiles and under the real ones.
-const glowBehind = tiles => {
+// A thin border around the group: copies of its tiles, each with a ring, in a layer above the
+// darkened tiles and under the real ones. It's a box-shadow and not a filter, which mobile drops.
+const outlineBehind = tiles => {
     const layer = document.createElement('div');
     layer.className = 'pointer-events-none absolute inset-0 z-5';
-    layer.style.filter = 'drop-shadow(0 0 4px white) drop-shadow(0 0 8px white) drop-shadow(0 0 18px white)';
+    layer.style.opacity = '0.8';
 
     tiles.forEach(tile => {
         const copy = document.createElement('span');
@@ -33,6 +33,7 @@ const glowBehind = tiles => {
             height: `${tile.offsetHeight}px`,
             backgroundColor,
             borderRadius,
+            boxShadow: '0 0 0 2px white',
         });
         layer.append(copy);
     });
@@ -54,7 +55,7 @@ const unlight = () => {
     lit = null;
 };
 
-// Hops every tile of a color at once, glowing, while the others darken; it stays that way as long
+// Hops every tile of a color at once, outlined, while the others darken; it stays that way as long
 // as cats keep being tapped. The hop goes through the Web Animations API so it doesn't fight the
 // animation classes of the tiles, and the darkening rides their filter transition.
 const bounce = region => {
@@ -71,7 +72,7 @@ const bounce = region => {
         cell.style.zIndex = chosen ? '10' : '';
     });
 
-    const layer = glowBehind(picked);
+    const layer = outlineBehind(picked);
     if (fresh) layer.animate([{ opacity: 0 }, {}], FADE_MS);
     lit = { cells, layer, timer: setTimeout(unlight, DARK_MS) };
 
