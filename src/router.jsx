@@ -6,6 +6,7 @@ import {
     redirect,
 } from '@tanstack/react-router';
 
+import { AdminBadge } from '@/components/app/admin-badge';
 import { AppUpdateBubble } from '@/components/app/app-update-bubble';
 import { ThemeProvider } from '@/providers/theme-provider';
 import { AlbumPage } from '@/pages/album';
@@ -22,6 +23,7 @@ const rootRoute = createRootRoute({
         <ThemeProvider>
             <Outlet />
             <AppUpdateBubble />
+            <AdminBadge />
         </ThemeProvider>
     ),
     notFoundComponent: NotFoundPage,

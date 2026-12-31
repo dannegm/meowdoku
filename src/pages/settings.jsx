@@ -40,6 +40,16 @@ export const SettingsPage = () => {
     const [autoMark, setAutoMark] = useSettings('autoMark', false);
     const [restored, setRestored] = useState(null);
     const $file = useRef(null);
+    const [, setAdmin] = useSettings('admin', false);
+    const $taps = useRef(0);
+
+    // Seven taps on the version number switch admin mode.
+    const tapVersion = () => {
+        $taps.current += 1;
+        if ($taps.current < 7) return;
+        $taps.current = 0;
+        setAdmin(value => !value);
+    };
 
     const restore = async event => {
         const input = event.target;
@@ -173,7 +183,8 @@ export const SettingsPage = () => {
 
             <p
                 data-block='Version'
-                className='text-center text-xs text-muted-foreground select-text'
+                className='touch-manipulation text-center text-xs text-muted-foreground'
+                onClick={tapVersion}
             >
                 Versión {__APP_VERSION__} · {__COMMIT_HASH__}
             </p>

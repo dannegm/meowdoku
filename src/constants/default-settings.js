@@ -4,6 +4,8 @@ export const defaultSettings = {
     colorblindMode: false,
     // Fills with X everything a correct cat rules out.
     autoMark: false,
+    // Shows every level and cat, ringing the ones a player wouldn't see yet.
+    admin: false,
     // Colors of the board regions; `customPalette` holds the 15 hex colors of the custom one.
     palette: 'classic',
     customPalette: null,

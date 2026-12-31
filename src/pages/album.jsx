@@ -8,6 +8,7 @@ import { useSettings } from '@/hooks/use-settings';
 
 export const AlbumPage = () => {
     const [album] = useSettings('album', defaultSettings.album);
+    const [admin] = useSettings('admin', false);
     const found = foundCats(album).length;
 
     return (
@@ -23,22 +24,28 @@ export const AlbumPage = () => {
             <ul data-block='Album' className='grid grid-cols-3 gap-2'>
                 {CATS.map(cat => {
                     const unlocked = isUnlocked(album, cat);
+                    const visible = unlocked || admin;
 
                     return (
                         <li
                             key={cat.id}
-                            className='relative flex flex-col items-center gap-2 rounded-2xl bg-card p-3'
+                            className={cn(
+                                'relative flex flex-col items-center gap-2 rounded-2xl bg-card p-3',
+                                {
+                                    'ring-2 ring-tier-expert': admin && !unlocked,
+                                },
+                            )}
                         >
                             <span className='absolute top-2 left-2.5 text-xs text-muted-foreground tabular-nums'>
                                 #{numberOf(cat)}
                             </span>
                             <CatIcon
                                 cat={cat}
-                                className={cn('size-20', { 'opacity-20 brightness-0': !unlocked })}
+                                className={cn('size-20', { 'opacity-20 brightness-0': !visible })}
                             />
                             <span className='font-heading font-semibold'>
-                                {unlocked && nameOf(album, cat)}
-                                {!unlocked && '???'}
+                                {visible && nameOf(album, cat)}
+                                {!visible && '???'}
                             </span>
                         </li>
                     );

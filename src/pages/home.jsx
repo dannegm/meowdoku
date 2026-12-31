@@ -36,9 +36,11 @@ export const HomePage = () => {
     const done = Object.keys(progress.completed).length;
     const { ids, remaining, batch } = unlockedLevels(progress.completed);
     const resume = nextLevel(progress, ids);
+    const [admin] = useSettings('admin', false);
+    const shows = level => admin || ids.has(level.id);
     const groups = LEVEL_GROUPS.map(group => ({
         ...group,
-        levels: group.levels.filter(level => ids.has(level.id)),
+        levels: group.levels.filter(shows),
     })).filter(group => group.levels.length);
     const stars = LEVELS.reduce((total, level) => total + starsOf(progress, level), 0);
 
@@ -115,13 +117,14 @@ export const HomePage = () => {
                                 stars={starsOf(progress, level)}
                                 current={level.id === resume?.id}
                                 delay={index * 40}
+                                hidden={!ids.has(level.id)}
                             />
                         ))}
                     </div>
                 </section>
             ))}
 
-            {BOSS && ids.has(BOSS.id) && (
+            {BOSS && shows(BOSS) && (
                 <section className='flex flex-col gap-2 pt-2'>
                     <h2 className='flex items-center justify-between py-2 text-lg font-semibold'>
                         Nivel final
@@ -133,6 +136,7 @@ export const HomePage = () => {
                             completed={Boolean(progress.completed[BOSS.id])}
                             stars={starsOf(progress, BOSS)}
                             current={BOSS.id === resume?.id}
+                            hidden={!ids.has(BOSS.id)}
                         />
                     </div>
                 </section>
