@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { RouterProvider } from '@tanstack/react-router';
 import { registerSW } from 'virtual:pwa-register';
 
+import { BotGuard } from '@/components/app/bot-guard';
 import { migrateStoredProgress } from '@/helpers/migrate';
 import { initSound } from '@/helpers/sound';
 import { trackArrival } from '@/helpers/tracking';
@@ -18,6 +19,8 @@ trackArrival();
 
 createRoot(document.getElementById('root')).render(
     <StrictMode>
-        <RouterProvider router={router} />
+        <BotGuard>
+            <RouterProvider router={router} />
+        </BotGuard>
     </StrictMode>,
 );

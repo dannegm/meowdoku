@@ -1,3 +1,4 @@
+import { isBotAgent } from '@/helpers/agents';
 import { settings } from '@/services/settings';
 
 // The client is loaded only when needed, away from the game's bundle.
@@ -18,9 +19,15 @@ export const DIRECT = 'direct';
 // Once per tab, so reloading (the update bubble does) is not another visit. Tracked links are
 // recorded by their route, and the panel is not a visit.
 export const trackArrival = () => {
-    const { pathname } = window.location;
+    const { pathname, search } = window.location;
     const seen = sessionStorage.getItem('arrived');
     sessionStorage.setItem('arrived', '1');
+    // Bots never reach the router, so their tracked links and panel visits are recorded here.
+    if (navigator.webdriver || isBotAgent(navigator.userAgent)) {
+        const code = pathname === '/qr' && new URLSearchParams(search).get('t');
+        if (!seen) trackVisit(code || DIRECT);
+        return;
+    }
     if (!seen && pathname !== '/qr' && pathname !== '/stats') trackVisit(DIRECT);
 };
 

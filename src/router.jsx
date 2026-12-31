@@ -11,6 +11,7 @@ import { AppUpdateBubble } from '@/components/app/app-update-bubble';
 import { DIRECT, trackVisit } from '@/helpers/tracking';
 import { ThemeProvider } from '@/providers/theme-provider';
 import { AlbumPage } from '@/pages/album';
+import { BotPage } from '@/pages/bot';
 import { BookPage } from '@/pages/book';
 import { CreditsPage } from '@/pages/credits';
 import { DailyPage } from '@/pages/daily';
@@ -93,6 +94,13 @@ const statsRoute = createRoute({
     component: StatsPage,
 });
 
+// The page bots get, to look at it from a normal browser.
+const botRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/bot',
+    component: BotPage,
+});
+
 const routeTree = rootRoute.addChildren([
     homeRoute,
     levelRoute,
@@ -104,6 +112,7 @@ const routeTree = rootRoute.addChildren([
     tutorialRoute,
     qrRoute,
     statsRoute,
+    botRoute,
 ]);
 
 export const router = createRouter({

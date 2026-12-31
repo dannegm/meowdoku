@@ -80,6 +80,7 @@ export default defineConfig({
                 navigateFallbackDenylist: [/\.pdf$/],
                 globPatterns: ['**/*.{js,css,html,svg,png,woff,woff2,mp3}'],
                 globIgnores: [
+                    'og.png',
                     '**/*-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese,devanagari}-*',
                 ],
             },

@@ -68,6 +68,19 @@ export const CreditsPage = () => (
             </div>
         </section>
 
+        <section data-block='Privacy' className='flex flex-col gap-2 rounded-2xl bg-card p-4'>
+            <h2 className='font-heading text-lg font-semibold'>Privacidad</h2>
+            <p className='text-sm text-pretty'>
+                Tu avance, tus ajustes y tus gatos se guardan solo en este dispositivo.
+            </p>
+            <p className='text-sm text-pretty'>
+                Para saber cuánta gente juega, al abrir la app se registra la fecha, cómo llegaste
+                (por ejemplo, con el QR del libro), si usas celular o computadora, tu navegador y
+                sistema, tu país y ciudad aproximados, y un identificador al azar.
+            </p>
+            <p className='text-sm text-pretty'>No se guarda tu nombre, tu correo ni tu IP.</p>
+        </section>
+
         <dl data-block='Credits' className='flex flex-col gap-4 rounded-2xl bg-card p-4'>
             {CREDITS.map(([title, name]) => (
                 <div key={title}>
