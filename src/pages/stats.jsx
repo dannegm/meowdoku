@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
+import { EyeIcon, RobotIcon, UsersIcon } from '@phosphor-icons/react';
 
 import { PageHeader } from '@/components/layout/page-header';
 import { Breakdown } from '@/components/stats/breakdown';
 import { CodeCard } from '@/components/stats/code-card';
 import { DailyChart } from '@/components/stats/daily-chart';
+import { BrowserIcon, Flag, SystemIcon, countryName } from '@/components/stats/icons';
 import { StatsSkeleton } from '@/components/stats/stats-skeleton';
 import { VisitsTable } from '@/components/stats/visits-table';
 import { TRACKING_CODES } from '@/constants/tracking';
@@ -40,21 +42,21 @@ const cardsOf = codes => [
         .map(code => ({ code })),
 ];
 
-const Total = ({ label, value }) => (
+const Total = ({ label, value, icon: Icon }) => (
     <div className='flex flex-1 flex-col rounded-3xl bg-card p-4'>
-        <span className='text-sm text-muted-foreground'>{label}</span>
+        <span className='flex items-center gap-1.5 text-sm text-muted-foreground'>
+            <Icon weight='fill' className='size-4 shrink-0 text-brand' />
+            {label}
+        </span>
         <span className='font-heading text-3xl font-semibold'>{value}</span>
     </div>
 );
 
-const countries = new Intl.DisplayNames('es-MX', { type: 'region' });
-const countryName = code => (/^[A-Z]{2}$/.test(code) ? countries.of(code) : code);
-
 const BREAKDOWNS = [
-    { kind: 'countries', title: 'Países', format: countryName },
+    { kind: 'countries', title: 'Países', format: countryName, icon: Flag },
     { kind: 'cities', title: 'Ciudades' },
-    { kind: 'browsers', title: 'Navegadores' },
-    { kind: 'systems', title: 'Sistemas' },
+    { kind: 'browsers', title: 'Navegadores', icon: BrowserIcon },
+    { kind: 'systems', title: 'Sistemas', icon: SystemIcon },
 ];
 
 export const StatsPage = () => {
@@ -100,9 +102,9 @@ export const StatsPage = () => {
                 <>
                     {/* Bots are only in their own figure, not in the others. */}
                     <div className='flex gap-3'>
-                        <Total label='Visitas' value={stats.total} />
-                        <Total label='Personas' value={stats.uniques} />
-                        <Total label='Bots' value={stats.bots ?? 0} />
+                        <Total label='Visitas' value={stats.total} icon={EyeIcon} />
+                        <Total label='Personas' value={stats.uniques} icon={UsersIcon} />
+                        <Total label='Bots' value={stats.bots ?? 0} icon={RobotIcon} />
                     </div>
                     <div className='grid gap-3 sm:grid-cols-2 lg:grid-cols-3'>
                         {cardsOf(stats.codes).map(item => (
@@ -111,11 +113,12 @@ export const StatsPage = () => {
                     </div>
                     <DailyChart days={stats.daily} />
                     <div className='grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-4'>
-                        {BREAKDOWNS.map(({ kind, title, format }) => (
+                        {BREAKDOWNS.map(({ kind, title, format, icon }) => (
                             <Breakdown
                                 key={kind}
                                 title={title}
                                 format={format}
+                                icon={icon}
                                 items={stats.breakdowns?.[kind]}
                             />
                         ))}

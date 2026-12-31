@@ -1,4 +1,4 @@
-export const Breakdown = ({ title, items = [], format = name => name }) => {
+export const Breakdown = ({ title, items = [], format = name => name, icon: Icon }) => {
     const max = Math.max(1, ...items.map(item => item.total));
 
     return (
@@ -8,7 +8,10 @@ export const Breakdown = ({ title, items = [], format = name => name }) => {
             {items.map(({ name, total }) => (
                 <div key={name} className='flex flex-col gap-1'>
                     <p className='flex justify-between gap-3 text-sm'>
-                        <span className='truncate'>{format(name)}</span>
+                        <span className='flex min-w-0 items-center gap-2'>
+                            {Icon && <Icon name={name} code={name} />}
+                            <span className='truncate'>{format(name)}</span>
+                        </span>
                         <span className='tabular-nums text-muted-foreground'>{total}</span>
                     </p>
                     <span

@@ -21,9 +21,14 @@ const formatDate = date =>
         new Date(date),
     );
 
-const countries = new Intl.DisplayNames('es-MX', { type: 'region' });
-const placeOf = ({ city, country }) =>
-    [city, /^[A-Z]{2}$/.test(country) ? countries.of(country) : country].filter(Boolean).join(', ');
+// A value next to its icon, or nothing when it is missing.
+const Cell = ({ icon, children }) =>
+    children && (
+        <span className='flex items-center gap-1.5'>
+            {icon}
+            {children}
+        </span>
+    );
 
 const COLUMNS = [
     {
@@ -31,11 +36,16 @@ const COLUMNS = [
         title: 'Tipo',
         render: visit => (
             <span
-                className={cn('rounded-full px-2 py-0.5 text-xs font-bold', {
-                    'bg-brand text-brand-foreground': !visit.is_bot,
-                    'bg-background text-muted-foreground': visit.is_bot,
-                })}
+                className={cn(
+                    'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold',
+                    {
+                        'bg-brand text-brand-foreground': !visit.is_bot,
+                        'bg-background text-muted-foreground': visit.is_bot,
+                    },
+                )}
             >
+                {visit.is_bot && <RobotIcon weight='fill' className='size-3.5' />}
+                {!visit.is_bot && <UserIcon weight='fill' className='size-3.5' />}
                 {visit.is_bot ? 'Bot' : 'Persona'}
             </span>
         ),
@@ -44,7 +54,11 @@ const COLUMNS = [
     {
         key: 'code',
         title: 'Origen',
-        render: visit => TRACKING_CODES[visit.code]?.label ?? visit.code,
+        render: visit => (
+            <Cell icon={<CodeIcon name={visit.code} />}>
+                {TRACKING_CODES[visit.code]?.label ?? visit.code}
+            </Cell>
+        ),
     },
     {
         key: 'visitor',
@@ -59,11 +73,29 @@ const COLUMNS = [
     {
         key: 'device',
         title: 'Equipo',
-        render: visit => (visit.device === 'mobile' ? 'Celular' : 'Computadora'),
+        render: visit => (
+            <Cell icon={<DeviceIcon name={visit.device} />}>
+                {visit.device === 'mobile' ? 'Celular' : 'Computadora'}
+            </Cell>
+        ),
     },
-    { key: 'browser', title: 'Navegador', render: visit => visit.browser },
-    { key: 'os', title: 'Sistema', render: visit => visit.os },
-    { key: 'country', title: 'Lugar', render: placeOf },
+    {
+        key: 'browser',
+        title: 'Navegador',
+        render: ({ browser }) => <Cell icon={<BrowserIcon name={browser} />}>{browser}</Cell>,
+    },
+    {
+        key: 'os',
+        title: 'Sistema',
+        render: ({ os }) => <Cell icon={<SystemIcon name={os} />}>{os}</Cell>,
+    },
+    {
+        key: 'country',
+        title: 'Lugar',
+        render: ({ city, country }) => (
+            <Cell icon={<Flag code={country} />}>{city || countryName(country)}</Cell>
+        ),
+    },
     {
         key: null,
         title: 'Agente',
