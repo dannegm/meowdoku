@@ -1,10 +1,8 @@
 import { regionColor, regionInk } from '@/constants/regions';
+import { CatFace, SILHOUETTE } from '@/components/cat-shape';
 import { regionName } from '@/helpers/palette';
 import { playSound } from '@/helpers/sound';
 import { cn } from '@/helpers/utils';
-
-const SILHOUETTE =
-    'M4 4.6c0-1.2 1.3-1.8 2.2-1.1L9.3 6a10.6 10.6 0 0 1 5.4 0l3.1-2.5c.9-.7 2.2-.1 2.2 1.1v8.6c0 4.3-3.6 7.3-8 7.3s-8-3-8-7.3Z';
 
 // Fewer colors leave room for wider gaps, the same way the board spaces its cells.
 const gapOf = total => `${Math.max(0.125, 0.5 - total * 0.025)}rem`;
@@ -139,9 +137,7 @@ export const ColorTracker = ({ regions, found }) => {
                                 />
                                 {done && (
                                     <g className='animate-in fill-(--ink) fade-in-0'>
-                                        <circle cx='9' cy='12.5' r='1.5' />
-                                        <circle cx='15' cy='12.5' r='1.5' />
-                                        <path d='M10.5 15.5h3L12 17.2Z' />
+                                        <CatFace />
                                     </g>
                                 )}
                             </svg>

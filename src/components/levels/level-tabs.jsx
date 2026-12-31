@@ -1,9 +1,10 @@
-import { BookOpenIcon, CatIcon } from '@phosphor-icons/react';
+import { BookOpenIcon } from '@phosphor-icons/react';
 
+import { CatShape } from '@/components/cat-shape';
 import { cn } from '@/helpers/utils';
 
 const TABS = [
-    { value: 'app', label: 'Básicos', icon: CatIcon },
+    { value: 'app', label: 'Básicos', icon: CatShape },
     { value: 'book', label: 'Del libro', icon: BookOpenIcon },
 ];
 
