@@ -13,11 +13,11 @@ const AROUND = [0, 1, 2, 5, 8, 7, 6, 3];
 
 // A tiny board that plays the main rule in a loop: a cat lands and nothing may touch it.
 const DemoBoard = () => (
-    <span className='grid size-28 shrink-0 grid-cols-3 gap-1 rounded-2xl bg-board p-1.5'>
+    <span className='grid size-28 shrink-0 grid-cols-3 grid-rows-3 gap-1 rounded-2xl bg-board p-1.5'>
         {TILES.map((region, cell) => (
             <span
                 key={cell}
-                className='flex items-center justify-center rounded-lg bg-(--region-color)'
+                className='flex min-h-0 min-w-0 items-center justify-center rounded-lg bg-(--region-color)'
                 style={{ '--region-color': regionColor(region) }}
             >
                 <span
