@@ -138,8 +138,8 @@ const Cell = ({
             )}
             {/* Where an X is wanted, the pointer is a small one. */}
             {targeted && cross && (
-                <span className='absolute flex size-2/5 animate-pulse drop-shadow-[0_0_2px_white]'>
-                    <MarkIcon className='size-full text-board-ink' />
+                <span className='absolute flex size-1/3 animate-pulse drop-shadow-[0_0_2px_white]'>
+                    <MarkIcon strokeWidth='12' className='size-full text-board-ink' />
                 </span>
             )}
         </button>
