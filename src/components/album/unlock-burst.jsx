@@ -34,6 +34,9 @@ export const UnlockBurst = ({ cat, onDone }) => {
             <span className='relative animate-fly-in rounded-3xl bg-brand px-6 py-3 font-heading text-2xl font-bold text-brand-foreground'>
                 ¡Desbloqueaste a {nameOf(album, cat)}!
             </span>
+            <span className='relative animate-rise rounded-full bg-card px-4 py-2 text-sm font-semibold'>
+                Ya está guardado en tu álbum
+            </span>
         </div>
     );
 };

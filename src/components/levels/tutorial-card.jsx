@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { PlayIcon } from '@phosphor-icons/react';
 
 import { CatIcon } from '@/components/cat-icon';
 import { MarkIcon } from '@/components/mark-icon';
+import { CATS } from '@/constants/cats';
 import { regionColor } from '@/constants/regions';
 import { cn } from '@/helpers/utils';
 
@@ -10,30 +12,35 @@ const TILES = [0, 0, 1, 12, 3, 1, 12, 12, 1];
 const CENTER = 4;
 // The X's appear around the cat, clockwise from the top left corner.
 const AROUND = [0, 1, 2, 5, 8, 7, 6, 3];
+const HOSTS = CATS.filter(cat => ['negro', 'blanco'].includes(cat.id));
 
 // A tiny board that plays the main rule in a loop: a cat lands and nothing may touch it.
-const DemoBoard = () => (
-    <span className='grid size-28 shrink-0 grid-cols-3 grid-rows-3 gap-1 rounded-2xl bg-board p-1.5'>
-        {TILES.map((region, cell) => (
-            <span
-                key={cell}
-                className='flex min-h-0 min-w-0 items-center justify-center rounded-lg bg-(--region-color)'
-                style={{ '--region-color': regionColor(region) }}
-            >
+const DemoBoard = () => {
+    const [host] = useState(() => HOSTS[Math.floor(Math.random() * HOSTS.length)]);
+
+    return (
+        <span className='grid size-28 shrink-0 grid-cols-3 grid-rows-3 gap-1 rounded-2xl bg-board p-1.5'>
+            {TILES.map((region, cell) => (
                 <span
-                    className={cn('flex animate-demo items-center justify-center', {
-                        'size-full': cell === CENTER,
-                        'size-1/2': cell !== CENTER,
-                    })}
-                    style={{ animationDelay: `${(AROUND.indexOf(cell) + 1) * 0.12 + 0.3}s` }}
+                    key={cell}
+                    className='flex min-h-0 min-w-0 items-center justify-center rounded-lg bg-(--region-color)'
+                    style={{ '--region-color': regionColor(region) }}
                 >
-                    {cell === CENTER && <CatIcon className='size-4/5' />}
-                    {cell !== CENTER && <MarkIcon className='size-full text-board-ink' />}
+                    <span
+                        className={cn('flex animate-demo items-center justify-center', {
+                            'size-full': cell === CENTER,
+                            'size-1/2': cell !== CENTER,
+                        })}
+                        style={{ animationDelay: `${(AROUND.indexOf(cell) + 1) * 0.12 + 0.3}s` }}
+                    >
+                        {cell === CENTER && <CatIcon cat={host} className='size-4/5' />}
+                        {cell !== CENTER && <MarkIcon className='size-full text-board-ink' />}
+                    </span>
                 </span>
-            </span>
-        ))}
-    </span>
-);
+            ))}
+        </span>
+    );
+};
 
 export const TutorialCard = () => (
     <Link
