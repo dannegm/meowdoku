@@ -61,6 +61,7 @@ const Cell = ({
         <button
             type='button'
             data-cell={cell}
+            data-region={region}
             aria-label={`Fila ${row + 1}, columna ${col + 1}, ${VALUE_LABELS[value] ?? 'vacía'}`}
             className={cn(
                 'relative flex min-h-0 items-center justify-center rounded-(--cell-radius) bg-(--cell-color) transition-[opacity,filter,scale] duration-200 focus-visible:z-10 focus-visible:outline-3 active:scale-90',

@@ -8,6 +8,21 @@ const SILHOUETTE =
 // Fewer colors leave room for wider gaps, the same way the board spaces its cells.
 const gapOf = total => `${Math.max(0.125, 0.5 - total * 0.025)}rem`;
 
+// Hops every tile of a color, one right after another. Played through the Web Animations API so it
+// doesn't fight the animation classes of the tiles.
+const bounce = region => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    document
+        .querySelectorAll(`[data-block="Board"] [data-region="${region}"]`)
+        .forEach((cell, index) =>
+            cell.animate(
+                [{}, { transform: 'translateY(-30%) scale(1.12)', zIndex: 10, offset: 0.4 }, {}],
+                { duration: 500, delay: index * 20, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' },
+            ),
+        );
+};
+
 // One cat per color region: outlined while missing, filled once found. Found ones go first, in
 // the order they were found. Always a single row: the cats shrink instead of wrapping.
 export const ColorTracker = ({ regions, found }) => {
@@ -30,36 +45,49 @@ export const ColorTracker = ({ regions, found }) => {
                         aria-label={`Región ${regionName(region)}: ${done ? 'encontrada' : 'pendiente'}`}
                         className='aspect-square max-w-5.5 min-w-0 flex-1'
                     >
-                        <svg
-                            viewBox='0 0 24 24'
-                            aria-hidden='true'
-                            strokeLinejoin='round'
-                            className='size-full'
-                            style={{ '--color': regionColor(region), '--ink': regionInk(region) }}
+                        <button
+                            type='button'
+                            aria-label={`Resaltar la región ${regionName(region)}`}
+                            className='-my-2 block w-full touch-manipulation rounded-lg py-2 outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-90'
+                            onClick={() => bounce(region)}
                         >
-                            {/* Keeps the pale colors visible on the light theme. */}
-                            <path
-                                d={SILHOUETTE}
-                                fill='none'
-                                strokeWidth='4.5'
-                                className='stroke-foreground/40 dark:stroke-transparent'
-                            />
-                            <path
-                                d={SILHOUETTE}
-                                strokeWidth='2.75'
-                                className={cn('stroke-(--color) transition-[fill] duration-300', {
-                                    'fill-(--color)': done,
-                                    'fill-transparent': !done,
-                                })}
-                            />
-                            {done && (
-                                <g className='animate-in fill-(--ink) fade-in-0'>
-                                    <circle cx='9' cy='12.5' r='1.5' />
-                                    <circle cx='15' cy='12.5' r='1.5' />
-                                    <path d='M10.5 15.5h3L12 17.2Z' />
-                                </g>
-                            )}
-                        </svg>
+                            <svg
+                                viewBox='0 0 24 24'
+                                aria-hidden='true'
+                                strokeLinejoin='round'
+                                className='aspect-square w-full'
+                                style={{
+                                    '--color': regionColor(region),
+                                    '--ink': regionInk(region),
+                                }}
+                            >
+                                {/* Keeps the pale colors visible on the light theme. */}
+                                <path
+                                    d={SILHOUETTE}
+                                    fill='none'
+                                    strokeWidth='4.5'
+                                    className='stroke-foreground/40 dark:stroke-transparent'
+                                />
+                                <path
+                                    d={SILHOUETTE}
+                                    strokeWidth='2.75'
+                                    className={cn(
+                                        'stroke-(--color) transition-[fill] duration-300',
+                                        {
+                                            'fill-(--color)': done,
+                                            'fill-transparent': !done,
+                                        },
+                                    )}
+                                />
+                                {done && (
+                                    <g className='animate-in fill-(--ink) fade-in-0'>
+                                        <circle cx='9' cy='12.5' r='1.5' />
+                                        <circle cx='15' cy='12.5' r='1.5' />
+                                        <path d='M10.5 15.5h3L12 17.2Z' />
+                                    </g>
+                                )}
+                            </svg>
+                        </button>
                     </li>
                 );
             })}
