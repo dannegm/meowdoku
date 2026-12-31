@@ -137,6 +137,9 @@ export const HomePage = () => {
                         Nivel al azar
                     </Button>
 
+                    {/* Sets the list apart from the random button above it. */}
+                    <h2 className='pt-4 text-lg font-semibold'>Niveles</h2>
+
                     {hasBook && <LevelTabs value={inBook ? 'book' : 'app'} onChange={setHomeTab} />}
 
                     <div data-block='LevelGroups' className='-mb-4 pt-2'>

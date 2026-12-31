@@ -8,7 +8,7 @@ const TABS = [
 ];
 
 export const LevelTabs = ({ value, onChange }) => (
-    <div data-block='LevelTabs' role='tablist' className='mt-5 flex gap-1 rounded-2xl bg-card p-1'>
+    <div data-block='LevelTabs' role='tablist' className='flex gap-1 rounded-2xl bg-card p-1'>
         {TABS.map(({ value: tab, label, icon: Icon }) => (
             <button
                 key={tab}
