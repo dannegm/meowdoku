@@ -502,7 +502,7 @@ ${folio(4)}`, 'padding:68px;gap:20px');
 files['Contraportada.dc.html'] = page('Contraportada', NIGHT, PAPER, `
 ${h(46, '¿Dónde va cada gato?')}
 <p style="margin:0;font-size:19px;line-height:1.6;color:#cfc4e6">Cien acertijos para resolver con un lápiz y sin prisa. Acomoda un gato en cada fila, columna y color sin que se toquen. Empiezas en tableros de 5×5 y terminas en 15×15, con Pan y Haku dando consejos en el camino.</p>
-<div style="display:flex;gap:24px;align-items:center;margin-top:8px"><div style="background:${PAPER};border-radius:18px;padding:14px;display:flex">${qr.replace('width="250" height="250"', 'width="130" height="130"')}</div><div style="display:flex;flex-direction:column;gap:4px"><span style="${F};font-size:22px;font-weight:600">Sigue jugando en tu cel</span><span style="font-size:17px;color:#cfc4e6">purrdoku.axolote.me</span></div></div>
+<div style="display:flex;flex-direction:column;gap:6px;margin-top:40px;${F};font-size:30px;font-weight:600;line-height:1.3"><span>Para el café de la mañana.</span><span>Para el camino.</span><span style="color:${ORANGE}">Para no mirar el celular un rato.</span></div>
 <div style="display:flex;justify-content:space-between;align-items:flex-end;flex:1">
 <div style="display:flex;gap:8px">${cat(96, '', 'negro')}${cat(96, '', 'blanco')}</div>
 <div aria-label="Espacio para el código de barras" style="width:192px;height:115px;background:#fff;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;color:#777">Código de barras</div>
