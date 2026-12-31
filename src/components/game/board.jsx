@@ -160,7 +160,7 @@ export const Board = ({ level, game, skins, finished }) => {
             style={spacingOf(size)}
         >
             <div
-                className='grid aspect-square w-full touch-none grid-cols-(--tracks) grid-rows-(--tracks) gap-(--gap) select-none [-webkit-touch-callout:none]'
+                className='relative grid aspect-square w-full touch-none grid-cols-(--tracks) grid-rows-(--tracks) gap-(--gap) select-none [-webkit-touch-callout:none]'
                 style={{ '--tracks': `repeat(${size}, minmax(0, 1fr))` }}
                 {...gestures}
             >

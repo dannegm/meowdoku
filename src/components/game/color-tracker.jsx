@@ -11,28 +11,74 @@ const gapOf = total => `${Math.max(0.125, 0.5 - total * 0.025)}rem`;
 
 // How long after the last tap the other tiles stay dark.
 const DARK_MS = 350;
-let lighten = null;
+const FADE_MS = 200;
+const HOP = [{}, { transform: 'translateY(-30%) scale(1.12)', offset: 0.4 }, {}];
+const HOP_TIMING = { duration: 500, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' };
 
-// Hops every tile of a color at once while the others darken, and they stay dark as long as cats
-// keep being tapped. The hop goes through the Web Animations API so it doesn't fight the animation
-// classes of the tiles; the darkening rides their filter transition.
+let lit = null;
+
+// One shadow for the whole group: copies of its tiles in a layer that glows around their joint
+// shape, above the darkened tiles and under the real ones.
+const glowBehind = tiles => {
+    const layer = document.createElement('div');
+    layer.className = 'pointer-events-none absolute inset-0 z-5';
+    layer.style.filter = 'drop-shadow(0 0 4px white) drop-shadow(0 0 10px white)';
+
+    tiles.forEach(tile => {
+        const copy = document.createElement('span');
+        const { backgroundColor, borderRadius } = getComputedStyle(tile);
+        Object.assign(copy.style, {
+            position: 'absolute',
+            left: `${tile.offsetLeft}px`,
+            top: `${tile.offsetTop}px`,
+            width: `${tile.offsetWidth}px`,
+            height: `${tile.offsetHeight}px`,
+            backgroundColor,
+            borderRadius,
+        });
+        layer.append(copy);
+    });
+
+    tiles[0]?.parentElement.append(layer);
+    return layer;
+};
+
+const unlight = () => {
+    if (!lit) return;
+    const { cells, layer, timer } = lit;
+    clearTimeout(timer);
+    cells.forEach(cell => {
+        cell.style.filter = '';
+        cell.style.zIndex = '';
+    });
+    layer.animate([{}, { opacity: 0 }], { duration: FADE_MS, fill: 'forwards' }).onfinish = () =>
+        layer.remove();
+    lit = null;
+};
+
+// Hops every tile of a color at once, glowing, while the others darken; it stays that way as long
+// as cats keep being tapped. The hop goes through the Web Animations API so it doesn't fight the
+// animation classes of the tiles, and the darkening rides their filter transition.
 const bounce = region => {
     playSound('whoosh');
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const cells = [...document.querySelectorAll('[data-block="Board"] [data-region]')];
+    const picked = cells.filter(cell => cell.dataset.region === String(region));
+    const fresh = !lit;
 
-    clearTimeout(lighten);
-    lighten = setTimeout(() => cells.forEach(cell => (cell.style.filter = '')), DARK_MS);
-
+    unlight();
     cells.forEach(cell => {
-        const picked = cell.dataset.region === String(region);
-        cell.style.filter = picked ? '' : 'brightness(0.55)';
-        if (!picked || still) return;
-        cell.animate(
-            [{}, { transform: 'translateY(-30%) scale(1.12)', zIndex: 10, offset: 0.4 }, {}],
-            { duration: 500, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' },
-        );
+        const chosen = picked.includes(cell);
+        cell.style.filter = chosen ? '' : 'brightness(0.55)';
+        cell.style.zIndex = chosen ? '10' : '';
     });
+
+    const layer = glowBehind(picked);
+    if (fresh) layer.animate([{ opacity: 0 }, {}], FADE_MS);
+    lit = { cells, layer, timer: setTimeout(unlight, DARK_MS) };
+
+    if (still) return;
+    [...picked, ...layer.children].forEach(tile => tile.animate(HOP, HOP_TIMING));
 };
 
 // One cat per color region: outlined while missing, filled once found. Found ones go first, in
