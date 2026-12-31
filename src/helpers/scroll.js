@@ -16,6 +16,7 @@ export const glideToY = (element, target) => {
 
     const finish = () => {
         cancelAnimationFrame(frame);
+        element.style.overflowY = '';
         clearTimeout(arm);
         USER_EVENTS.forEach(name => window.removeEventListener(name, finish));
         stop = null;
@@ -27,6 +28,7 @@ export const glideToY = (element, target) => {
     );
 
     const step = () => {
+        element.style.overflowY = '';
         const maxTop = element.scrollHeight - element.clientHeight;
         const top = Math.min(maxTop, Math.max(0, target));
         const delta = top - element.scrollTop;
@@ -40,5 +42,8 @@ export const glideToY = (element, target) => {
         element.scrollTop += delta * EASE;
         frame = requestAnimationFrame(step);
     };
+    // iOS keeps its momentum scroll going and fights this one, leaving the page blank. Taking the
+    // scroll away until the next frame stops it.
+    element.style.overflowY = 'hidden';
     frame = requestAnimationFrame(step);
 };

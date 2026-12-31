@@ -55,142 +55,145 @@ export const HomePage = () => {
             search: { random: true },
         });
 
-    // The list scrolls inside its own box, so nothing can show above the sticky headers: iOS
-    // Safari draws the document's scroll behind the status bar.
+    // The list scrolls inside its own box, which starts below the status bar, so nothing can show
+    // above the sticky headers: iOS Safari draws the document's scroll behind that bar.
     return (
-        <div
-            ref={$scroller}
-            data-block='HomeScroll'
-            data-scroll-restoration-id='home'
-            className='h-dvh overflow-x-hidden overflow-y-auto overscroll-contain'
-        >
-            <main className='mx-auto flex max-w-lg flex-col gap-4 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-32'>
-                <header className='flex items-center gap-2'>
-                    <LogoCat />
-                    <h1 className='flex-1 text-3xl font-semibold'>purrdoku</h1>
-                    <ThemeToggle />
-                    <Button
-                        variant='secondary'
-                        size='icon'
-                        aria-label='Ajustes'
-                        render={<Link to='/settings' />}
-                        nativeButton={false}
-                    >
-                        <GearSixIcon weight='fill' />
-                    </Button>
-                </header>
-
-                <div data-block='Progress' className='flex flex-col gap-2'>
-                    <p className='flex justify-between text-sm whitespace-nowrap text-muted-foreground'>
-                        <span className='flex items-center gap-1'>
-                            <PawPrintIcon weight='fill' className='size-4 text-brand' />
-                            {done} de {LEVELS.length} resueltos
-                        </span>
-                        <span className='flex items-center gap-1'>
-                            <StarIcon weight='fill' className='size-4 text-brand' />
-                            {stars} de {LEVELS.length * 3}
-                        </span>
-                    </p>
-
-                    <span className='h-1.5 shrink-0 overflow-hidden rounded-full bg-muted'>
-                        <span
-                            className='block h-full w-(--done) rounded-full bg-success transition-[width] duration-500'
-                            style={{ '--done': `${(done / LEVELS.length) * 100}%` }}
-                        />
-                    </span>
-                </div>
-
-                <p className='text-sm text-muted-foreground'>
-                    Un gato por fila, columna y color, sin tocarse. Toca para marcar y da doble
-                    toque para poner un gato.
-                </p>
-
-                <DailyCard done={progress.daily?.done} />
-
-                <Button variant='secondary' onClick={playRandom}>
-                    <ShuffleIcon weight='bold' />
-                    Nivel al azar
-                </Button>
-
-                {groups.map(group => (
-                    <section key={group.size} className='flex flex-col gap-1 pt-2'>
-                        {/* The negative margin cancels the safe-area padding until the header sticks. */}
-                        <h2 className='sticky top-0 z-20 -mx-4 -mt-[env(safe-area-inset-top)] flex items-center justify-between bg-background px-4 pt-[calc(env(safe-area-inset-top)+0.5rem)] pb-2 text-lg font-semibold'>
-                            {group.size} × {group.size}
-                            <DifficultyBadge label={group.difficulty} tone={group.tone} />
-                        </h2>
-                        <div className='grid grid-cols-3 gap-2'>
-                            {group.levels.map((level, index) => (
-                                <LevelCard
-                                    key={level.id}
-                                    level={level}
-                                    completed={Boolean(progress.completed[level.id])}
-                                    stars={starsOf(progress, level)}
-                                    current={level.id === resume?.id}
-                                    delay={index * 40}
-                                    hidden={!ids.has(level.id)}
-                                />
-                            ))}
-                        </div>
-                    </section>
-                ))}
-
-                {BOSS && shows(BOSS) && (
-                    <section className='flex flex-col gap-2 pt-2'>
-                        <h2 className='flex items-center justify-between py-2 text-lg font-semibold'>
-                            Nivel final
-                            <DifficultyBadge label={BOSS.difficulty} tone={BOSS.tone} />
-                        </h2>
-                        <div className='mx-auto w-2/3'>
-                            <LevelCard
-                                level={BOSS}
-                                completed={Boolean(progress.completed[BOSS.id])}
-                                stars={starsOf(progress, BOSS)}
-                                current={BOSS.id === resume?.id}
-                                hidden={!ids.has(BOSS.id)}
-                            />
-                        </div>
-                    </section>
-                )}
-
-                {remaining > 0 && <UnlockHint remaining={remaining} batch={batch} />}
-
-                <nav className='flex flex-col gap-2 pt-2'>
-                    <HomeLink
-                        to='/album'
-                        icon={CatIcon}
-                        title='Álbum de gatos'
-                        description='Búscalos en el nivel diario'
-                    />
-                    <HomeLink
-                        to='/book'
-                        icon={BookOpenIcon}
-                        title='El libro'
-                        description='Descárgalo o cómpralo'
-                    />
-                    <HomeLink
-                        to='/credits'
-                        icon={HeartIcon}
-                        title='Créditos'
-                        description='Conoce a Pan, Haku y Krys'
-                    />
-                </nav>
-
-                <ScrollButtons $scroller={$scroller} />
-
-                {resume && (
-                    <div className='fixed inset-x-0 bottom-0 z-30 bg-linear-to-t from-background from-60% to-transparent px-4 pt-6 pb-[max(1rem,env(safe-area-inset-bottom))]'>
+        <div className='flex h-dvh flex-col pt-[env(safe-area-inset-top)]'>
+            <div
+                ref={$scroller}
+                data-block='HomeScroll'
+                data-scroll-restoration-id='home'
+                className='min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain'
+            >
+                <main className='mx-auto flex max-w-lg flex-col gap-4 px-4 pt-4 pb-32'>
+                    <header className='flex items-center gap-2'>
+                        <LogoCat />
+                        <h1 className='flex-1 text-3xl font-semibold'>purrdoku</h1>
+                        <ThemeToggle />
                         <Button
-                            className='mx-auto flex h-14 w-full max-w-md text-xl'
-                            render={<Link to='/level/$id' params={{ id: String(resume.id) }} />}
+                            variant='secondary'
+                            size='icon'
+                            aria-label='Ajustes'
+                            render={<Link to='/settings' />}
                             nativeButton={false}
                         >
-                            <PlayIcon weight='fill' />
-                            Jugar nivel {resume.id}
+                            <GearSixIcon weight='fill' />
                         </Button>
+                    </header>
+
+                    <div data-block='Progress' className='flex flex-col gap-2'>
+                        <p className='flex justify-between text-sm whitespace-nowrap text-muted-foreground'>
+                            <span className='flex items-center gap-1'>
+                                <PawPrintIcon weight='fill' className='size-4 text-brand' />
+                                {done} de {LEVELS.length} resueltos
+                            </span>
+                            <span className='flex items-center gap-1'>
+                                <StarIcon weight='fill' className='size-4 text-brand' />
+                                {stars} de {LEVELS.length * 3}
+                            </span>
+                        </p>
+
+                        <span className='h-1.5 shrink-0 overflow-hidden rounded-full bg-muted'>
+                            <span
+                                className='block h-full w-(--done) rounded-full bg-success transition-[width] duration-500'
+                                style={{ '--done': `${(done / LEVELS.length) * 100}%` }}
+                            />
+                        </span>
                     </div>
-                )}
-            </main>
+
+                    <p className='text-sm text-muted-foreground'>
+                        Un gato por fila, columna y color, sin tocarse. Toca para marcar y da doble
+                        toque para poner un gato.
+                    </p>
+
+                    <DailyCard done={progress.daily?.done} />
+
+                    <Button variant='secondary' onClick={playRandom}>
+                        <ShuffleIcon weight='bold' />
+                        Nivel al azar
+                    </Button>
+
+                    <div data-block='LevelGroups' className='-mb-4 pt-2'>
+                        {groups.map(group => (
+                            <section key={group.size} className='flex flex-col gap-1'>
+                                <h2 className='sticky top-0 z-20 -mx-4 flex items-center justify-between bg-background px-4 py-2 text-lg font-semibold'>
+                                    {group.size} × {group.size}
+                                    <DifficultyBadge label={group.difficulty} tone={group.tone} />
+                                </h2>
+                                <div className='grid grid-cols-3 gap-2 pb-6'>
+                                    {group.levels.map((level, index) => (
+                                        <LevelCard
+                                            key={level.id}
+                                            level={level}
+                                            completed={Boolean(progress.completed[level.id])}
+                                            stars={starsOf(progress, level)}
+                                            current={level.id === resume?.id}
+                                            delay={index * 40}
+                                            hidden={!ids.has(level.id)}
+                                        />
+                                    ))}
+                                </div>
+                            </section>
+                        ))}
+                    </div>
+
+                    {BOSS && shows(BOSS) && (
+                        <section className='flex flex-col gap-2 pt-2'>
+                            <h2 className='flex items-center justify-between py-2 text-lg font-semibold'>
+                                Nivel final
+                                <DifficultyBadge label={BOSS.difficulty} tone={BOSS.tone} />
+                            </h2>
+                            <div className='mx-auto w-2/3'>
+                                <LevelCard
+                                    level={BOSS}
+                                    completed={Boolean(progress.completed[BOSS.id])}
+                                    stars={starsOf(progress, BOSS)}
+                                    current={BOSS.id === resume?.id}
+                                    hidden={!ids.has(BOSS.id)}
+                                />
+                            </div>
+                        </section>
+                    )}
+
+                    {remaining > 0 && <UnlockHint remaining={remaining} batch={batch} />}
+
+                    <nav className='flex flex-col gap-2 pt-2'>
+                        <HomeLink
+                            to='/album'
+                            icon={CatIcon}
+                            title='Álbum de gatos'
+                            description='Búscalos en el nivel diario'
+                        />
+                        <HomeLink
+                            to='/book'
+                            icon={BookOpenIcon}
+                            title='El libro'
+                            description='Descárgalo o cómpralo'
+                        />
+                        <HomeLink
+                            to='/credits'
+                            icon={HeartIcon}
+                            title='Créditos'
+                            description='Conoce a Pan, Haku y Krys'
+                        />
+                    </nav>
+
+                    <ScrollButtons $scroller={$scroller} />
+
+                    {resume && (
+                        <div className='fixed inset-x-0 bottom-0 z-30 bg-linear-to-t from-background from-60% to-transparent px-4 pt-6 pb-[max(1rem,env(safe-area-inset-bottom))]'>
+                            <Button
+                                className='mx-auto flex h-14 w-full max-w-md text-xl'
+                                render={<Link to='/level/$id' params={{ id: String(resume.id) }} />}
+                                nativeButton={false}
+                            >
+                                <PlayIcon weight='fill' />
+                                Jugar nivel {resume.id}
+                            </Button>
+                        </div>
+                    )}
+                </main>
+            </div>
         </div>
     );
 };
