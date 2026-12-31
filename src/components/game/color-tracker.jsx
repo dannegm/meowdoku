@@ -33,7 +33,7 @@ const outlineBehind = tiles => {
             height: `${tile.offsetHeight}px`,
             backgroundColor,
             borderRadius,
-            boxShadow: '0 0 0 2px white',
+            boxShadow: '0 0 0 4px white',
         });
         layer.append(copy);
     });
