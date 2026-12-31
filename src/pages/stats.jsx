@@ -96,9 +96,11 @@ export const StatsPage = () => {
             )}
             {stats && (
                 <>
+                    {/* Bots are only in their own figure, not in the others. */}
                     <div className='flex gap-3'>
                         <Total label='Visitas' value={stats.total} />
                         <Total label='Personas' value={stats.uniques} />
+                        <Total label='Bots' value={stats.bots ?? 0} />
                     </div>
                     <div className='grid gap-3 sm:grid-cols-2 lg:grid-cols-3'>
                         {cardsOf(stats.codes).map(item => (
