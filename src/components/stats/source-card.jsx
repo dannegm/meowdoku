@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { InfoIcon } from '@phosphor-icons/react';
+import { EyeIcon, InfoIcon, UsersIcon } from '@phosphor-icons/react';
 
 import { CodeIcon, DeviceIcon } from '@/components/stats/icons';
 import { TRACKING_CODES } from '@/constants/tracking';
@@ -50,6 +50,37 @@ const Figure = ({ uniques }) => (
     </p>
 );
 
+const Tile = ({ label, icon, value }) => (
+    <div className='flex flex-col gap-1 rounded-2xl bg-background p-4'>
+        <span className='flex items-center gap-1.5 text-sm text-muted-foreground'>
+            {icon}
+            {label}
+        </span>
+        <span className='font-heading text-3xl font-semibold tabular-nums'>{value}</span>
+    </div>
+);
+
+// The drawer hides the card, so it shows every figure of the origin.
+const Sheet = ({ code, total = 0, uniques = 0, mobile = 0, desktop = 0, last }) => (
+    <div className='flex flex-col gap-3'>
+        <div className='grid grid-cols-2 gap-3'>
+            <Tile label='Personas' icon={<UsersIcon weight='fill' />} value={uniques} />
+            <Tile label='Visitas' icon={<EyeIcon weight='fill' />} value={total} />
+            <Tile label='Celular' icon={<DeviceIcon name='mobile' />} value={mobile} />
+            <Tile label='Computadora' icon={<DeviceIcon name='desktop' />} value={desktop} />
+        </div>
+        <p className='flex items-center justify-between gap-3 text-sm text-muted-foreground'>
+            <span>
+                {last && `Última: ${formatDate(last)}`}
+                {!last && 'Todavía sin visitas'}
+            </span>
+            <code className='rounded-lg bg-background px-2 py-1 text-foreground'>
+                t={TRACKING_CODES[code]?.t ?? code}
+            </code>
+        </p>
+    </div>
+);
+
 // A single figure, its people. The info button grows the card on desktop and opens a drawer on
 // phones.
 export const SourceCard = item => {
@@ -96,14 +127,16 @@ export const SourceCard = item => {
                 <Drawer open={open} onOpenChange={setOpen}>
                     <DrawerContent
                         title={label}
-                        art={<CodeIcon name={code} className='size-12 text-brand' />}
+                        description={
+                            TRACKING_CODES[code]?.description ?? 'Código que no está en la lista'
+                        }
+                        art={
+                            <span className='flex size-16 items-center justify-center rounded-full bg-background'>
+                                <CodeIcon name={code} className='size-8 text-brand' />
+                            </span>
+                        }
                     >
-                        <div className='flex flex-col items-center gap-4'>
-                            <Figure uniques={uniques} />
-                            <div className='w-full rounded-2xl bg-background p-4'>
-                                <Detail {...item} badge='bg-card' />
-                            </div>
-                        </div>
+                        <Sheet {...item} />
                     </DrawerContent>
                 </Drawer>
             )}

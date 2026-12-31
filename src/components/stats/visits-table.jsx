@@ -153,7 +153,7 @@ const COLUMNS = [
 ];
 
 const INITIAL = {
-    kind: 'all',
+    kind: 'human',
     code: '',
     search: '',
     sort: 'created_at',
