@@ -112,10 +112,10 @@ export const StatsPage = () => {
                         aria-label='Actualizar en vivo'
                         aria-pressed={live}
                         title={live ? 'En vivo: activado' : 'En vivo: desactivado'}
-                        className={cn({ 'bg-success text-success-foreground': live })}
+                        className={cn({ 'animate-live bg-success text-success-foreground': live })}
                         onClick={() => setLive(!live)}
                     >
-                        <BroadcastIcon weight='bold' className={cn({ 'animate-beat': live })} />
+                        <BroadcastIcon weight='bold' />
                     </Button>
                 }
             />
@@ -138,7 +138,7 @@ export const StatsPage = () => {
                         <Total label='Personas' value={stats.uniques} icon={UsersIcon} />
                         <Total label='Bots' value={stats.bots ?? 0} icon={RobotIcon} />
                     </div>
-                    <div className='grid gap-3 sm:grid-cols-2 lg:grid-cols-3'>
+                    <div className='grid grid-cols-3 gap-3'>
                         {cardsOf(stats.codes).map(item => (
                             <CodeCard key={item.code} {...item} />
                         ))}
