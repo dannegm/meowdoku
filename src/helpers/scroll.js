@@ -8,7 +8,7 @@ const GESTURE_GRACE_MS = 80;
 let frame = null;
 let stop = null;
 
-export const glideToY = target => {
+export const glideToY = (element, target) => {
     stop?.();
 
     let last = null;
@@ -27,17 +27,17 @@ export const glideToY = target => {
     );
 
     const step = () => {
-        const maxTop = document.documentElement.scrollHeight - window.innerHeight;
+        const maxTop = element.scrollHeight - element.clientHeight;
         const top = Math.min(maxTop, Math.max(0, target));
-        const delta = top - window.scrollY;
+        const delta = top - element.scrollTop;
         frames += 1;
-        if (Math.abs(delta) < 1 || window.scrollY === last || frames > MAX_FRAMES) {
-            window.scrollTo(0, top);
+        if (Math.abs(delta) < 1 || element.scrollTop === last || frames > MAX_FRAMES) {
+            element.scrollTop = top;
             finish();
             return;
         }
-        last = window.scrollY;
-        window.scrollTo(0, window.scrollY + delta * EASE);
+        last = element.scrollTop;
+        element.scrollTop += delta * EASE;
         frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);
