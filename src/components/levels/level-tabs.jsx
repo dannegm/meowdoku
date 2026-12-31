@@ -1,14 +1,14 @@
-import { BookOpenIcon, DeviceMobileIcon } from '@phosphor-icons/react';
+import { BookOpenIcon, GridNineIcon } from '@phosphor-icons/react';
 
 import { cn } from '@/helpers/utils';
 
 const TABS = [
-    { value: 'app', label: 'De la app', icon: DeviceMobileIcon },
+    { value: 'app', label: 'Básicos', icon: GridNineIcon },
     { value: 'book', label: 'Del libro', icon: BookOpenIcon },
 ];
 
 export const LevelTabs = ({ value, onChange }) => (
-    <div data-block='LevelTabs' role='tablist' className='flex gap-1 rounded-2xl bg-card p-1'>
+    <div data-block='LevelTabs' role='tablist' className='mt-5 flex gap-1 rounded-2xl bg-card p-1'>
         {TABS.map(({ value: tab, label, icon: Icon }) => (
             <button
                 key={tab}

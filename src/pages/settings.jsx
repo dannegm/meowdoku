@@ -11,6 +11,7 @@ import {
 
 import { CatIcon } from '@/components/cat-icon';
 import { ThemeToggle } from '@/components/layout/theme-toggle';
+import { BookSetting } from '@/components/settings/book-setting';
 import { PaletteSetting } from '@/components/settings/palette-setting';
 import { defaultSettings } from '@/constants/default-settings';
 import { useSettings } from '@/hooks/use-settings';
@@ -145,6 +146,8 @@ export const SettingsPage = () => {
             />
 
             <PaletteSetting />
+
+            <BookSetting />
 
             <section
                 data-block='BackupSetting'
