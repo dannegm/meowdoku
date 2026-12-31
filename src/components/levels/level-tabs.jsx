@@ -1,9 +1,9 @@
-import { BookOpenIcon, GridNineIcon } from '@phosphor-icons/react';
+import { BookOpenIcon, CatIcon } from '@phosphor-icons/react';
 
 import { cn } from '@/helpers/utils';
 
 const TABS = [
-    { value: 'app', label: 'Básicos', icon: GridNineIcon },
+    { value: 'app', label: 'Básicos', icon: CatIcon },
     { value: 'book', label: 'Del libro', icon: BookOpenIcon },
 ];
 
