@@ -386,6 +386,9 @@ ${folio(folioNumber)}`, 'padding:52px 68px 44px;gap:12px');
 };
 files['Muestra-soluciones.dc.html'] = sampleSolutions(22);
 
+// The sample's cover carries the same badge, lying down above the title.
+files['Muestra-portada.dc.html'] = files['Main.dc.html'].replace('\n</div>\n</x-dc>', () => `\n<span style="position:absolute;left:50%;top:18px;transform:translateX(-50%);background:${DEMO};color:#fff;border-radius:999px;padding:6px 18px;${F};font-size:18px;font-weight:600;line-height:1;letter-spacing:2px">demo</span>\n</div>\n</x-dc>`);
+
 // Credits
 const credit = (role, name) => `<div style="display:flex;flex-direction:column;align-items:center;gap:2px"><span style="font-size:14px;font-weight:700;letter-spacing:2px;color:${MUTED}">${role}</span><span style="${F};font-size:24px;font-weight:600">${name}</span></div>`;
 files['Creditos.dc.html'] = page('Créditos', PAPER, INK, `
@@ -558,6 +561,7 @@ const BOOK = [
     ['Separador-intermedio', 'Separador Intermedio'], ['Separador-dificil', 'Separador Difícil'],
     ['Separador-experto', 'Separador Experto'], ['Notas', 'Notas (página izquierda)'], ['Acertijo', 'Acertijo (página derecha)'], ['Acertijo-15', 'Acertijo 15×15'], ['Separador-soluciones', 'Separador de soluciones'],
     ['Soluciones', 'Soluciones 3×3'], ['Soluciones-10', 'Soluciones 3×3 (10×10)'], ['Soluciones-15', 'Soluciones 2×2 (15×15)'], ['App', 'Invitación a la app'], ['Creditos', 'Créditos'], ['Uso-de-IA', 'Uso de IA'], ['Contraportada', 'Contraportada'],
+    ['Muestra-portada', 'Muestra: portada'],
     ['Muestra-acertijo', 'Muestra: página de acertijo'],
     ['Muestra-soluciones', 'Muestra: soluciones'],
     ['Muestra-compra', 'Muestra: compra el libro'],
@@ -741,7 +745,7 @@ ${folio(folioNumber)}`, 'padding:52px 68px 44px;gap:12px');
     const sizes = [...new Set(LEVELS.map(entry => entry.size))];
     const picks = sizes.map(size => LEVELS.findIndex(entry => entry.size === size) + 1);
     const tierOf = id => TIERS[Math.min(4, Math.floor((LEVELS[id - 1].size - 5) / 2))];
-    const sample = [files['Main.dc.html'], files['Legal.dc.html'].replace('<br>ISBN [pendiente]', '')];
+    const sample = [files['Muestra-portada.dc.html'], files['Legal.dc.html'].replace('<br>ISBN [pendiente]', '')];
     const numbered = html => html.replace(/<span>purrdoku<\/span><span>\d+<\/span>/, `<span>purrdoku</span><span>${sample.length + 1}</span>`);
     for (const name of ['Michis', 'Reglas', 'Estrategia']) sample.push(numbered(files[`${name}.dc.html`]));
     let opened = null;
