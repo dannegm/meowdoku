@@ -2,7 +2,7 @@ import { releaseHearts } from '@/helpers/hearts';
 
 // What quick taps on a cat of the album set off: after 7, Haku jumps, flips, stays belly up for a
 // while and jumps back; after 3, a grumpy cat loses its temper and trembles with its fur on end;
-// after 4, a flirty one lets out hearts.
+// after 4, a flirty one lets out hearts; a single one sends a shy one into hiding; after 5, a foodie gets a snack.
 const PAUSE_MS = 1500;
 
 const at = (offset, y, turn, easing = 'ease-in-out') => ({
@@ -24,7 +24,28 @@ const TREMBLE = [
     { transform: 'translateX(4%) rotate(3deg) scale(1.12)' },
 ];
 
+// Sinks behind an unseen ledge at its own feet: what goes below it is clipped away.
+const sunk = (offset, depth) => ({
+    offset,
+    easing: 'ease-in-out',
+    transform: `translateY(${depth}%)`,
+    clipPath: `inset(-50% -20% ${depth}% -20%)`,
+});
+
+// Ducks out of sight, peeks with its eyes for a while and comes back up.
+const HIDE = [
+    sunk(0, 0),
+    sunk(0.12, 100),
+    sunk(0.4, 100),
+    sunk(0.55, 40),
+    sunk(0.82, 40),
+    sunk(1, 0),
+];
+
 const PRANKS = {
+    // The album draws the meal.
+    feast: { taps: 5, duration: 3600, run: () => {} },
+    hide: { taps: 1, duration: 3200, run: ($art, duration) => $art.animate(HIDE, { duration }) },
     hearts: { taps: 4, duration: 3000, run: releaseHearts },
     flip: { taps: 7, duration: 2200, run: ($art, duration) => $art.animate(FLIP, { duration }) },
     angry: {
@@ -38,6 +59,8 @@ const PRANKS = {
 const prankOf = cat =>
     (cat.id === 'blanco' && 'flip') || (cat.personality === 'grumpy' && 'angry') ||
     (cat.personality === 'flirty' && 'hearts') ||
+    (cat.personality === 'shy' && 'hide') ||
+    (cat.personality === 'foodie' && 'feast') ||
     null;
 
 let tapped = null;

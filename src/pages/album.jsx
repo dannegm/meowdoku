@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 
 import { AlbumCat } from '@/components/album/album-cat';
+import { FOODS } from '@/components/cat-food';
 import { CatIcon } from '@/components/cat-icon';
 import { PageHeader } from '@/components/layout/page-header';
 import { CATS } from '@/constants/cats';
@@ -23,6 +24,7 @@ export const AlbumPage = () => {
     const found = foundCats(album).length;
     const [angry, setAngry] = useState(null);
 
+    const [meal, setMeal] = useState(null);
     const [petted, setPetted] = useState(null);
     // The click that ends a caress is not a tap.
     const $caressed = useRef(false);
@@ -46,6 +48,11 @@ export const AlbumPage = () => {
         if ($caressed.current) return;
         const prank = tapForPrank(cat, $art);
         if (prank?.name === 'hearts') return playSound('purr');
+        if (prank?.name === 'feast') {
+            const food = FOODS[Math.floor(Math.random() * FOODS.length)];
+            setMeal({ id: cat.id, food });
+            setTimeout(() => setMeal(null), prank.duration);
+        }
         if (prank?.name !== 'angry') return meow(cat);
         playSound('angry');
         setAngry(cat.id);
@@ -96,6 +103,7 @@ export const AlbumPage = () => {
                                             'open'
                                         }
                                         bristled={angry === cat.id}
+                                        food={meal?.id === cat.id ? meal.food : null}
                                     />
                                 )}
                                 {!visible && (

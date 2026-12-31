@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 
+import { BITES, CatFood } from '@/components/cat-food';
 import { CatBox } from '@/components/cat-box';
 import { PartyHat } from '@/components/party-hat';
 import { CATS } from '@/constants/cats';
@@ -45,10 +46,12 @@ const SPIKES = `M${Array.from({ length: 36 }, (_, step) => {
 }).join('L')}Z`;
 
 const AWAKE_MS = 3000;
+const GLARE_ODDS = 0.3;
 
 const eyesFor = (cat, mood, gesture, blink) => {
     const line = isDarkAt(cat, 'mask') ? LIGHT : INK;
     if (gesture === 'purr') mood = 'happy';
+    const serious = gesture === 'glare';
 
     if (mood === 'happy') {
         return (
@@ -95,39 +98,43 @@ const eyesFor = (cat, mood, gesture, blink) => {
                         );
                     }
 
-                    return (
-                        <g key={x}>
+                    const eye = (
+                        <>
                             <ellipse
                                 cx={x}
                                 cy='56'
                                 rx='8'
-                                ry={gesture === 'glare' ? 5 : 9.5}
+                                ry='9.5'
                                 fill={iris ? paint(iris) : INK}
                             />
-                            {iris && (
-                                <ellipse
-                                    cx={x}
-                                    cy='56.5'
-                                    rx='4.5'
-                                    ry={gesture === 'glare' ? 4 : 7}
-                                    fill={INK}
-                                />
-                            )}
-                            <circle cx={x + 2.5} cy='53.5' r='2.5' fill='#fff' />
-                            {gesture !== 'glare' && (
-                                <circle cx={x - 2} cy='60' r='1.6' fill='#fff' />
-                            )}
+                            {iris && <ellipse cx={x} cy='56.5' rx='4.5' ry='7' fill={INK} />}
+                            <circle
+                                cx={x + 2.5}
+                                cy={serious ? 58 : 53.5}
+                                r='2.5'
+                                fill='#fff'
+                            />
+                            <circle cx={x - 2} cy={serious ? 62 : 60} r='1.6' fill='#fff' />
+                        </>
+                    );
+
+                    if (!serious) return <g key={x}>{eye}</g>;
+
+                    // Level lids, as in the book: the eye is cropped, under a flat line.
+                    return (
+                        <g key={x}>
+                            <svg x='0' y='51' width='100' height='20' viewBox='0 51 100 20'>
+                                {eye}
+                            </svg>
+                            <path
+                                d={`M${x - 9} 51h18`}
+                                stroke={line}
+                                strokeWidth='3.5'
+                                strokeLinecap='round'
+                            />
                         </g>
                     );
                 })}
-                {gesture === 'glare' && (
-                    <path
-                        d='M24 45l17 7M76 45l-17 7'
-                        stroke={line}
-                        strokeWidth='4.5'
-                        strokeLinecap='round'
-                    />
-                )}
             </g>
         </g>
     );
@@ -141,6 +148,8 @@ export const CatIcon = ({
     gesture,
     bristled,
     boxed,
+    food,
+    bites = 0,
     className,
     ...props
 }) => {
@@ -166,6 +175,11 @@ export const CatIcon = ({
     if (mood === 'open' && isAsleep(cat)) gesture = 'sleep';
     const sleeping = gesture === 'sleep';
     if (woken && sleeping) gesture = null;
+    // Now and then a grumpy cat shows up with a serious look.
+    const [temper] = useState(Math.random);
+    if (!gesture && mood === 'open' && cat.personality === 'grumpy' && temper < GLARE_ODDS) {
+        gesture = 'glare';
+    }
     const wake = event => {
         props.onPointerDown?.(event);
         if (sleeping) setWoken(count => count + 1);
@@ -283,6 +297,15 @@ export const CatIcon = ({
                     </g>
                 </g>
                 {hat && <PartyHat {...hat} />}
+                {/* Donut frosting stays on the muzzle once it is gone. */}
+                {food === 'donut' && bites >= BITES && (
+                    <g fill='#ff8fc0'>
+                        <ellipse cx='37' cy='76' rx='5' ry='3' />
+                        <ellipse cx='62' cy='80' rx='4' ry='2.5' />
+                        <circle cx='55' cy='72' r='2' />
+                    </g>
+                )}
+                {food && <CatFood food={food} bites={bites} />}
                 {boxed && <CatBox />}
             </g>
             {gesture === 'sleep' && (
