@@ -16,6 +16,7 @@ import { LevelCard } from '@/components/levels/level-card';
 import { DifficultyBadge } from '@/components/difficulty-badge';
 import { UnlockHint } from '@/components/levels/unlock-hint';
 import { LogoCat } from '@/components/layout/logo-cat';
+import { ScrollButtons } from '@/components/layout/scroll-buttons';
 import { ThemeToggle } from '@/components/layout/theme-toggle';
 import { defaultSettings } from '@/constants/default-settings';
 import { useSettings } from '@/hooks/use-settings';
@@ -54,6 +55,14 @@ export const HomePage = () => {
 
     return (
         <main className='mx-auto flex max-w-lg flex-col gap-4 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-32'>
+            {/* iOS Safari lets the page show through the status bar above the sticky headers; an
+                opaque bar fixed to the top edge makes it paint that strip instead. */}
+            <div
+                aria-hidden
+                data-block='TopCover'
+                className='fixed inset-x-0 top-0 z-20 h-[max(env(safe-area-inset-top),0.5rem)] bg-background'
+            />
+
             <header className='flex items-center gap-2'>
                 <LogoCat />
                 <h1 className='flex-1 text-3xl font-semibold'>purrdoku</h1>
@@ -164,6 +173,8 @@ export const HomePage = () => {
                     description='Conoce a Pan, Haku y Krys'
                 />
             </nav>
+
+            <ScrollButtons />
 
             {resume && (
                 <div className='fixed inset-x-0 bottom-0 z-30 bg-linear-to-t from-background from-60% to-transparent px-4 pt-6 pb-[max(1rem,env(safe-area-inset-bottom))]'>

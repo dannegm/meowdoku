@@ -40,7 +40,7 @@ export const AppUpdateBubble = () => {
                 setRefreshing(true);
                 forceRefresh();
             }}
-            className='fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-3 z-60 flex h-11 animate-in items-center overflow-hidden rounded-full bg-brand text-sm font-bold text-brand-foreground duration-500 fade-in-0 slide-in-from-left-full'
+            className='fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-3 z-60 flex h-11 animate-in items-center overflow-hidden rounded-full bg-tier-expert text-sm font-bold text-background duration-500 fade-in-0 slide-in-from-left-full'
         >
             <span className='flex size-11 shrink-0 items-center justify-center'>
                 {refreshing && <CircleNotchIcon weight='bold' className='size-5 animate-spin' />}
