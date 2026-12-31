@@ -13,6 +13,7 @@ import { GameToolbar } from '@/components/game/game-toolbar';
 import { ThemeToggle } from '@/components/layout/theme-toggle';
 import { useCatHunt } from '@/hooks/use-cat-hunt';
 import { useGame } from '@/hooks/use-game';
+import { useSettings } from '@/hooks/use-settings';
 import { useWinSequence } from '@/hooks/use-win-sequence';
 import { findLevel, randomLevelId } from '@/helpers/levels';
 import { playSound } from '@/helpers/sound';
@@ -45,13 +46,19 @@ export const LevelGame = ({ level, random = false }) => {
     // Keeps the last content on screen while the sheet animates out.
     const [kind, setKind] = useState('reset');
     // In random mode the next level is another draw, kept while the win screen is up.
-    const [drawn] = useState(() => (random ? randomLevelId(level.id) : level.id + 1));
+    const [drawn] = useState(() => {
+        if (random) return randomLevelId(level.id);
+        return level.book ? `b${level.number + 1}` : level.id + 1;
+    });
     const next = level.date ? null : findLevel(drawn);
     const confirmation = CONFIRMATIONS[kind];
 
     useEffect(() => {
-        if (!level.date) settings.set('progressV4.lastLevelId', level.id);
-    }, [level.id, level.date]);
+        if (level.date) return;
+        // Each collection remembers its own.
+        const key = level.book ? 'lastBookLevelId' : 'lastLevelId';
+        settings.set(`progressV4.${key}`, level.id);
+    }, [level.id, level.date, level.book]);
 
     // A new board on screen. The timeout keeps development's double effects from playing it twice.
     useEffect(() => {
@@ -100,9 +107,10 @@ export const LevelGame = ({ level, random = false }) => {
                 </Button>
                 <div className='flex-1 text-center'>
                     <h1 className='text-2xl font-semibold'>
-                        {level.date ? 'Nivel diario' : `Nivel ${level.id}`}
+                        {level.date ? 'Nivel diario' : `Nivel ${level.number ?? level.id}`}
                     </h1>
                     <p className='flex items-center justify-center gap-2 text-xs text-muted-foreground'>
+                        {level.book && <span>Del libro ·</span>}
                         <DifficultyBadge label={level.difficulty} tone={level.tone} />
                         {level.size} × {level.size}
                     </p>
@@ -160,7 +168,9 @@ export const LevelPage = () => {
     const { id } = useParams({ from: '/level/$id' });
     const { random } = useSearch({ from: '/level/$id' });
     const level = findLevel(id);
+    const [bookOwner] = useSettings('bookOwner', false);
+    const [admin] = useSettings('admin', false);
 
-    if (!level) return <NotFoundPage />;
+    if (!level || (level.book && !bookOwner && !admin)) return <NotFoundPage />;
     return <LevelGame key={level.id} level={level} random={random} />;
 };

@@ -8,6 +8,9 @@ export const defaultSettings = {
     autoMark: false,
     // Shows every level and cat, ringing the ones a player wouldn't see yet.
     admin: false,
+    // Set by the book's QR: shows the tab with its levels. `homeTab`: 'app' | 'book'.
+    bookOwner: false,
+    homeTab: 'app',
     // Colors of the board regions; `customPalette` holds the 15 hex colors of the custom one.
     palette: 'classic',
     customPalette: null,
@@ -31,5 +34,7 @@ export const defaultSettings = {
         // Daily levels solved: { done: { [YYYY-MM-DD]: { time, stars } } }
         daily: { done: {} },
         lastLevelId: null,
+        // The same for the book's levels.
+        lastBookLevelId: null,
     },
 };

@@ -68,7 +68,7 @@ export const Celebration = ({ level, next, random, summary, onContinue }) => {
                 </span>
                 <span className='animate-rise text-lg'>
                     {level.date && 'Resolviste el nivel diario'}
-                    {!level.date && next && `Resolviste el nivel ${level.id}`}
+                    {!level.date && next && `Resolviste el nivel ${level.number ?? level.id}`}
                     {!level.date && !next && '¡Resolviste el último nivel!'}
                 </span>
 

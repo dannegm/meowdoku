@@ -47,6 +47,9 @@ changed and what to test. The owner stages and commits unless they say otherwise
   a bot flag (bots only count in their own figure); the IP is never stored.
 - The book's QR codes point to `/qr?t=b1` (`b1` = book, first edition), which redirects home; keep
   that route and the code, since printed copies can't change.
+- `/qr?t=b1` also sets `bookOwner`: the home then has a tab with the book's levels
+  (`BOOK_LEVELS`, read from `book/puzzles.json`, ids `b1`–`b100`, all open). The flag travels in the
+  progress backup.
 - The home links `/book` (`constants/book.js`); `public/purrdoku.pdf` is a copy of
   `book/out/purrdoku-completo-con-notas.pdf`, to replace when the book changes.
 - Local settings through `services/settings.js` + `useSettings(path, default)` (ported from

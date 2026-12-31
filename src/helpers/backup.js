@@ -28,8 +28,11 @@ const combine = (mine, theirs, choose) => {
     return result;
 };
 
-export const serializeBackup = (progress, album) =>
-    JSON.stringify({ app: APP, key: KEY, progress, album });
+// `book` carries the unlocked book levels to another browser, such as the installed app.
+export const serializeBackup = (progress, album, book) =>
+    JSON.stringify({ app: APP, key: KEY, progress, album, book });
+
+export const hasBook = text => JSON.parse(text).book === true;
 
 // Same rule for the cat album: found cats add up and what is already here wins.
 export const mergeAlbum = (current, text) => {
@@ -79,12 +82,15 @@ export const mergeBackup = (current, text) => {
         },
         lastLevelId:
             current.lastLevelId ?? (isNumber(incoming.lastLevelId) ? incoming.lastLevelId : null),
+        lastBookLevelId:
+            current.lastBookLevelId ??
+            (/^b\d+$/.test(incoming.lastBookLevelId) ? incoming.lastBookLevelId : null),
     };
 };
 
 // Phones offer the share sheet (also inside the installed app); elsewhere the file downloads.
-export const saveBackup = async (progress, album) => {
-    const file = new File([serializeBackup(progress, album)], 'purrdoku-avance.json', {
+export const saveBackup = async (progress, album, book) => {
+    const file = new File([serializeBackup(progress, album, book)], 'purrdoku-avance.json', {
         type: 'application/json',
     });
 

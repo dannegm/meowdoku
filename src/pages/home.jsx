@@ -15,6 +15,7 @@ import { HomeLink } from '@/components/book/home-link';
 import { DailyCard } from '@/components/levels/daily-card';
 import { TutorialCard } from '@/components/levels/tutorial-card';
 import { LevelCard } from '@/components/levels/level-card';
+import { LevelTabs } from '@/components/levels/level-tabs';
 import { DifficultyBadge } from '@/components/difficulty-badge';
 import { UnlockHint } from '@/components/levels/unlock-hint';
 import { LogoCat } from '@/components/layout/logo-cat';
@@ -22,31 +23,51 @@ import { ScrollButtons } from '@/components/layout/scroll-buttons';
 import { ThemeToggle } from '@/components/layout/theme-toggle';
 import { defaultSettings } from '@/constants/default-settings';
 import { useSettings } from '@/hooks/use-settings';
-import { BOSS, LEVELS, LEVEL_GROUPS, randomLevelId } from '@/helpers/levels';
+import {
+    BOOK_GROUPS,
+    BOOK_LEVELS,
+    BOSS,
+    LEVELS,
+    LEVEL_GROUPS,
+    randomLevelId,
+} from '@/helpers/levels';
 import { starsOf } from '@/helpers/stars';
 import { unlockedLevels } from '@/helpers/unlock';
 import { Button } from '@/ui/button';
 
-// The last level played if still unsolved; otherwise the first unsolved one. Only unlocked ones.
-const nextLevel = ({ completed, lastLevelId }, ids) => {
-    const pending = LEVELS.filter(level => ids.has(level.id) && !completed[level.id]);
-    return pending.find(level => level.id === lastLevelId) ?? pending[0];
+// Of the levels that can be played: the last one if still unsolved, otherwise the first unsolved.
+const nextLevel = (levels, completed, lastId) => {
+    const pending = levels.filter(level => !completed[level.id]);
+    return pending.find(level => level.id === lastId) ?? pending[0];
 };
 
 export const HomePage = () => {
     const navigate = useNavigate();
     const $scroller = useRef(null);
     const [progress] = useSettings('progressV4', defaultSettings.progressV4);
-    const done = Object.keys(progress.completed).length;
     const { ids, remaining, batch } = unlockedLevels(progress.completed);
-    const resume = nextLevel(progress, ids);
     const [admin] = useSettings('admin', false);
+    const [bookOwner] = useSettings('bookOwner', false);
+    const [homeTab, setHomeTab] = useSettings('homeTab', 'app');
+    const hasBook = bookOwner || admin;
+    const inBook = hasBook && homeTab === 'book';
+    // What the progress bar and the list are about. The book's levels are all open.
+    const total = inBook ? BOOK_LEVELS : LEVELS;
+    const done = total.filter(level => progress.completed[level.id]).length;
+    const resume = inBook
+        ? nextLevel(BOOK_LEVELS, progress.completed, progress.lastBookLevelId)
+        : nextLevel(
+              LEVELS.filter(level => ids.has(level.id)),
+              progress.completed,
+              progress.lastLevelId,
+          );
     const shows = level => admin || ids.has(level.id);
-    const groups = LEVEL_GROUPS.map(group => ({
+    const appGroups = LEVEL_GROUPS.map(group => ({
         ...group,
         levels: group.levels.filter(shows),
     })).filter(group => group.levels.length);
-    const stars = LEVELS.reduce((total, level) => total + starsOf(progress, level), 0);
+    const groups = inBook ? BOOK_GROUPS : appGroups;
+    const stars = total.reduce((total, level) => total + starsOf(progress, level), 0);
 
     // Picked on tap, so every visit is a new draw.
     const playRandom = () =>
@@ -86,18 +107,18 @@ export const HomePage = () => {
                         <p className='flex justify-between text-sm whitespace-nowrap text-muted-foreground'>
                             <span className='flex items-center gap-1'>
                                 <PawPrintIcon weight='fill' className='size-4 text-brand' />
-                                {done} de {LEVELS.length} resueltos
+                                {done} de {total.length} resueltos
                             </span>
                             <span className='flex items-center gap-1'>
                                 <StarIcon weight='fill' className='size-4 text-brand' />
-                                {stars} de {LEVELS.length * 3}
+                                {stars} de {total.length * 3}
                             </span>
                         </p>
 
                         <span className='h-1.5 shrink-0 overflow-hidden rounded-full bg-muted'>
                             <span
                                 className='block h-full w-(--done) rounded-full bg-success transition-[width] duration-500'
-                                style={{ '--done': `${(done / LEVELS.length) * 100}%` }}
+                                style={{ '--done': `${(done / total.length) * 100}%` }}
                             />
                         </span>
                     </div>
@@ -116,6 +137,8 @@ export const HomePage = () => {
                         Nivel al azar
                     </Button>
 
+                    {hasBook && <LevelTabs value={inBook ? 'book' : 'app'} onChange={setHomeTab} />}
+
                     <div data-block='LevelGroups' className='-mb-4 pt-2'>
                         {groups.map(group => (
                             <section key={group.size} className='flex flex-col gap-1'>
@@ -132,7 +155,7 @@ export const HomePage = () => {
                                             stars={starsOf(progress, level)}
                                             current={level.id === resume?.id}
                                             delay={index * 40}
-                                            hidden={!ids.has(level.id)}
+                                            hidden={!level.book && !ids.has(level.id)}
                                         />
                                     ))}
                                 </div>
@@ -140,7 +163,7 @@ export const HomePage = () => {
                         ))}
                     </div>
 
-                    {BOSS && shows(BOSS) && (
+                    {!inBook && BOSS && shows(BOSS) && (
                         <section className='flex flex-col gap-2 pt-2'>
                             <h2 className='flex items-center justify-between py-2 text-lg font-semibold'>
                                 Nivel final
@@ -158,7 +181,7 @@ export const HomePage = () => {
                         </section>
                     )}
 
-                    {remaining > 0 && <UnlockHint remaining={remaining} batch={batch} />}
+                    {!inBook && remaining > 0 && <UnlockHint remaining={remaining} batch={batch} />}
 
                     <nav className='flex flex-col gap-2 pt-2'>
                         <HomeLink
@@ -191,7 +214,7 @@ export const HomePage = () => {
                                 nativeButton={false}
                             >
                                 <PlayIcon weight='fill' />
-                                Jugar nivel {resume.id}
+                                Jugar nivel {resume.number ?? resume.id}
                             </Button>
                         </div>
                     )}

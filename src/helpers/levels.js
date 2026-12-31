@@ -1,6 +1,8 @@
 import { paintRegions } from '@/helpers/region-colors';
 import { createPuzzle } from '@/helpers/solver';
 import data from '@/constants/levels.json';
+// The printed book's own list, so both always match.
+import printed from '../../book/puzzles.json';
 
 const decode = text => [...text].map(char => parseInt(char, 16));
 
@@ -49,7 +51,23 @@ export const LEVEL_GROUPS = [...new Set(REGULAR_LEVELS.map(level => level.size))
     levels: REGULAR_LEVELS.filter(level => level.size === size),
 }));
 
-export const findLevel = id => LEVELS.find(level => level.id === Number(id));
+// The levels of the printed book, apart from the app's: their id is `b<number>`, so their progress
+// never mixes, and `number` is what the book prints.
+export const BOOK_LEVELS = printed.map(entry => ({
+    ...buildLevel({ id: `b${entry.id}`, ...parseLevel(entry) }),
+    number: entry.id,
+    book: true,
+}));
+
+export const BOOK_GROUPS = [...new Set(BOOK_LEVELS.map(level => level.size))].map(size => ({
+    size,
+    difficulty: tierOf(size).label,
+    tone: tierOf(size).tone,
+    levels: BOOK_LEVELS.filter(level => level.size === size),
+}));
+
+export const findLevel = id =>
+    [...LEVELS, ...BOOK_LEVELS].find(level => String(level.id) === String(id));
 
 // Any numbered level but the final one, other than the one given.
 export const randomLevelId = current => {

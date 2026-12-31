@@ -10,6 +10,7 @@ import { AdminBadge } from '@/components/app/admin-badge';
 import { AppUpdateBubble } from '@/components/app/app-update-bubble';
 import { DIRECT, trackVisit } from '@/helpers/tracking';
 import { ThemeProvider } from '@/providers/theme-provider';
+import { settings } from '@/services/settings';
 import { AlbumPage } from '@/pages/album';
 import { BotPage } from '@/pages/bot';
 import { BookPage } from '@/pages/book';
@@ -84,6 +85,11 @@ const qrRoute = createRoute({
     path: '/qr',
     beforeLoad: ({ search }) => {
         trackVisit(search.t ? String(search.t) : DIRECT);
+        // Coming from the printed book opens its levels, for good, in this browser.
+        if (search.t === 'b1') {
+            settings.set('bookOwner', true);
+            settings.set('homeTab', 'book');
+        }
         throw redirect({ to: '/', replace: true });
     },
 });

@@ -15,7 +15,7 @@ import { PaletteSetting } from '@/components/settings/palette-setting';
 import { defaultSettings } from '@/constants/default-settings';
 import { useSettings } from '@/hooks/use-settings';
 import { forceRefresh } from '@/helpers/app-update';
-import { mergeAlbum, mergeBackup, saveBackup } from '@/helpers/backup';
+import { hasBook, mergeAlbum, mergeBackup, saveBackup } from '@/helpers/backup';
 import { playClick } from '@/helpers/sound';
 import { cn } from '@/helpers/utils';
 import { BarSlider } from '@/ui/bar-slider';
@@ -56,6 +56,7 @@ export const SettingsPage = () => {
     const [restored, setRestored] = useState(null);
     const $file = useRef(null);
     const [admin, setAdmin] = useSettings('admin', false);
+    const [bookOwner, setBookOwner] = useSettings('bookOwner', false);
     const $taps = useRef(0);
 
     // Seven taps on the version number switch admin mode.
@@ -75,6 +76,7 @@ export const SettingsPage = () => {
             const text = await file.text();
             setProgress(mergeBackup(progress, text));
             setAlbum(mergeAlbum(album, text));
+            if (hasBook(text)) setBookOwner(true);
             setRestored('Listo: tu avance quedó restaurado.');
         } catch {
             setRestored('Ese archivo no es un respaldo de Purrdoku.');
@@ -154,7 +156,7 @@ export const SettingsPage = () => {
                         Guarda tu avance en un archivo para recuperarlo aquí o en otro dispositivo.
                     </span>
                 </p>
-                <Button onClick={() => saveBackup(progress, album)}>
+                <Button onClick={() => saveBackup(progress, album, bookOwner)}>
                     <DownloadSimpleIcon weight='bold' />
                     Exportar avance
                 </Button>

@@ -10,7 +10,7 @@ export const LevelCard = ({ level, completed, stars, current, delay, hidden }) =
         to='/level/$id'
         params={{ id: String(level.id) }}
         data-block='LevelCard'
-        aria-label={`Nivel ${level.id}, ${level.difficulty}${completed ? ', completado' : ''}`}
+        aria-label={`Nivel ${level.number ?? level.id}, ${level.difficulty}${completed ? ', completado' : ''}`}
         className={cn(
             'relative flex animate-rise flex-col gap-1 rounded-xl p-1.5 transition-[scale] outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95',
             { 'bg-card': current, 'ring-2 ring-tier-expert': hidden },
@@ -19,7 +19,9 @@ export const LevelCard = ({ level, completed, stars, current, delay, hidden }) =
     >
         <LevelPreview level={level} />
         <span className='flex items-center justify-between px-1'>
-            <span className='font-heading text-lg leading-tight font-semibold'>{level.id}</span>
+            <span className='font-heading text-lg leading-tight font-semibold'>
+                {level.number ?? level.id}
+            </span>
             <Stars value={stars} />
         </span>
         {completed && (
