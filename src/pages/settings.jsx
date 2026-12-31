@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import {
     ArrowClockwiseIcon,
@@ -22,16 +22,25 @@ import { Button } from '@/ui/button';
 import { Dialog } from '@/ui/dialog';
 import { Switch } from '@/ui/switch';
 
-// The whole card flips the switch, unless it shares the card with other controls (`as='div'`).
-const Toggle = ({ as: Tag = 'label', label, description, ...props }) => (
-    <Tag data-block='Toggle' className='flex items-center gap-4 rounded-2xl bg-card p-4'>
-        <span className='flex flex-1 flex-col'>
-            {label}
-            <span className='text-sm text-muted-foreground'>{description}</span>
-        </span>
-        <Switch aria-label={label} {...props} />
-    </Tag>
-);
+// The whole card flips the switch. When it shares the card with other controls (`compact`), only
+// the texts and the switch do, so a near miss doesn't turn it off.
+const Toggle = ({ compact, label, description, ...props }) => {
+    const id = useId();
+    const Card = compact ? 'div' : 'label';
+    const Text = compact ? 'label' : 'span';
+
+    return (
+        <Card data-block='Toggle' className='flex items-center gap-4 rounded-2xl bg-card p-4'>
+            <span className='flex flex-1'>
+                <Text htmlFor={compact ? id : undefined} className='flex flex-col'>
+                    {label}
+                    <span className='text-sm text-muted-foreground'>{description}</span>
+                </Text>
+            </span>
+            <Switch id={id} {...props} />
+        </Card>
+    );
+};
 
 export const SettingsPage = () => {
     const [colorblindMode, setColorblindMode] = useSettings('colorblindMode', false);
@@ -97,7 +106,7 @@ export const SettingsPage = () => {
 
             <section data-block='SoundSetting' className='flex flex-col rounded-2xl bg-card'>
                 <Toggle
-                    as='div'
+                    compact
                     label='Sonidos'
                     description='Efectos al jugar.'
                     checked={sound}

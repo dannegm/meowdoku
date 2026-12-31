@@ -14,14 +14,14 @@ export const BarSlider = ({ value, bars = 20, className, ...props }) => (
         thumbAlignment='edge'
         {...props}
     >
-        <Slider.Control className='flex h-8 w-full touch-none select-none'>
+        <Slider.Control className='flex h-6 w-full touch-none select-none'>
             <Slider.Track className='relative flex h-full w-full justify-between'>
                 {Array.from({ length: bars }, (_, index) => (
                     <span
                         key={index}
                         aria-hidden
                         className={cn(
-                            'h-8 w-1.5 rounded-full transition-colors duration-150',
+                            'h-6 w-1.5 rounded-full transition-colors duration-150',
                             { 'bg-brand': index < value, 'bg-foreground/25': index >= value },
                         )}
                     />
