@@ -39,13 +39,13 @@ export const TutorialCard = () => (
     <Link
         to='/tutorial'
         data-block='TutorialCard'
-        className='flex items-center gap-4 rounded-3xl bg-brand p-3 text-brand-foreground transition-[scale] outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95'
+        className='flex items-center gap-4 rounded-3xl bg-tutorial p-3 text-tutorial-foreground transition-[scale] outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95'
     >
         <DemoBoard />
         <span className='flex flex-1 flex-col items-start gap-1'>
             <span className='font-heading text-2xl leading-tight font-semibold'>¿Cómo jugar?</span>
             <span className='text-sm text-pretty opacity-90'>Aprende en un minuto</span>
-            <span className='mt-1 flex items-center gap-1.5 rounded-full bg-brand-foreground px-3 py-1.5 text-sm font-bold text-brand'>
+            <span className='mt-1 flex items-center gap-1.5 rounded-full bg-tutorial-foreground px-3 py-1.5 text-sm font-bold text-tutorial'>
                 <PlayIcon weight='fill' className='size-4' />
                 Ver tutorial
             </span>

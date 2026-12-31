@@ -10,6 +10,8 @@
     --color-ring: var(--ring);
     --color-brand: var(--brand);
     --color-brand-foreground: var(--brand-foreground);
+    --color-tutorial: var(--tutorial);
+    --color-tutorial-foreground: var(--tutorial-foreground);
     --color-destructive: var(--destructive);
     --color-success: var(--success);
     --color-success-foreground: var(--success-foreground);
@@ -26,6 +28,8 @@
 :root {
     --brand: oklch(0.72 0.18 45);
     --brand-foreground: oklch(0.2 0.05 45);
+    --tutorial: oklch(0.78 0.13 205);
+    --tutorial-foreground: oklch(0.22 0.05 220);
     --background: oklch(0.96 0.025 75);
     --foreground: oklch(0.26 0.06 310);
     --card: oklch(0.995 0.008 80);
@@ -49,6 +53,8 @@
 .dark {
     --brand: oklch(0.79 0.16 65);
     --brand-foreground: oklch(0.22 0.06 50);
+    --tutorial: oklch(0.8 0.13 205);
+    --tutorial-foreground: oklch(0.22 0.05 220);
     --background: oklch(0.2 0.045 295);
     --foreground: oklch(0.96 0.015 80);
     --card: oklch(0.29 0.055 295);
