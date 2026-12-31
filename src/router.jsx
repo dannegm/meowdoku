@@ -8,7 +8,7 @@ import {
 
 import { AdminBadge } from '@/components/app/admin-badge';
 import { AppUpdateBubble } from '@/components/app/app-update-bubble';
-import { trackVisit } from '@/helpers/tracking';
+import { DIRECT, trackVisit } from '@/helpers/tracking';
 import { ThemeProvider } from '@/providers/theme-provider';
 import { AlbumPage } from '@/pages/album';
 import { BookPage } from '@/pages/book';
@@ -82,7 +82,7 @@ const qrRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: '/qr',
     beforeLoad: ({ search }) => {
-        trackVisit(search.t && String(search.t));
+        trackVisit(search.t ? String(search.t) : DIRECT);
         throw redirect({ to: '/', replace: true });
     },
 });

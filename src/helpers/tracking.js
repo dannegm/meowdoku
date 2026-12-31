@@ -3,23 +3,43 @@ import { settings } from '@/services/settings';
 // The client is loaded only when needed, away from the game's bundle.
 const client = async () => (await import('@/helpers/supabase')).supabase();
 
-const visitorId = () => {
-    const stored = settings.get('visitor');
+// Stays with the browser, to tell unique players apart.
+const trackId = () => {
+    const stored = settings.get('trackId');
     if (stored) return stored;
     const id = crypto.randomUUID();
-    settings.set('visitor', id);
+    settings.set('trackId', id);
     return id;
 };
 
-// Never gets in the way of the player: offline or without a database, the visit is just lost.
+// What a visit without `t` is recorded as.
+export const DIRECT = 'direct';
+
+// Once per tab, so reloading (the update bubble does) is not another visit. Tracked links are
+// recorded by their route, and the panel is not a visit.
+export const trackArrival = () => {
+    const { pathname } = window.location;
+    const seen = sessionStorage.getItem('arrived');
+    sessionStorage.setItem('arrived', '1');
+    if (!seen && pathname !== '/qr' && pathname !== '/stats') trackVisit(DIRECT);
+};
+
+// Goes through api/visit.js, which adds where it comes from. Never gets in the way of the player:
+// offline or without a database, the visit is just lost.
 export const trackVisit = async code => {
-    if (!code) return;
+    // Local work must not count.
+    if (import.meta.env.DEV) return;
     try {
-        const db = await client();
-        await db?.from('visits').insert({
-            code,
-            visitor: visitorId(),
-            device: window.matchMedia('(pointer: coarse)').matches ? 'mobile' : 'desktop',
+        await fetch('/api/visit', {
+            method: 'POST',
+            keepalive: true,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                code,
+                visitor: trackId(),
+                device: window.matchMedia('(pointer: coarse)').matches ? 'mobile' : 'desktop',
+                automated: navigator.webdriver === true,
+            }),
         });
     } catch {
         // best-effort: ignore

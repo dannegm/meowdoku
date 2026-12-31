@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { PageHeader } from '@/components/layout/page-header';
+import { Breakdown } from '@/components/stats/breakdown';
 import { CodeCard } from '@/components/stats/code-card';
 import { DailyChart } from '@/components/stats/daily-chart';
 import { TRACKING_CODES } from '@/constants/tracking';
@@ -46,6 +47,16 @@ const Total = ({ label, value }) => (
     </div>
 );
 
+const countries = new Intl.DisplayNames('es-MX', { type: 'region' });
+const countryName = code => (/^[A-Z]{2}$/.test(code) ? countries.of(code) : code);
+
+const BREAKDOWNS = [
+    { kind: 'countries', title: 'Países', format: countryName },
+    { kind: 'cities', title: 'Ciudades' },
+    { kind: 'browsers', title: 'Navegadores' },
+    { kind: 'systems', title: 'Sistemas' },
+];
+
 export const StatsPage = () => {
     const [stats, setStats] = useState(null);
     const [error, setError] = useState(null);
@@ -71,24 +82,43 @@ export const StatsPage = () => {
     }, [load]);
 
     return (
-        <main className='mx-auto flex min-h-dvh max-w-lg flex-col gap-4 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]'>
+        <main className='mx-auto flex min-h-dvh max-w-lg flex-col gap-4 lg:max-w-5xl px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]'>
             <PageHeader title='Estadísticas' />
             {error && (
                 <p role='alert' className='text-sm text-destructive'>
                     {error}
                 </p>
             )}
-            {!stats && <KeyForm onSubmit={load} busy={busy} />}
+            {!stats && (
+                <div className='mx-auto w-full max-w-sm'>
+                    <KeyForm onSubmit={load} busy={busy} />
+                </div>
+            )}
             {stats && (
                 <>
                     <div className='flex gap-3'>
                         <Total label='Visitas' value={stats.total} />
                         <Total label='Personas' value={stats.uniques} />
                     </div>
-                    {cardsOf(stats.codes).map(item => (
-                        <CodeCard key={item.code} {...item} />
-                    ))}
+                    <div className='grid gap-3 sm:grid-cols-2 lg:grid-cols-3'>
+                        {cardsOf(stats.codes).map(item => (
+                            <CodeCard key={item.code} {...item} />
+                        ))}
+                    </div>
                     <DailyChart days={stats.daily} />
+                    <div className='grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-4'>
+                        {BREAKDOWNS.map(({ kind, title, format }) => (
+                            <Breakdown
+                                key={kind}
+                                title={title}
+                                format={format}
+                                items={stats.breakdowns?.[kind]}
+                            />
+                        ))}
+                    </div>
+                    <p className='text-center text-sm text-muted-foreground'>
+                        Visitas de bots (no se cuentan arriba): {stats.bots ?? 0}
+                    </p>
                     <Button
                         variant='secondary'
                         disabled={busy}

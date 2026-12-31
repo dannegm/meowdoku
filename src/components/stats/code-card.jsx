@@ -19,7 +19,9 @@ export const CodeCard = ({ code, total = 0, uniques = 0, mobile = 0, desktop = 0
                         {known?.description ?? 'Código que no está en la lista'}
                     </p>
                 </div>
-                <code className='rounded-lg bg-background px-2 py-1 text-sm'>t={code}</code>
+                <code className='rounded-lg bg-background px-2 py-1 text-sm'>
+                    t={known?.t ?? code}
+                </code>
             </header>
             <p className='flex items-baseline gap-2'>
                 <span className='font-heading text-3xl font-semibold'>{total}</span>

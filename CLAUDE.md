@@ -36,6 +36,10 @@ changed and what to test. The owner stages and commits unless they say otherwise
 - `/qr?t=ig` is the link for Instagram. Visits to `/qr` are counted in Supabase (schema
   `purrdoku`, `db.sql` + `migrations/`; env in `.env`), and `/stats` shows them behind a key that
   lives in `purrdoku.admin`. Name new codes in `constants/tracking.js`.
+  Opening the app any other way counts once per tab as `direct` (shown as an empty `t=`);
+  `pnpm dev` records nothing.
+  Visits go through `api/visit.js`, which adds country, city (Vercel headers), browser, system and
+  a bot flag; the IP is never stored.
 - The book's QR codes point to `/qr?t=b1` (`b1` = book, first edition), which redirects home; keep
   that route and the code, since printed copies can't change.
 - The home links `/book` (`constants/book.js`); `public/purrdoku.pdf` is a copy of
