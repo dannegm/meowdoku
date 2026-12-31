@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Fireworks } from '@/components/album/fireworks';
 import { CatIcon } from '@/components/cat-icon';
 import { defaultSettings } from '@/constants/default-settings';
+import { rollBox } from '@/helpers/box';
 import { foundCats } from '@/helpers/album';
 import { randomCat } from '@/helpers/cats';
 import { settings } from '@/services/settings';
@@ -24,6 +25,7 @@ export const LogoCat = () => {
         );
     });
     const [party, setParty] = useState(0);
+    const [boxed, setBoxed] = useState(() => rollBox(cat));
 
     useEffect(() => {
         if (!party) return;
@@ -34,6 +36,12 @@ export const LogoCat = () => {
     const $awakeUntil = useRef(0);
 
     const change = () => {
+        // The first tap on a boxed cat only gets it out.
+        if (boxed) {
+            setBoxed(false);
+            meow(cat);
+            return;
+        }
         // The first tap on a sleeping cat only wakes it up.
         if (isAsleep(cat) && Date.now() > $awakeUntil.current) {
             $awakeUntil.current = Date.now() + 3000;
@@ -43,6 +51,7 @@ export const LogoCat = () => {
         const [fresh] = newcomers(settings.get('album', defaultSettings.album));
         const next = fresh ?? randomCat(cat);
         setCat(next);
+        setBoxed(!fresh && rollBox(next));
         meow(next);
         if (!fresh) return;
         settings.set(`album.greeted.${fresh.id}`, true);
@@ -62,7 +71,7 @@ export const LogoCat = () => {
             >
                 {/* The key restarts the wiggle for every new cat. */}
                 <span key={cat.id} className='flex animate-wiggle-in'>
-                    <CatIcon cat={cat} className='size-16 animate-float' />
+                    <CatIcon cat={cat} boxed={boxed} className='size-16 animate-float' />
                 </span>
             </button>
         </span>

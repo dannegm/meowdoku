@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { AlbumCat } from '@/components/album/album-cat';
 import { CatIcon } from '@/components/cat-icon';
@@ -8,10 +8,14 @@ import { defaultSettings } from '@/constants/default-settings';
 import { PERSONALITIES } from '@/constants/personalities';
 import { foundCats, isUnlocked, nameOf, numberOf } from '@/helpers/album';
 import { meow } from '@/helpers/meow';
+import { endStroke, moveStroke, startStroke } from '@/helpers/petting';
 import { tapForPrank } from '@/helpers/prank';
 import { playSound } from '@/helpers/sound';
 import { cn } from '@/helpers/utils';
 import { useSettings } from '@/hooks/use-settings';
+
+// As long as the purr sample.
+const PURR_MS = 3000;
 
 export const AlbumPage = () => {
     const [album] = useSettings('album', defaultSettings.album);
@@ -19,8 +23,29 @@ export const AlbumPage = () => {
     const found = foundCats(album).length;
     const [angry, setAngry] = useState(null);
 
+    const [petted, setPetted] = useState(null);
+    // The click that ends a caress is not a tap.
+    const $caressed = useRef(false);
+    const $rest = useRef(null);
+
+    const press = event => {
+        $caressed.current = false;
+        startStroke(event.clientX);
+    };
+
+    const caress = (cat, event) => {
+        if (!moveStroke(event.clientX)) return;
+        $caressed.current = true;
+        playSound('purr');
+        setPetted(cat.id);
+        clearTimeout($rest.current);
+        $rest.current = setTimeout(() => setPetted(null), PURR_MS);
+    };
+
     const tap = (cat, $art) => {
+        if ($caressed.current) return;
         const prank = tapForPrank(cat, $art);
+        if (prank?.name === 'hearts') return playSound('purr');
         if (prank?.name !== 'angry') return meow(cat);
         playSound('angry');
         setAngry(cat.id);
@@ -48,9 +73,14 @@ export const AlbumPage = () => {
                                 type='button'
                                 disabled={!visible}
                                 className={cn(
-                                    'relative flex flex-1 flex-col items-center gap-2 rounded-2xl bg-card p-3 transition-[scale] outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95',
+                                    'relative flex flex-1 touch-pan-y flex-col items-center gap-2 rounded-2xl bg-card p-3 transition-[scale] outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95',
                                     { 'ring-2 ring-tier-expert': admin && !unlocked },
                                 )}
+                                onPointerDown={press}
+                                onPointerMove={event => caress(cat, event)}
+                                onPointerUp={endStroke}
+                                onPointerCancel={endStroke}
+                                onPointerLeave={endStroke}
                                 onClick={event => tap(cat, event.currentTarget.querySelector('svg'))}
                             >
                                 <span className='absolute top-2 left-2.5 text-xs text-muted-foreground tabular-nums'>
@@ -60,7 +90,11 @@ export const AlbumPage = () => {
                                     <AlbumCat
                                         cat={cat}
                                         className='size-20'
-                                        mood={angry === cat.id ? 'upset' : 'open'}
+                                        mood={
+                                            (angry === cat.id && 'upset') ||
+                                            (petted === cat.id && 'happy') ||
+                                            'open'
+                                        }
                                         bristled={angry === cat.id}
                                     />
                                 )}

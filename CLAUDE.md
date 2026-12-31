@@ -30,7 +30,9 @@ changed and what to test. The owner stages and commits unless they say otherwise
 - Birthdays (`helpers/party.js`): `CatIcon` puts a party hat on Pan on May 17 and on Haku on
   December 19, and on every cat on April 1 and December 31. Pan's red hat is the one red allowed.
 - `helpers/prank.js`: in the album, 7 quick taps on Haku make it flip belly up and back, and 3 on a
-  grumpy cat make it bristle, tremble and growl.
+  grumpy cat make it bristle, tremble and growl, and 4 on a flirty one let out hearts and purr.
+  Stroking any album cat side to side makes it purr too (`helpers/petting.js`).
+- Now and then a cat of the header or the album hides in a box until tapped (`helpers/box.js`).
 - From 10pm to 6am (6pm to 10am for the sleepy ones) every cat but the playful ones sleeps (`helpers/sleep.js`, applied by `CatIcon`). A tap
   wakes one for 3 seconds.
 - Winning shows `components/game/celebration.jsx` (time summary); the player decides when to move on.

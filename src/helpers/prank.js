@@ -1,5 +1,8 @@
+import { releaseHearts } from '@/helpers/hearts';
+
 // What quick taps on a cat of the album set off: after 7, Haku jumps, flips, stays belly up for a
-// while and jumps back; after 3, a grumpy cat loses its temper and trembles with its fur on end.
+// while and jumps back; after 3, a grumpy cat loses its temper and trembles with its fur on end;
+// after 4, a flirty one lets out hearts.
 const PAUSE_MS = 1500;
 
 const at = (offset, y, turn, easing = 'ease-in-out') => ({
@@ -22,6 +25,7 @@ const TREMBLE = [
 ];
 
 const PRANKS = {
+    hearts: { taps: 4, duration: 3000, run: releaseHearts },
     flip: { taps: 7, duration: 2200, run: ($art, duration) => $art.animate(FLIP, { duration }) },
     angry: {
         taps: 3,
@@ -32,7 +36,9 @@ const PRANKS = {
 };
 
 const prankOf = cat =>
-    (cat.id === 'blanco' && 'flip') || (cat.personality === 'grumpy' && 'angry') || null;
+    (cat.id === 'blanco' && 'flip') || (cat.personality === 'grumpy' && 'angry') ||
+    (cat.personality === 'flirty' && 'hearts') ||
+    null;
 
 let tapped = null;
 let taps = 0;

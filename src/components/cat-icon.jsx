@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 
+import { CatBox } from '@/components/cat-box';
 import { PartyHat } from '@/components/party-hat';
 import { CATS } from '@/constants/cats';
 import { hatFor } from '@/helpers/party';
@@ -139,6 +140,7 @@ export const CatIcon = ({
     mood = 'open',
     gesture,
     bristled,
+    boxed,
     className,
     ...props
 }) => {
@@ -281,6 +283,7 @@ export const CatIcon = ({
                     </g>
                 </g>
                 {hat && <PartyHat {...hat} />}
+                {boxed && <CatBox />}
             </g>
             {gesture === 'sleep' && (
                 <path
