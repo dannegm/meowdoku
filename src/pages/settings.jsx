@@ -181,13 +181,14 @@ export const SettingsPage = () => {
                 Recargar la app
             </Button>
 
-            <p
+            <button
+                type='button'
                 data-block='Version'
-                className='touch-manipulation text-center text-xs text-muted-foreground'
+                className='mx-auto touch-manipulation rounded-full px-4 py-2 text-xs text-muted-foreground transition-[scale,background-color,color] duration-100 outline-none select-none focus-visible:ring-2 focus-visible:ring-ring active:scale-90 active:bg-muted active:text-foreground'
                 onClick={tapVersion}
             >
                 Versión {__APP_VERSION__} · {__COMMIT_HASH__}
-            </p>
+            </button>
         </main>
     );
 };

@@ -42,7 +42,7 @@ export const AdminBadge = () => {
                 {toast && (
                     <p
                         data-block='AdminToast'
-                        className='animate-bounce-in rounded-full bg-foreground px-4 py-2 text-sm font-semibold text-background'
+                        className='animate-bounce-in rounded-full bg-tier-expert px-4 py-2 text-sm font-semibold text-background'
                     >
                         {toast}
                     </p>
