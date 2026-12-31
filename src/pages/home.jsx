@@ -4,7 +4,6 @@ import {
     BookOpenIcon,
     CatIcon,
     GearSixIcon,
-    GraduationCapIcon,
     HeartIcon,
     PawPrintIcon,
     PlayIcon,
@@ -14,6 +13,7 @@ import {
 
 import { HomeLink } from '@/components/book/home-link';
 import { DailyCard } from '@/components/levels/daily-card';
+import { TutorialCard } from '@/components/levels/tutorial-card';
 import { LevelCard } from '@/components/levels/level-card';
 import { DifficultyBadge } from '@/components/difficulty-badge';
 import { UnlockHint } from '@/components/levels/unlock-hint';
@@ -107,12 +107,7 @@ export const HomePage = () => {
                         toque para poner un gato.
                     </p>
 
-                    <HomeLink
-                        to='/tutorial'
-                        icon={GraduationCapIcon}
-                        title='Cómo jugar'
-                        description='Un tutorial de un minuto'
-                    />
+                    <TutorialCard />
 
                     <DailyCard done={progress.daily?.done} />
 

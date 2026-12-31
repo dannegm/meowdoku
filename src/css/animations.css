@@ -12,6 +12,7 @@
     --animate-wiggle: wiggle 1s ease-in-out infinite;
     --animate-float: float 3s ease-in-out infinite;
     --animate-blink: blink 4s infinite;
+    --animate-demo: demo 4s ease-out infinite both;
     --animate-beckon: beckon 1.4s ease-in-out infinite;
     --animate-twitch: twitch 0.4s ease-in-out 3;
     --animate-yawn: yawn 1.6s ease-in-out both;
@@ -129,6 +130,21 @@
         }
         40% {
             transform: translateY(-0.25rem);
+        }
+    }
+    @keyframes demo {
+        0% {
+            opacity: 0;
+            transform: scale(0.3);
+        }
+        8% {
+            opacity: 1;
+            transform: scale(1.15);
+        }
+        12%,
+        100% {
+            opacity: 1;
+            transform: scale(1);
         }
     }
     @keyframes twitch {
