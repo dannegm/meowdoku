@@ -1,6 +1,6 @@
 // Records a visit, adding what only the server sees: the country and city Vercel puts in the
-// request headers, and the browser, system and bot flag read from the user agent. The IP is not
-// stored.
+// request headers, and the browser and system read from the user agent. Bots are not recorded and
+// the IP is not stored.
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL;
 const SUPABASE_KEY = process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
@@ -49,6 +49,9 @@ export default async function handler(req, res) {
     if (!valid) return res.status(400).end();
 
     const agent = req.headers['user-agent'] ?? '';
+    // Answered as if it was stored, so there is nothing to retry.
+    if (automated === true || BOT.test(agent)) return res.status(204).end();
+
     const response = await fetch(`${SUPABASE_URL}/rest/v1/visits`, {
         method: 'POST',
         headers: {
@@ -66,7 +69,6 @@ export default async function handler(req, res) {
             city: cityOf(req.headers['x-vercel-ip-city']),
             browser: match(BROWSERS, agent),
             os: match(SYSTEMS, agent),
-            is_bot: automated === true || BOT.test(agent),
         }),
     });
 

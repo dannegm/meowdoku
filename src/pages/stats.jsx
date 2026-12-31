@@ -116,9 +116,6 @@ export const StatsPage = () => {
                             />
                         ))}
                     </div>
-                    <p className='text-center text-sm text-muted-foreground'>
-                        Visitas de bots (no se cuentan arriba): {stats.bots ?? 0}
-                    </p>
                     <Button
                         variant='secondary'
                         disabled={busy}
