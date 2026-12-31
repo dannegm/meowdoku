@@ -22,14 +22,15 @@ import { Button } from '@/ui/button';
 import { Dialog } from '@/ui/dialog';
 import { Switch } from '@/ui/switch';
 
-const Toggle = ({ label, description, ...props }) => (
-    <label data-block='Toggle' className='flex items-center gap-4 rounded-2xl bg-card p-4'>
+// The whole card flips the switch, unless it shares the card with other controls (`as='div'`).
+const Toggle = ({ as: Tag = 'label', label, description, ...props }) => (
+    <Tag data-block='Toggle' className='flex items-center gap-4 rounded-2xl bg-card p-4'>
         <span className='flex flex-1 flex-col'>
             {label}
             <span className='text-sm text-muted-foreground'>{description}</span>
         </span>
-        <Switch {...props} />
-    </label>
+        <Switch aria-label={label} {...props} />
+    </Tag>
 );
 
 export const SettingsPage = () => {
@@ -96,15 +97,17 @@ export const SettingsPage = () => {
 
             <section data-block='SoundSetting' className='flex flex-col rounded-2xl bg-card'>
                 <Toggle
+                    as='div'
                     label='Sonidos'
                     description='Efectos al jugar.'
                     checked={sound}
                     onCheckedChange={setSound}
                 />
                 {sound && (
-                    <div className='flex animate-in items-center gap-4 px-4 pb-4 duration-200 fade-in-0'>
+                    <div className='flex animate-in flex-col gap-2 px-4 pb-4 duration-200 fade-in-0'>
                         <span className='text-sm text-muted-foreground'>Volumen</span>
                         <BarSlider
+                            className='w-full flex-none'
                             value={Math.round(volume * 20)}
                             onValueChange={bars => setVolume(bars / 20)}
                             // A sample of how loud it is now.
