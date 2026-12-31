@@ -27,6 +27,12 @@ changed and what to test. The owner stages and commits unless they say otherwise
   `css/animations.css` (reduced motion is honored), Fredoka titles and Nunito body. The cat and the X
   are original SVGs (`components/cat-icon.jsx`, `components/mark-icon.jsx`). The cat coats live
   in `constants/cats.js`; `helpers/cats.js` only offers a tile the cats that contrast with it.
+- Birthdays (`helpers/party.js`): `CatIcon` puts a party hat on Pan on May 17 and on Haku on
+  December 19, and on every cat on April 1 and December 31. Pan's red hat is the one red allowed.
+- `helpers/prank.js`: in the album, 7 quick taps on Haku make it flip belly up and back, and 3 on a
+  grumpy cat make it bristle, tremble and growl.
+- From 10pm to 6am (6pm to 10am for the sleepy ones) every cat but the playful ones sleeps (`helpers/sleep.js`, applied by `CatIcon`). A tap
+  wakes one for 3 seconds.
 - Winning shows `components/game/celebration.jsx` (time summary); the player decides when to move on.
 - Red is reserved for wrong cats (broken rule or not in the solution), so the palette has no red.
 - Renamed from meowdoku: the folder and the storage key `meowdoku:settings`

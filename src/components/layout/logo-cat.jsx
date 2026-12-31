@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { Fireworks } from '@/components/album/fireworks';
 import { CatIcon } from '@/components/cat-icon';
@@ -7,6 +7,7 @@ import { foundCats } from '@/helpers/album';
 import { randomCat } from '@/helpers/cats';
 import { settings } from '@/services/settings';
 import { meow } from '@/helpers/meow';
+import { isAsleep } from '@/helpers/sleep';
 
 const FIREWORKS_MS = 1700;
 
@@ -30,7 +31,15 @@ export const LogoCat = () => {
         return () => clearTimeout(timer);
     }, [party]);
 
+    const $awakeUntil = useRef(0);
+
     const change = () => {
+        // The first tap on a sleeping cat only wakes it up.
+        if (isAsleep(cat) && Date.now() > $awakeUntil.current) {
+            $awakeUntil.current = Date.now() + 3000;
+            meow(cat);
+            return;
+        }
         const [fresh] = newcomers(settings.get('album', defaultSettings.album));
         const next = fresh ?? randomCat(cat);
         setCat(next);

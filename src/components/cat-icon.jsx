@@ -1,6 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
+import { PartyHat } from '@/components/party-hat';
 import { CATS } from '@/constants/cats';
+import { hatFor } from '@/helpers/party';
+import { isAsleep } from '@/helpers/sleep';
 import { cn } from '@/helpers/utils';
 
 const INK = '#4a2440';
@@ -32,6 +35,15 @@ const LOOK = { 'look-left': -3, 'look-right': 3, 'turn-left': -3, 'turn-right': 
 // The head leans, or the face slides to one side as if turning.
 const TILT = { 'tilt-left': -10, 'tilt-right': 10, sleep: 7 };
 const TURN = { 'turn-left': -6, 'turn-right': 6 };
+
+// Fur on end: points around the head, in and out.
+const SPIKES = `M${Array.from({ length: 36 }, (_, step) => {
+    const angle = (step / 36) * 2 * Math.PI;
+    const reach = step % 2 ? 1.16 : 0.98;
+    return `${50 + 43 * reach * Math.cos(angle)} ${57 + 35 * reach * Math.sin(angle)}`;
+}).join('L')}Z`;
+
+const AWAKE_MS = 3000;
 
 const eyesFor = (cat, mood, gesture, blink) => {
     const line = isDarkAt(cat, 'mask') ? LIGHT : INK;
@@ -122,7 +134,14 @@ const eyesFor = (cat, mood, gesture, blink) => {
 
 const DEFAULT_CAT = CATS.find(cat => cat.id === 'blanco');
 
-export const CatIcon = ({ cat = DEFAULT_CAT, mood = 'open', gesture, className, ...props }) => {
+export const CatIcon = ({
+    cat = DEFAULT_CAT,
+    mood = 'open',
+    gesture,
+    bristled,
+    className,
+    ...props
+}) => {
     // Every cat blinks at its own pace, so a group of them never does it together.
     const [blink] = useState(() => ({
         animationDelay: `-${Math.random() * 6}s`,
@@ -133,6 +152,22 @@ export const CatIcon = ({ cat = DEFAULT_CAT, mood = 'open', gesture, className, 
         style: { transform: `translateX(${TURN[gesture] ?? 0}px)` },
     };
     const fur = paint(cat.fur);
+    const hat = hatFor(cat);
+    // A tap wakes a sleeping cat for a moment; it counts the taps so that each one starts over.
+    const [woken, setWoken] = useState(0);
+    useEffect(() => {
+        if (!woken) return;
+        const timer = setTimeout(() => setWoken(0), AWAKE_MS);
+        return () => clearTimeout(timer);
+    }, [woken]);
+    // A cat that is celebrating or upset is wide awake.
+    if (mood === 'open' && isAsleep(cat)) gesture = 'sleep';
+    const sleeping = gesture === 'sleep';
+    if (woken && sleeping) gesture = null;
+    const wake = event => {
+        props.onPointerDown?.(event);
+        if (sleeping) setWoken(count => count + 1);
+    };
     // A blaze or a white face is its own light muzzle; otherwise the mouth sits on the cat's muzzle
     // color, the mask or the fur.
     const ownMuzzle = cat.patches?.some(([name]) => name === 'blaze' || name === 'face');
@@ -144,6 +179,7 @@ export const CatIcon = ({ cat = DEFAULT_CAT, mood = 'open', gesture, className, 
             aria-hidden='true'
             className={cn('overflow-visible', className)}
             {...props}
+            onPointerDown={wake}
         >
             <g
                 className='origin-[50px_80px] transition-transform duration-500'
@@ -165,10 +201,13 @@ export const CatIcon = ({ cat = DEFAULT_CAT, mood = 'open', gesture, className, 
                     <path d='M19 35 20 19l15 10Z' />
                     <path d='M81 35 80 19 65 29Z' />
                 </g>
+                {bristled && (
+                    <path d={SPIKES} fill={fur} stroke={INK} strokeWidth='3.5' />
+                )}
                 <path
                     d='M50 21c27 0 43 17 43 37 0 23-19 34-43 34S7 81 7 58c0-20 16-37 43-37Z'
                     fill={fur}
-                    stroke={INK}
+                    stroke={bristled ? 'none' : INK}
                     strokeWidth='4.5'
                 />
                 {cat.patches?.map(([name, color]) => (
@@ -241,6 +280,7 @@ export const CatIcon = ({ cat = DEFAULT_CAT, mood = 'open', gesture, className, 
                         <path d='M14 61 0 58M15 77 2 82M86 61l14-3M85 77l13 5' />
                     </g>
                 </g>
+                {hat && <PartyHat {...hat} />}
             </g>
             {gesture === 'sleep' && (
                 <path

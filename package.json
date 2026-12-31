@@ -1,7 +1,7 @@
 {
     "name": "purrdoku",
     "private": true,
-    "version": "0.38.19",
+    "version": "0.38.24",
     "type": "module",
     "packageManager": "pnpm@12.16.1",
     "scripts": {
