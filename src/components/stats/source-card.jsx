@@ -13,16 +13,18 @@ const formatDate = date =>
         new Date(date),
     );
 
-const Detail = ({ code, total = 0, uniques = 0, mobile = 0, desktop = 0, last }) => (
+const Detail = ({ code, total = 0, uniques = 0, mobile = 0, desktop = 0, last, badge }) => (
     <div className='flex flex-col gap-2 text-left text-sm'>
         <p className='text-muted-foreground'>
             {TRACKING_CODES[code]?.description ?? 'Código que no está en la lista'}
         </p>
-        <p className='flex justify-between gap-3 tabular-nums'>
+        <p className='flex items-center justify-between gap-3 tabular-nums'>
             <span>
                 {total} visitas · {uniques} personas
             </span>
-            <code className='text-muted-foreground'>t={TRACKING_CODES[code]?.t ?? code}</code>
+            <code className={cn('rounded-lg px-2 py-1', badge)}>
+                t={TRACKING_CODES[code]?.t ?? code}
+            </code>
         </p>
         <p className='flex gap-4 tabular-nums'>
             <span className='flex items-center gap-1'>
@@ -81,7 +83,7 @@ export const SourceCard = item => {
                 >
                     <div className='overflow-hidden' inert={!open}>
                         <div className='mt-4 rounded-2xl bg-background p-4'>
-                            <Detail {...item} />
+                            <Detail {...item} badge='bg-card' />
                         </div>
                     </div>
                 </div>
@@ -89,7 +91,7 @@ export const SourceCard = item => {
             {isMobile && (
                 <Drawer open={open} onOpenChange={setOpen}>
                     <DrawerContent title={label}>
-                        <Detail {...item} />
+                        <Detail {...item} badge='bg-background' />
                     </DrawerContent>
                 </Drawer>
             )}
