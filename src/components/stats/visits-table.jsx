@@ -22,13 +22,20 @@ import { fetchOwnVisitors, fetchVisits, markVisitor } from '@/helpers/tracking';
 import { cn } from '@/helpers/utils';
 import { settings } from '@/services/settings';
 import { Button } from '@/ui/button';
+import { Select } from '@/ui/select';
 
 const KINDS = [
     { kind: 'all', label: 'Todas' },
     { kind: 'human', label: 'Personas' },
     { kind: 'bot', label: 'Bots' },
 ];
-const PER_PAGE = [10, 25, 50];
+const PAGE_SIZES = [10, 25, 50].map(size => ({ value: size, label: `${size} por página` }));
+// Stands for "no filter": the select needs a value of its own.
+const ANY = '*';
+const ORIGINS = [
+    { value: ANY, label: 'Todos los orígenes' },
+    ...Object.entries(TRACKING_CODES).map(([value, { label }]) => ({ value, label })),
+];
 const FIELD =
     'h-10 rounded-xl bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
@@ -241,19 +248,12 @@ export const VisitsTable = ({ refreshKey }) => {
                     aria-label='Buscar visitas'
                     className={cn(FIELD, 'min-w-48 flex-1')}
                 />
-                <select
-                    value={query.code}
-                    onChange={event => change({ code: event.target.value })}
+                <Select
+                    items={ORIGINS}
+                    value={query.code || ANY}
+                    onValueChange={value => change({ code: value === ANY ? '' : value })}
                     aria-label='Filtrar por origen'
-                    className={FIELD}
-                >
-                    <option value=''>Todos los orígenes</option>
-                    {Object.entries(TRACKING_CODES).map(([code, { label }]) => (
-                        <option key={code} value={code}>
-                            {label}
-                        </option>
-                    ))}
-                </select>
+                />
                 <div className='flex h-10 items-center gap-1 rounded-xl bg-background p-1'>
                     {KINDS.map(({ kind, label }) => (
                         <button
@@ -334,18 +334,12 @@ export const VisitsTable = ({ refreshKey }) => {
             )}
 
             <footer className='flex flex-wrap items-center justify-between gap-2'>
-                <select
+                <Select
+                    items={PAGE_SIZES}
                     value={query.perPage}
-                    onChange={event => change({ perPage: Number(event.target.value) })}
+                    onValueChange={perPage => change({ perPage })}
                     aria-label='Visitas por página'
-                    className={FIELD}
-                >
-                    {PER_PAGE.map(size => (
-                        <option key={size} value={size}>
-                            {size} por página
-                        </option>
-                    ))}
-                </select>
+                />
                 <div className='flex items-center gap-2 text-sm text-muted-foreground'>
                     <span className='tabular-nums'>
                         {total} {total === 1 ? 'visita' : 'visitas'} · página {query.page} de{' '}

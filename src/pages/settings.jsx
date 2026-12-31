@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router';
 import {
     ArrowClockwiseIcon,
     ArrowLeftIcon,
+    ChartBarIcon,
     DownloadSimpleIcon,
     TrashIcon,
     UploadSimpleIcon,
@@ -54,7 +55,7 @@ export const SettingsPage = () => {
     const [volume, setVolume] = useSettings('volume', defaultSettings.volume);
     const [restored, setRestored] = useState(null);
     const $file = useRef(null);
-    const [, setAdmin] = useSettings('admin', false);
+    const [admin, setAdmin] = useSettings('admin', false);
     const $taps = useRef(0);
 
     // Seven taps on the version number switch admin mode.
@@ -205,6 +206,18 @@ export const SettingsPage = () => {
                     Cancelar
                 </Button>
             </Dialog>
+
+            {admin && (
+                <Button
+                    data-block='StatsLink'
+                    variant='secondary'
+                    render={<Link to='/stats' />}
+                    nativeButton={false}
+                >
+                    <ChartBarIcon weight='bold' />
+                    Estadísticas
+                </Button>
+            )}
 
             <Button
                 data-block='Reload'
