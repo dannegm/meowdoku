@@ -43,6 +43,13 @@ const Detail = ({ code, total = 0, uniques = 0, mobile = 0, desktop = 0, last, b
     </div>
 );
 
+const Figure = ({ uniques }) => (
+    <p className='flex items-baseline gap-2'>
+        <span className='font-heading text-5xl font-semibold tabular-nums'>{uniques}</span>
+        <span className='text-muted-foreground'>{uniques === 1 ? 'persona' : 'personas'}</span>
+    </p>
+);
+
 // A single figure, its people. The info button grows the card on desktop and opens a drawer on
 // phones.
 export const SourceCard = item => {
@@ -68,12 +75,9 @@ export const SourceCard = item => {
                     <InfoIcon weight={expanded ? 'fill' : 'bold'} />
                 </Button>
             </h3>
-            <p className='mt-2 flex items-baseline gap-2'>
-                <span className='font-heading text-5xl font-semibold tabular-nums'>{uniques}</span>
-                <span className='text-muted-foreground'>
-                    {uniques === 1 ? 'persona' : 'personas'}
-                </span>
-            </p>
+            <div className='mt-2'>
+                <Figure uniques={uniques} />
+            </div>
             {!isMobile && (
                 <div
                     className={cn(
@@ -90,8 +94,16 @@ export const SourceCard = item => {
             )}
             {isMobile && (
                 <Drawer open={open} onOpenChange={setOpen}>
-                    <DrawerContent title={label}>
-                        <Detail {...item} badge='bg-background' />
+                    <DrawerContent
+                        title={label}
+                        art={<CodeIcon name={code} className='size-12 text-brand' />}
+                    >
+                        <div className='flex flex-col items-center gap-4'>
+                            <Figure uniques={uniques} />
+                            <div className='w-full rounded-2xl bg-background p-4'>
+                                <Detail {...item} badge='bg-card' />
+                            </div>
+                        </div>
                     </DrawerContent>
                 </Drawer>
             )}
