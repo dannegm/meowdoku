@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import QRCode from 'qrcode';
 
 // Source of the printed book "Purrdoku". See book/README.md.
@@ -666,12 +666,18 @@ ${folio(folioNumber)}`, 'padding:52px 68px 44px;gap:12px');
         print(`purrdoku-interior-${suffix}`, '828px 840px', body);
 
         // Reading copy: front cover, every page and back cover in one file, at trim size.
-        const reading = [files['Main.dc.html'], ...pages, files['Contraportada.dc.html']].map((html, i, all) => {
+        const read = list => [files['Main.dc.html'], ...list, files['Contraportada.dc.html']].map((html, i, all) => {
             let inner = box(html);
             if (i === all.length - 1) inner = inner.replace(/<div aria-label="Espacio para el código de barras"[^>]*>Código de barras<\/div>/, '');
             return `<section style="position:relative;width:816px;height:816px;overflow:hidden;break-after:page">${inner}</section>`;
         }).join('\n');
-        print(`purrdoku-completo-${suffix}`, '816px 816px', reading);
+        print(`purrdoku-completo-${suffix}`, '816px 816px', read(pages));
+
+        // The free download of the app: without the QR page, which unlocks the book's levels.
+        if (withNotes) {
+            print('purrdoku-web', '816px 816px', read(pages.filter(html => html !== files['App.dc.html'])));
+            copyFileSync(`${OUT}/purrdoku-web.pdf`, `${REPO}/public/purrdoku.pdf`);
+        }
 
         // Cover: back, spine and front on one sheet. Spine for color on white paper (KDP).
         const spine = pages.length * 0.002252;

@@ -51,8 +51,8 @@ changed and what to test. The owner stages and commits unless they say otherwise
   (`BOOK_LEVELS`, read from `book/puzzles.json`, ids `b1`–`b100`, all open). The flag travels in the
   progress backup, and `/settings` can scan the book's QR (the installed app on iOS doesn't share
   storage with Safari).
-- The home links `/book` (`constants/book.js`); `public/purrdoku.pdf` is a copy of
-  `book/out/purrdoku-completo-con-notas.pdf`, to replace when the book changes.
+- The home links `/book` (`constants/book.js`); `pnpm book` writes `public/purrdoku.pdf`: the
+  full book with notes minus the QR page, which would unlock the book levels for free.
 - Local settings through `services/settings.js` + `useSettings(path, default)` (ported from
   `../tabs`). In the console: `settings.set('colorblindMode', true)`.
 
