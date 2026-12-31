@@ -34,6 +34,9 @@ export const useBoardGestures = ({ size, game }) => {
     const $element = useRef(null);
     const $gesture = useRef(null);
     const $lastTap = useRef(null);
+    // A tapped cat waits to meow, in case it turns out to be the double tap that removes it.
+    const $meow = useRef(null);
+    useEffect(() => () => clearTimeout($meow.current), []);
 
     // touch-action covers modern browsers; iOS Safari also needs the touchmove cancelled.
     useEffect(() => {
@@ -94,6 +97,7 @@ export const useBoardGestures = ({ size, game }) => {
         if (tap?.cell === cell && event.timeStamp - tap.time < DOUBLE_TAP_MS) {
             // The first tap already took the undo snapshot, except on a cat, which it ignores.
             $lastTap.current = null;
+            clearTimeout($meow.current);
             if (tap.previous === CAT) game.snapshot();
             game.toggleCat(cell, tap.previous);
             return;
@@ -104,7 +108,8 @@ export const useBoardGestures = ({ size, game }) => {
         // A cat ignores single taps; only a second tap removes it.
         if (previous !== CAT) return game.toggleMark(cell);
         const drawn = $element.current.querySelector(`[data-cell="${cell}"] [data-cat]`);
-        meowById(drawn?.dataset.cat);
+        clearTimeout($meow.current);
+        $meow.current = setTimeout(meowById, DOUBLE_TAP_MS, drawn?.dataset.cat);
     };
 
     const onPointerCancel = () => ($gesture.current = null);

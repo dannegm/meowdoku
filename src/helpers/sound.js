@@ -6,6 +6,7 @@ const SOUNDS = [
     'plop',
     'angry',
     'spell',
+    'shine',
     'click-01',
     'click-02',
     'click-03',

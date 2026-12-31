@@ -125,6 +125,7 @@ export const useGame = level => {
         const correct = level.solution.has(cat) && !conflictsOf(puzzle, next).has(cat);
         if (!correct || !settings.get('autoMark', false)) return next;
         const free = puzzle.seen[cat].filter(cell => next[cell] === EMPTY);
+        if (free.length) playSound('shine');
         return setCells(next, free, MARK);
     };
 
