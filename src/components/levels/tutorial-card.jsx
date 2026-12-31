@@ -16,7 +16,11 @@ const HOSTS = CATS.filter(cat => ['negro', 'blanco'].includes(cat.id));
 
 // A tiny board that plays the main rule in a loop: a cat lands and nothing may touch it.
 const DemoBoard = () => {
-    const [host] = useState(() => HOSTS[Math.floor(Math.random() * HOSTS.length)]);
+    const [turn, setTurn] = useState(() => Math.floor(Math.random() * HOSTS.length));
+    // The cat changes between loops, while it's still invisible. The cat's own blink bubbles up.
+    const takeTurns = event => {
+        if (event.target === event.currentTarget) setTurn(value => (value + 1) % HOSTS.length);
+    };
 
     return (
         <span className='grid size-28 shrink-0 grid-cols-3 grid-rows-3 gap-1 rounded-2xl bg-board p-1.5'>
@@ -32,8 +36,9 @@ const DemoBoard = () => {
                             'size-1/2': cell !== CENTER,
                         })}
                         style={{ animationDelay: `${(AROUND.indexOf(cell) + 1) * 0.12 + 0.3}s` }}
+                        onAnimationIteration={cell === CENTER ? takeTurns : undefined}
                     >
-                        {cell === CENTER && <CatIcon cat={host} className='size-4/5' />}
+                        {cell === CENTER && <CatIcon cat={HOSTS[turn]} className='size-4/5' />}
                         {cell !== CENTER && <MarkIcon className='size-full text-board-ink' />}
                     </span>
                 </span>
