@@ -59,4 +59,6 @@ export const playSound = async (name, rate = 1) => {
     source.start();
 };
 
-export const playClick = () => playSound(`click-0${1 + Math.floor(Math.random() * 3)}`);
+export const randomClick = () => `click-0${1 + Math.floor(Math.random() * 3)}`;
+
+export const playClick = () => playSound(randomClick());

@@ -2,9 +2,11 @@ import { useEffect, useRef } from 'react';
 
 import { CAT, EMPTY, MARK } from '@/helpers/board';
 import { meowById } from '@/helpers/meow';
-import { playClick } from '@/helpers/sound';
+import { playClick, playSound, randomClick } from '@/helpers/sound';
 
 const DOUBLE_TAP_MS = 300;
+// Between the clicks of cells painted by the same swipe, so each one is heard.
+const CLICK_GAP_MS = 35;
 
 const cellAt = (element, size, event) => {
     const rect = element.getBoundingClientRect();
@@ -45,11 +47,14 @@ export const useBoardGestures = ({ size, game }) => {
         if (game.locked || $gesture.current || event.button !== 0) return;
         const cell = cellAt($element.current, size, event);
         if (cell === null) return;
-        // A cat answers with its meow once the tap ends, instead of the click.
-        if (game.$board.current[cell] !== CAT) playClick();
+        // One click sample for the whole gesture, swipes included. A cat answers with its meow once
+        // the tap ends instead.
+        const click = randomClick();
+        if (game.$board.current[cell] !== CAT) playSound(click);
         $element.current.setPointerCapture(event.pointerId);
         $gesture.current = {
             pointerId: event.pointerId,
+            click,
             start: cell,
             last: cell,
             dragging: false,
@@ -68,7 +73,13 @@ export const useBoardGestures = ({ size, game }) => {
             $lastTap.current = null;
             game.snapshot();
         }
-        game.paint(cellsBetween(size, gesture.last, cell), gesture.value);
+        const cells = cellsBetween(size, gesture.last, cell);
+        // One click for each cell the swipe changes; the first one clicked when it was pressed.
+        cells
+            .slice(1)
+            .filter(item => ![CAT, gesture.value].includes(game.$board.current[item]))
+            .forEach((item, index) => setTimeout(playSound, index * CLICK_GAP_MS, gesture.click));
+        game.paint(cells, gesture.value);
         gesture.last = cell;
     };
 
