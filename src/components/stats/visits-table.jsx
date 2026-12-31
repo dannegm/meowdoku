@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
     CaretDownIcon,
     CaretLeftIcon,
@@ -177,9 +177,13 @@ export const VisitsTable = ({ refreshKey }) => {
     // Any change but the page starts again from the first one.
     const change = next => setQuery(current => ({ ...current, page: 1, ...next }));
 
+    const $query = useRef(null);
+
     useEffect(() => {
         let stale = false;
-        setBusy(true);
+        // Only dims when the filters change: a refresh of the same list is silent.
+        if ($query.current !== query) setBusy(true);
+        $query.current = query;
         // Waits for the typing to pause.
         const timer = setTimeout(async () => {
             try {

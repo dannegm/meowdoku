@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { EyeIcon, RobotIcon, UsersIcon } from '@phosphor-icons/react';
+import { BroadcastIcon, EyeIcon, RobotIcon, UsersIcon } from '@phosphor-icons/react';
 
 import { PageHeader } from '@/components/layout/page-header';
 import { Breakdown } from '@/components/stats/breakdown';
@@ -10,6 +10,8 @@ import { StatsSkeleton } from '@/components/stats/stats-skeleton';
 import { VisitsTable } from '@/components/stats/visits-table';
 import { TRACKING_CODES } from '@/constants/tracking';
 import { fetchStats } from '@/helpers/tracking';
+import { cn } from '@/helpers/utils';
+import { useSettings } from '@/hooks/use-settings';
 import { settings } from '@/services/settings';
 import { Button } from '@/ui/button';
 
@@ -59,6 +61,9 @@ const BREAKDOWNS = [
     { kind: 'systems', title: 'Sistemas', icon: SystemIcon },
 ];
 
+// How often the live mode asks for the figures again.
+const LIVE_MS = 5000;
+
 export const StatsPage = () => {
     const [stats, setStats] = useState(null);
     const [error, setError] = useState(null);
@@ -84,9 +89,36 @@ export const StatsPage = () => {
         load(settings.get('statsKey'));
     }, [load]);
 
+    const [live, setLive] = useSettings('statsLive', false);
+
+    useEffect(() => {
+        if (!live) return;
+        // A hidden tab waits.
+        const timer = setInterval(() => {
+            if (!document.hidden) load(settings.get('statsKey'));
+        }, LIVE_MS);
+
+        return () => clearInterval(timer);
+    }, [live, load]);
+
     return (
         <main className='mx-auto flex min-h-dvh max-w-lg flex-col gap-4 lg:max-w-5xl px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]'>
-            <PageHeader title='Estadísticas' />
+            <PageHeader
+                title='Estadísticas'
+                actions={
+                    <Button
+                        variant='secondary'
+                        size='icon'
+                        aria-label='Actualizar en vivo'
+                        aria-pressed={live}
+                        title={live ? 'En vivo: activado' : 'En vivo: desactivado'}
+                        className={cn({ 'bg-brand text-brand-foreground': live })}
+                        onClick={() => setLive(!live)}
+                    >
+                        <BroadcastIcon weight='bold' className={cn({ 'animate-pulse': live })} />
+                    </Button>
+                }
+            />
             {error && (
                 <p role='alert' className='text-sm text-destructive'>
                     {error}
@@ -126,7 +158,7 @@ export const StatsPage = () => {
                     <VisitsTable refreshKey={stats} />
                     <Button
                         variant='secondary'
-                        disabled={busy}
+                        disabled={busy && !live}
                         onClick={() => load(settings.get('statsKey'))}
                     >
                         Actualizar
