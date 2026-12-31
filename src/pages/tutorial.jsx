@@ -35,7 +35,7 @@ export const TutorialPage = () => {
                 moves as the texts change. */}
             <div role='status' className='flex h-32 shrink-0 items-center gap-3'>
                 <CatIcon mood={game.solved ? 'happy' : 'open'} className='size-14 shrink-0' />
-                <p className='flex h-full flex-1 items-center rounded-2xl bg-card p-3 text-sm'>
+                <p className='flex-1 rounded-2xl bg-card p-3 text-sm'>
                     <span key={message} className='animate-in duration-300 fade-in-0'>
                         {message}
                     </span>
