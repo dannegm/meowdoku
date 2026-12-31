@@ -18,8 +18,7 @@ import {
     countryName,
 } from '@/components/stats/icons';
 import { TRACKING_CODES } from '@/constants/tracking';
-import { fetchVisits } from '@/helpers/tracking';
-import { useSettings } from '@/hooks/use-settings';
+import { fetchOwnVisitors, fetchVisits, markVisitor } from '@/helpers/tracking';
 import { cn } from '@/helpers/utils';
 import { settings } from '@/services/settings';
 import { Button } from '@/ui/button';
@@ -162,16 +161,11 @@ export const VisitsTable = ({ refreshKey }) => {
     const [data, setData] = useState(null);
     const [error, setError] = useState(null);
     const [busy, setBusy] = useState(true);
-    // The ids marked as one's own, besides this browser's. Kept in this browser only.
-    const [marked, setMarked] = useSettings('myTrackIds', []);
+    // The ids marked as one's own, kept in the database so every device sees them.
+    const [mine, setMine] = useState([]);
     const own = settings.get('trackId');
-    const mine = own && !marked.includes(own) ? [own, ...marked] : marked;
-
-    // This browser's is always one's own, so it can't be unmarked.
-    const toggleMine = id => {
-        if (id === own) return;
-        setMarked(marked.includes(id) ? marked.filter(other => other !== id) : [...marked, id]);
-    };
+    // Apart from the list's own error, so a reload of the list doesn't hide it.
+    const [markError, setMarkError] = useState(null);
 
     // Any change but the page starts again from the first one.
     const change = next => setQuery(current => ({ ...current, page: 1, ...next }));
@@ -197,6 +191,36 @@ export const VisitsTable = ({ refreshKey }) => {
             clearTimeout(timer);
         };
     }, [query, refreshKey]);
+
+    useEffect(() => {
+        const load = async () => {
+            const key = settings.get('statsKey');
+            try {
+                const saved = (await fetchOwnVisitors(key)) ?? [];
+                // This browser's is one's own, and so are the marks that were only kept here.
+                const local = [own, ...settings.get('myTrackIds', [])].filter(Boolean);
+                const missing = [...new Set(local)].filter(id => !saved.includes(id));
+                await Promise.all(missing.map(id => markVisitor(key, id, true)));
+                settings.set('myTrackIds', []);
+                setMine([...saved, ...missing]);
+            } catch (cause) {
+                setMarkError(cause.message);
+            }
+        };
+        load();
+    }, [own, refreshKey]);
+
+    // This browser's is always one's own, so it can't be unmarked.
+    const toggleMine = async id => {
+        if (id === own) return;
+        const marked = !mine.includes(id);
+        try {
+            await markVisitor(settings.get('statsKey'), id, marked);
+            setMine(current => (marked ? [...current, id] : current.filter(other => other !== id)));
+        } catch (cause) {
+            setMarkError(cause.message);
+        }
+    };
 
     const rows = data?.rows ?? [];
     const total = data?.total ?? 0;
@@ -251,6 +275,12 @@ export const VisitsTable = ({ refreshKey }) => {
             {error && (
                 <p role='alert' className='text-sm text-destructive'>
                     No se pudieron leer las visitas: {error}
+                </p>
+            )}
+
+            {markError && (
+                <p role='alert' className='text-sm text-destructive'>
+                    No se pudieron guardar tus marcas: {markError}
                 </p>
             )}
 

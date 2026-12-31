@@ -69,3 +69,8 @@ export const fetchVisits = (key, { kind, code, search, sort, dir, page, perPage 
         p_page: page,
         p_per_page: perPage,
     });
+
+export const fetchOwnVisitors = key => call('own_visitor_list', { p_key: key });
+
+export const markVisitor = (key, visitor, mine) =>
+    call('mark_visitor', { p_key: key, p_visitor: visitor, p_mine: mine });
