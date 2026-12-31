@@ -66,7 +66,12 @@ export const SourceCard = item => {
                     <InfoIcon weight={expanded ? 'fill' : 'bold'} />
                 </Button>
             </h3>
-            <p className='mt-2 font-heading text-5xl font-semibold tabular-nums'>{uniques}</p>
+            <p className='mt-2 flex items-baseline gap-2'>
+                <span className='font-heading text-5xl font-semibold tabular-nums'>{uniques}</span>
+                <span className='text-muted-foreground'>
+                    {uniques === 1 ? 'persona' : 'personas'}
+                </span>
+            </p>
             {!isMobile && (
                 <div
                     className={cn(
@@ -75,7 +80,7 @@ export const SourceCard = item => {
                     )}
                 >
                     <div className='overflow-hidden' inert={!open}>
-                        <div className='pt-4'>
+                        <div className='mt-4 rounded-2xl bg-background p-4'>
                             <Detail {...item} />
                         </div>
                     </div>
