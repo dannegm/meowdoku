@@ -25,6 +25,7 @@ Artifact: https://claude.ai/artifact/AKCg6S48Xt8YCFHa1v6JLE (privado, slug
 ## Decisiones de diseño
 
 - Nombre: **Purrdoku**. Autor: Daniel García (@dannegm solo en créditos). La app también se llama Purrdoku; el dominio es purrdoku.axolote.me.
+- Los QR apuntan a `/qr?t=b1` (libro, primera edición), que redirige al inicio; sirve para medir después.
 - `build.mjs` también escribe los dibujos de la página de créditos de la app (`public/credits/`).
 - La app ofrece `public/purrdoku.pdf`, copia de `purrdoku-completo-con-notas.pdf`. Reemplázala si cambia el libro.
 - 8.5 × 8.5 in. Fredoka en títulos, Nunito en texto. Paleta pastel, marco del tablero oscuro.

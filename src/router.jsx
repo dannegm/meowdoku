@@ -1,4 +1,10 @@
-import { createRootRoute, createRoute, createRouter, Outlet } from '@tanstack/react-router';
+import {
+    createRootRoute,
+    createRoute,
+    createRouter,
+    Outlet,
+    redirect,
+} from '@tanstack/react-router';
 
 import { AppUpdateBubble } from '@/components/app/app-update-bubble';
 import { ThemeProvider } from '@/providers/theme-provider';
@@ -59,6 +65,16 @@ const albumRoute = createRoute({
     component: AlbumPage,
 });
 
+// Where the QR codes of the printed book point (`/qr?t=b1`), so those visits can be told apart
+// if we track them later.
+const qrRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/qr',
+    beforeLoad: () => {
+        throw redirect({ to: '/', replace: true });
+    },
+});
+
 const routeTree = rootRoute.addChildren([
     homeRoute,
     levelRoute,
@@ -67,6 +83,7 @@ const routeTree = rootRoute.addChildren([
     creditsRoute,
     bookRoute,
     albumRoute,
+    qrRoute,
 ]);
 
 export const router = createRouter({

@@ -344,7 +344,7 @@ ${h(28, 'Soluciones 46 a 54')}
 ${folio(226)}`, 'padding:52px 68px 44px;gap:12px');
 
 // App invitation with QR
-const qr = (await QRCode.toString('https://purrdoku.axolote.me', { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: INK, light: '#0000' } })).replace('<svg ', '<svg width="250" height="250" role="img" aria-label="Código QR de purrdoku.axolote.me" ');
+const qr = (await QRCode.toString('https://purrdoku.axolote.me/qr?t=b1', { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: INK, light: '#0000' } })).replace('<svg ', '<svg width="250" height="250" role="img" aria-label="Código QR de purrdoku.axolote.me" ');
 files['App.dc.html'] = page('Juega en la app', ORANGE, INK, `
 ${h(56, 'Sigue jugando<br>en tu cel', 'text-align:center')}
 <p style="margin:0;font-size:20px;line-height:1.5;text-align:center;max-width:520px">Un nivel nuevo cada día, pistas, rachas y estrellas.<br>Gratis y sin descargar nada de una tienda.</p>
