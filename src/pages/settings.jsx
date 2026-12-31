@@ -58,6 +58,7 @@ export const SettingsPage = () => {
     const $file = useRef(null);
     const [admin, setAdmin] = useSettings('admin', false);
     const [bookOwner, setBookOwner] = useSettings('bookOwner', false);
+    const [, setHomeTab] = useSettings('homeTab', 'app');
     const $taps = useRef(0);
 
     // Seven taps on the version number switch admin mode.
@@ -89,6 +90,8 @@ export const SettingsPage = () => {
     const resetProgress = () => {
         setProgress(defaultSettings.progressV4);
         setAlbum(defaultSettings.album);
+        setBookOwner(false);
+        setHomeTab('app');
         setConfirming(false);
     };
 
@@ -201,7 +204,7 @@ export const SettingsPage = () => {
                 open={confirming}
                 onOpenChange={setConfirming}
                 title='¿Restablecer avance?'
-                description='Se borran los niveles resueltos, los tableros a medias y los gatos que desbloqueaste con sus nombres. No se puede deshacer.'
+                description='Se borran los niveles resueltos, los tableros a medias, los gatos que desbloqueaste con sus nombres y los niveles del libro (puedes volver a escanear su QR). No se puede deshacer.'
                 art={<CatIcon mood='upset' className='size-24' />}
             >
                 <Button variant='destructive' onClick={resetProgress}>
