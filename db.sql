@@ -15,6 +15,7 @@ create table if not exists purrdoku.visits (
   browser text check (length(browser) <= 30),
   os text check (length(os) <= 30),
   is_bot boolean not null default false,
+  agent text check (length(agent) <= 300), -- only for bots
   created_at timestamptz not null default now()
 );
 
@@ -38,7 +39,7 @@ create policy "visits: anyone can insert"
   on purrdoku.visits for insert to anon, authenticated with check (true);
 
 grant usage on schema purrdoku to anon, authenticated;
-grant insert (code, visitor, device, country, city, browser, os, is_bot) on purrdoku.visits to anon, authenticated;
+grant insert (code, visitor, device, country, city, browser, os, is_bot, agent) on purrdoku.visits to anon, authenticated;
 
 -- Bots are counted apart and left out of every other figure.
 create or replace function purrdoku.stats(p_key text, p_timezone text default 'UTC')
@@ -69,6 +70,16 @@ as $$
       'total', (select count(*) from people),
       'uniques', (select count(distinct visitor) from people),
       'bots', (select count(*) from purrdoku.visits where is_bot),
+      'bot_visits', (
+        select coalesce(jsonb_agg(b order by b.created_at desc), '[]'::jsonb)
+        from (
+          select id, created_at, code, browser, os, country, city, agent
+          from purrdoku.visits
+          where is_bot
+          order by created_at desc
+          limit 50
+        ) b
+      ),
       'codes', (
         select coalesce(jsonb_agg(c order by c.total desc), '[]'::jsonb)
         from (

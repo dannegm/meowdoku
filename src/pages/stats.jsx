@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { PageHeader } from '@/components/layout/page-header';
+import { BotsTable } from '@/components/stats/bots-table';
 import { Breakdown } from '@/components/stats/breakdown';
 import { CodeCard } from '@/components/stats/code-card';
 import { DailyChart } from '@/components/stats/daily-chart';
@@ -119,6 +120,7 @@ export const StatsPage = () => {
                             />
                         ))}
                     </div>
+                    <BotsTable visits={stats.bot_visits} />
                     <Button
                         variant='secondary'
                         disabled={busy}

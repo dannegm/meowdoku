@@ -49,6 +49,7 @@ export default async function handler(req, res) {
     if (!valid) return res.status(400).end();
 
     const agent = req.headers['user-agent'] ?? '';
+    const isBot = automated === true || BOT.test(agent);
     const response = await fetch(`${SUPABASE_URL}/rest/v1/visits`, {
         method: 'POST',
         headers: {
@@ -66,7 +67,9 @@ export default async function handler(req, res) {
             city: cityOf(req.headers['x-vercel-ip-city']),
             browser: match(BROWSERS, agent),
             os: match(SYSTEMS, agent),
-            is_bot: automated === true || BOT.test(agent),
+            is_bot: isBot,
+            // To tell which bot it was; not kept for people.
+            ...(isBot && { agent: agent.slice(0, 300) }),
         }),
     });
 
