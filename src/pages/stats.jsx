@@ -4,12 +4,13 @@ import { PageHeader } from '@/components/layout/page-header';
 import { Breakdown } from '@/components/stats/breakdown';
 import { CodeCard } from '@/components/stats/code-card';
 import { DailyChart } from '@/components/stats/daily-chart';
+import { StatsSkeleton } from '@/components/stats/stats-skeleton';
 import { TRACKING_CODES } from '@/constants/tracking';
 import { fetchStats } from '@/helpers/tracking';
 import { settings } from '@/services/settings';
 import { Button } from '@/ui/button';
 
-const KeyForm = ({ onSubmit, busy }) => (
+const KeyForm = ({ onSubmit }) => (
     <form
         className='flex flex-col gap-3'
         onSubmit={event => {
@@ -26,9 +27,7 @@ const KeyForm = ({ onSubmit, busy }) => (
             aria-label='Clave del panel'
             className='h-13 rounded-2xl bg-card px-4 outline-none focus-visible:ring-2 focus-visible:ring-ring'
         />
-        <Button type='submit' disabled={busy}>
-            Entrar
-        </Button>
+        <Button type='submit'>Entrar</Button>
     </form>
 );
 
@@ -60,7 +59,8 @@ const BREAKDOWNS = [
 export const StatsPage = () => {
     const [stats, setStats] = useState(null);
     const [error, setError] = useState(null);
-    const [busy, setBusy] = useState(false);
+    // With a stored key it starts loading, so the key form doesn't flash first.
+    const [busy, setBusy] = useState(() => Boolean(settings.get('statsKey')));
 
     const load = useCallback(async key => {
         if (!key) return;
@@ -89,9 +89,10 @@ export const StatsPage = () => {
                     {error}
                 </p>
             )}
-            {!stats && (
+            {!stats && busy && <StatsSkeleton />}
+            {!stats && !busy && (
                 <div className='mx-auto w-full max-w-sm'>
-                    <KeyForm onSubmit={load} busy={busy} />
+                    <KeyForm onSubmit={load} />
                 </div>
             )}
             {stats && (
