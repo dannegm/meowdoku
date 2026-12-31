@@ -8,6 +8,7 @@ import {
 
 import { AdminBadge } from '@/components/app/admin-badge';
 import { AppUpdateBubble } from '@/components/app/app-update-bubble';
+import { trackVisit } from '@/helpers/tracking';
 import { ThemeProvider } from '@/providers/theme-provider';
 import { AlbumPage } from '@/pages/album';
 import { BookPage } from '@/pages/book';
@@ -17,6 +18,7 @@ import { HomePage } from '@/pages/home';
 import { LevelPage } from '@/pages/level';
 import { NotFoundPage } from '@/pages/not-found';
 import { SettingsPage } from '@/pages/settings';
+import { StatsPage } from '@/pages/stats';
 import { TutorialPage } from '@/pages/tutorial';
 
 const rootRoute = createRootRoute({
@@ -74,14 +76,21 @@ const albumRoute = createRoute({
     component: AlbumPage,
 });
 
-// Where the QR codes of the printed book point (`/qr?t=b1`), so those visits can be told apart
-// if we track them later.
+// Tracked links, told apart by `t` (listed in constants/tracking.js). The visit is counted and the
+// player goes home.
 const qrRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: '/qr',
-    beforeLoad: () => {
+    beforeLoad: ({ search }) => {
+        trackVisit(search.t && String(search.t));
         throw redirect({ to: '/', replace: true });
     },
+});
+
+const statsRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/stats',
+    component: StatsPage,
 });
 
 const routeTree = rootRoute.addChildren([
@@ -94,6 +103,7 @@ const routeTree = rootRoute.addChildren([
     albumRoute,
     tutorialRoute,
     qrRoute,
+    statsRoute,
 ]);
 
 export const router = createRouter({
