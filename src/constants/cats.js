@@ -113,7 +113,7 @@ export const CATS = [
     { id: 'copo', name: 'Copo', fur: WHITE, iris: tone(0.8, 0.15, 75) },
     {
         id: 'opalo',
-        name: 'Ópalo',
+        name: 'Yuki',
         fur: WHITE,
         iris: tone(0.72, 0.13, 235),
         iris2: tone(0.8, 0.15, 75),
@@ -134,12 +134,12 @@ export const CATS = [
     { id: 'miel', name: 'Miel', fur: tone(0.82, 0.13, 80), stripes: tone(0.68, 0.13, 65) },
     {
         id: 'chile',
-        name: 'Chile',
+        name: 'Churro',
         fur: tone(0.62, 0.17, 45),
         stripes: tone(0.48, 0.14, 40),
         iris: tone(0.87, 0.17, 95),
     },
-    { id: 'nimbo', name: 'Nimbo', fur: GRAY, patches: [['blaze', WHITE]] },
+    { id: 'nimbo', name: 'Tomás', fur: GRAY, patches: [['blaze', WHITE]] },
     {
         id: 'moka',
         name: 'Moka',
@@ -225,7 +225,7 @@ export const CATS = [
     },
     {
         id: 'churro',
-        name: 'Churro',
+        name: 'Bacon',
         fur: ORANGE,
         stripes: tone(0.66, 0.16, 48),
         patches: [['face', WHITE]],
