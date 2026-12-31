@@ -21,6 +21,11 @@ const voiceOf = cat => {
     };
 };
 
+export const meowById = id => {
+    const cat = CATS.find(item => item.id === id);
+    if (cat) meow(cat);
+};
+
 export const meow = cat => {
     const { sample, pitch } = voiceOf(cat);
     playSound(`meow-${String(sample).padStart(2, '0')}`, 2 ** (pitch / 12));

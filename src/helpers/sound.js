@@ -51,7 +51,10 @@ export const playSound = async (name, rate = 1) => {
     source.buffer = buffer;
     // Also changes the pitch.
     source.playbackRate.value = rate;
-    source.connect(context.destination);
+    // Squared, so the slider feels even to the ear.
+    const gain = context.createGain();
+    gain.gain.value = settings.get('volume', 1) ** 2;
+    source.connect(gain).connect(context.destination);
     source.start();
 };
 

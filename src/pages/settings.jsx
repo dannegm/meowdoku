@@ -15,6 +15,7 @@ import { defaultSettings } from '@/constants/default-settings';
 import { useSettings } from '@/hooks/use-settings';
 import { forceRefresh } from '@/helpers/app-update';
 import { mergeAlbum, mergeBackup, saveBackup } from '@/helpers/backup';
+import { playClick } from '@/helpers/sound';
 import { cn } from '@/helpers/utils';
 import { Button } from '@/ui/button';
 import { Dialog } from '@/ui/dialog';
@@ -39,6 +40,7 @@ export const SettingsPage = () => {
     const done = Object.keys(progress.completed).length;
     const [autoMark, setAutoMark] = useSettings('autoMark', false);
     const [sound, setSound] = useSettings('sound', true);
+    const [volume, setVolume] = useSettings('volume', 1);
     const [restored, setRestored] = useState(null);
     const $file = useRef(null);
     const [, setAdmin] = useSettings('admin', false);
@@ -91,12 +93,31 @@ export const SettingsPage = () => {
                 <ThemeToggle />
             </header>
 
-            <Toggle
-                label='Sonidos'
-                description='Efectos al jugar.'
-                checked={sound}
-                onCheckedChange={setSound}
-            />
+            <section data-block='SoundSetting' className='flex flex-col rounded-2xl bg-card'>
+                <Toggle
+                    label='Sonidos'
+                    description='Efectos al jugar.'
+                    checked={sound}
+                    onCheckedChange={setSound}
+                />
+                {sound && (
+                    <label className='flex animate-in items-center gap-4 px-4 pb-4 duration-200 fade-in-0'>
+                        <span className='text-sm text-muted-foreground'>Volumen</span>
+                        <input
+                            type='range'
+                            min={0}
+                            max={100}
+                            step={5}
+                            value={Math.round(volume * 100)}
+                            onChange={event => setVolume(event.target.value / 100)}
+                            // A sample of how loud it is now.
+                            onPointerUp={playClick}
+                            onKeyUp={playClick}
+                            className='h-8 min-w-0 flex-1 accent-brand'
+                        />
+                    </label>
+                )}
+            </section>
             <Toggle
                 label='Modo daltónico'
                 description='Separa más cada región de color.'

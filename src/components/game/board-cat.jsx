@@ -18,5 +18,5 @@ export const BoardCat = ({ region, drawn, vocal, ...props }) => {
         return () => clearTimeout(timer);
     }, [cat, meows]);
 
-    return <CatIcon cat={cat} {...props} />;
+    return <CatIcon cat={cat} data-cat={cat.id} {...props} />;
 };

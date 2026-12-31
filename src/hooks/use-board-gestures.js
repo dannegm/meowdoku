@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 import { CAT, EMPTY, MARK } from '@/helpers/board';
+import { meowById } from '@/helpers/meow';
 import { playClick } from '@/helpers/sound';
 
 const DOUBLE_TAP_MS = 300;
@@ -44,7 +45,8 @@ export const useBoardGestures = ({ size, game }) => {
         if (game.locked || $gesture.current || event.button !== 0) return;
         const cell = cellAt($element.current, size, event);
         if (cell === null) return;
-        playClick();
+        // A cat answers with its meow once the tap ends, instead of the click.
+        if (game.$board.current[cell] !== CAT) playClick();
         $element.current.setPointerCapture(event.pointerId);
         $gesture.current = {
             pointerId: event.pointerId,
@@ -89,7 +91,9 @@ export const useBoardGestures = ({ size, game }) => {
         const previous = game.$board.current[cell];
         $lastTap.current = { cell, time: event.timeStamp, previous };
         // A cat ignores single taps; only a second tap removes it.
-        if (previous !== CAT) game.toggleMark(cell);
+        if (previous !== CAT) return game.toggleMark(cell);
+        const drawn = $element.current.querySelector(`[data-cell="${cell}"] [data-cat]`);
+        meowById(drawn?.dataset.cat);
     };
 
     const onPointerCancel = () => ($gesture.current = null);
