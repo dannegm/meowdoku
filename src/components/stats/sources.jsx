@@ -1,35 +1,33 @@
 import { CodeIcon } from '@/components/stats/icons';
+import { SourcesInfo } from '@/components/stats/sources-info';
 import { TRACKING_CODES } from '@/constants/tracking';
 
-// One row per origin: name, visits and its share of them all.
-export const Sources = ({ items, total }) => (
-    <section data-block='Sources' className='flex flex-col gap-5 rounded-3xl bg-card p-5'>
-        {items.map(({ code, total: visits = 0, uniques = 0 }) => (
-            <article key={code} className='flex flex-col gap-2'>
-                <div className='flex items-center gap-3'>
-                    <CodeIcon name={code} className='size-5 text-brand' />
-                    <h2 className='flex min-w-0 flex-1 items-baseline gap-2'>
-                        <span className='truncate font-semibold'>
-                            {TRACKING_CODES[code]?.label ?? 'Sin nombre'}
+// One card per origin with just its name and figure; the rest is behind the info button.
+export const Sources = ({ items }) => (
+    <section data-block='Sources' className='flex flex-col gap-2'>
+        <header className='flex items-center justify-between'>
+            <h2 className='font-heading text-lg font-semibold'>Orígenes</h2>
+            <SourcesInfo items={items} />
+        </header>
+        <div className='grid gap-3 sm:grid-cols-3'>
+            {items.map(({ code, total = 0, uniques = 0 }) => (
+                <article key={code} className='flex flex-col gap-3 rounded-3xl bg-card p-5'>
+                    <h3 className='flex items-center justify-between gap-2 text-muted-foreground'>
+                        <span className='truncate'>
+                            {TRACKING_CODES[code]?.label ?? `t=${code}`}
                         </span>
-                        <code className='text-xs text-muted-foreground'>
-                            t={TRACKING_CODES[code]?.t ?? code}
-                        </code>
-                    </h2>
-                    <span className='text-xs text-muted-foreground'>
-                        {uniques} {uniques === 1 ? 'persona' : 'personas'}
-                    </span>
-                    <span className='min-w-10 text-right font-heading text-2xl font-semibold tabular-nums'>
-                        {visits}
-                    </span>
-                </div>
-                <div className='h-1 rounded-full bg-background'>
-                    <div
-                        className='h-full w-(--share) rounded-full bg-brand'
-                        style={{ '--share': `${total ? (visits / total) * 100 : 0}%` }}
-                    />
-                </div>
-            </article>
-        ))}
+                        <CodeIcon name={code} className='size-5' />
+                    </h3>
+                    <p className='flex items-baseline gap-2'>
+                        <span className='font-heading text-5xl font-semibold tabular-nums'>
+                            {total}
+                        </span>
+                        <span className='text-sm text-muted-foreground'>
+                            {uniques} {uniques === 1 ? 'persona' : 'personas'}
+                        </span>
+                    </p>
+                </article>
+            ))}
+        </div>
     </section>
 );

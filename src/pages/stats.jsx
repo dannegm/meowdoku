@@ -138,7 +138,7 @@ export const StatsPage = () => {
                         <Total label='Personas' value={stats.uniques} icon={UsersIcon} />
                         <Total label='Bots' value={stats.bots ?? 0} icon={RobotIcon} />
                     </div>
-                    <Sources items={cardsOf(stats.codes)} total={stats.total} />
+                    <Sources items={cardsOf(stats.codes)} />
                     <DailyChart days={stats.daily} />
                     <div className='grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-4'>
                         {BREAKDOWNS.map(({ kind, title, format, icon }) => (
