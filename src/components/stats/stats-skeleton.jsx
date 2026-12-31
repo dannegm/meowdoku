@@ -19,7 +19,7 @@ export const StatsSkeleton = () => (
         </div>
         <div className='grid gap-3 sm:grid-cols-3'>
             {[0, 1, 2].map(item => (
-                <Block key={item} className='h-32' />
+                <Block key={item} className='h-28' />
             ))}
         </div>
         <Block className='h-72' />
