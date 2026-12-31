@@ -38,6 +38,7 @@ export const SettingsPage = () => {
     const [confirming, setConfirming] = useState(false);
     const done = Object.keys(progress.completed).length;
     const [autoMark, setAutoMark] = useSettings('autoMark', false);
+    const [sound, setSound] = useSettings('sound', true);
     const [restored, setRestored] = useState(null);
     const $file = useRef(null);
     const [, setAdmin] = useSettings('admin', false);
@@ -90,6 +91,12 @@ export const SettingsPage = () => {
                 <ThemeToggle />
             </header>
 
+            <Toggle
+                label='Sonidos'
+                description='Efectos al jugar.'
+                checked={sound}
+                onCheckedChange={setSound}
+            />
             <Toggle
                 label='Modo daltónico'
                 description='Separa más cada región de color.'

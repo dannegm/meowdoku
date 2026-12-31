@@ -15,6 +15,7 @@ import { useCatHunt } from '@/hooks/use-cat-hunt';
 import { useGame } from '@/hooks/use-game';
 import { useWinSequence } from '@/hooks/use-win-sequence';
 import { findLevel, randomLevelId } from '@/helpers/levels';
+import { playSound } from '@/helpers/sound';
 import { NotFoundPage } from '@/pages/not-found';
 import { settings } from '@/services/settings';
 import { Button } from '@/ui/button';
@@ -51,6 +52,12 @@ export const LevelGame = ({ level, random = false }) => {
     useEffect(() => {
         if (!level.date) settings.set('progressV4.lastLevelId', level.id);
     }, [level.id, level.date]);
+
+    // A new board on screen. The timeout keeps development's double effects from playing it twice.
+    useEffect(() => {
+        const timer = setTimeout(() => playSound('plop'));
+        return () => clearTimeout(timer);
+    }, [level.id]);
 
     // Blocks pull-to-refresh and rubber banding while a board is on screen.
     useEffect(() => {

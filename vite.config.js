@@ -78,7 +78,7 @@ export default defineConfig({
                 navigateFallback: '/index.html',
                 // The book is a file, not a page of the app.
                 navigateFallbackDenylist: [/\.pdf$/],
-                globPatterns: ['**/*.{js,css,html,svg,png,woff,woff2}'],
+                globPatterns: ['**/*.{js,css,html,svg,png,woff,woff2,mp3}'],
                 globIgnores: [
                     '**/*-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese,devanagari}-*',
                 ],

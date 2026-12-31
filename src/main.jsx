@@ -4,6 +4,7 @@ import { RouterProvider } from '@tanstack/react-router';
 import { registerSW } from 'virtual:pwa-register';
 
 import { migrateStoredProgress } from '@/helpers/migrate';
+import { initSound } from '@/helpers/sound';
 import { router } from '@/router';
 import { settings } from '@/services/settings';
 import '@/css/index.css';
@@ -11,6 +12,7 @@ import '@/css/index.css';
 migrateStoredProgress();
 settings.registerDevTools();
 registerSW({ immediate: true });
+initSound();
 
 createRoot(document.getElementById('root')).render(
     <StrictMode>

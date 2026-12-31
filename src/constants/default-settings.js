@@ -1,5 +1,6 @@
 export const defaultSettings = {
     theme: 'dark', // 'dark' | 'light'
+    sound: true,
     // Spreads the color regions apart.
     colorblindMode: false,
     // Fills with X everything a correct cat rules out.

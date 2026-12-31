@@ -3,6 +3,7 @@ import { PageHeader } from '@/components/layout/page-header';
 import { CATS } from '@/constants/cats';
 import { defaultSettings } from '@/constants/default-settings';
 import { foundCats, isUnlocked, nameOf, numberOf } from '@/helpers/album';
+import { meow } from '@/helpers/meow';
 import { cn } from '@/helpers/utils';
 import { useSettings } from '@/hooks/use-settings';
 
@@ -27,26 +28,30 @@ export const AlbumPage = () => {
                     const visible = unlocked || admin;
 
                     return (
-                        <li
-                            key={cat.id}
-                            className={cn(
-                                'relative flex flex-col items-center gap-2 rounded-2xl bg-card p-3',
-                                {
-                                    'ring-2 ring-tier-expert': admin && !unlocked,
-                                },
-                            )}
-                        >
-                            <span className='absolute top-2 left-2.5 text-xs text-muted-foreground tabular-nums'>
-                                #{numberOf(cat)}
-                            </span>
-                            <CatIcon
-                                cat={cat}
-                                className={cn('size-20', { 'opacity-20 brightness-0': !visible })}
-                            />
-                            <span className='font-heading font-semibold'>
-                                {visible && nameOf(album, cat)}
-                                {!visible && '???'}
-                            </span>
+                        <li key={cat.id} className='flex'>
+                            <button
+                                type='button'
+                                disabled={!visible}
+                                className={cn(
+                                    'relative flex flex-1 flex-col items-center gap-2 rounded-2xl bg-card p-3 transition-[scale] outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95',
+                                    { 'ring-2 ring-tier-expert': admin && !unlocked },
+                                )}
+                                onClick={() => meow(cat)}
+                            >
+                                <span className='absolute top-2 left-2.5 text-xs text-muted-foreground tabular-nums'>
+                                    #{numberOf(cat)}
+                                </span>
+                                <CatIcon
+                                    cat={cat}
+                                    className={cn('size-20', {
+                                        'opacity-20 brightness-0': !visible,
+                                    })}
+                                />
+                                <span className='font-heading font-semibold'>
+                                    {visible && nameOf(album, cat)}
+                                    {!visible && '???'}
+                                </span>
+                            </button>
                         </li>
                     );
                 })}

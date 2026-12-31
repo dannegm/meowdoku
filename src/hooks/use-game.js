@@ -12,6 +12,7 @@ import {
 } from '@/helpers/board';
 import { getHint } from '@/helpers/hints';
 import { puzzleOf } from '@/helpers/levels';
+import { playSound } from '@/helpers/sound';
 import { starsFor } from '@/helpers/stars';
 import { settings } from '@/services/settings';
 
@@ -80,6 +81,7 @@ export const useGame = level => {
     const markHinted = value => settings.set(`progressV4.hinted.${level.id}`, value);
 
     const finish = () => {
+        playSound('spell');
         const time = Math.max(1, $elapsed.current);
         const hinted = settings.get(`progressV4.hinted.${level.id}`, false);
         const stars = starsFor({ size: level.size, time, hinted });
@@ -130,6 +132,9 @@ export const useGame = level => {
         // Short buzz on phones that support it.
         navigator.vibrate?.(previous === CAT ? 10 : 25);
         const next = setCells($board.current, [cell], previous === CAT ? EMPTY : CAT);
+        // Same rule as the board's red cell.
+        const wrong = !level.solution.has(cell) || conflictsOf(puzzle, next).has(cell);
+        if (previous !== CAT && wrong) playSound('angry');
         commit(previous === CAT ? next : withAutoMarks(next, cell));
     };
 

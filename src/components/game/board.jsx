@@ -1,3 +1,5 @@
+import { useEffect, useRef } from 'react';
+
 import { BoardCat } from '@/components/game/board-cat';
 import { MarkIcon } from '@/components/mark-icon';
 import { regionColor, regionInk } from '@/constants/regions';
@@ -48,6 +50,7 @@ const Cell = ({
     targeted,
     revealed,
     solved,
+    $landed,
 }) => {
     const row = Math.floor(cell / size);
     const col = cell % size;
@@ -94,7 +97,13 @@ const Cell = ({
                     })}
                     style={{ animationDelay: solved ? sweepDelay : undefined }}
                 >
-                    <BoardCat region={region} drawn={skin} mood={mood} className='size-full' />
+                    <BoardCat
+                        region={region}
+                        drawn={skin}
+                        vocal={() => $landed.current && !wrong && !revealed}
+                        mood={mood}
+                        className='size-full'
+                    />
                 </span>
             )}
             {value === MARK && (
@@ -130,6 +139,11 @@ export const Board = ({ level, game, skins, finished }) => {
     const { size, regions, solution } = level;
     const { board, puzzle, hint, revealed } = game;
     const gestures = useBoardGestures({ size, game });
+    // False while the saved cats are drawn for the first time.
+    const $landed = useRef(false);
+    useEffect(() => {
+        $landed.current = true;
+    }, []);
     const [colorblindMode] = useSettings('colorblindMode', false);
     const conflicts = conflictsOf(puzzle, board);
     const focus = new Set(hint?.focus);
@@ -167,6 +181,7 @@ export const Board = ({ level, game, skins, finished }) => {
                         targeted={targets.has(cell)}
                         revealed={revealed}
                         solved={finished}
+                        $landed={$landed}
                     />
                 ))}
             </div>

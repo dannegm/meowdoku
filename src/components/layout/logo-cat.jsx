@@ -6,6 +6,7 @@ import { defaultSettings } from '@/constants/default-settings';
 import { foundCats } from '@/helpers/album';
 import { randomCat } from '@/helpers/cats';
 import { settings } from '@/services/settings';
+import { meow } from '@/helpers/meow';
 
 const FIREWORKS_MS = 1700;
 
@@ -31,9 +32,11 @@ export const LogoCat = () => {
 
     const change = () => {
         const [fresh] = newcomers(settings.get('album', defaultSettings.album));
-        if (!fresh) return setCat(randomCat);
+        const next = fresh ?? randomCat(cat);
+        setCat(next);
+        meow(next);
+        if (!fresh) return;
         settings.set(`album.greeted.${fresh.id}`, true);
-        setCat(fresh);
         setParty(count => count + 1);
     };
 

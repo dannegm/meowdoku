@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 import { CAT, EMPTY, MARK } from '@/helpers/board';
+import { playClick } from '@/helpers/sound';
 
 const DOUBLE_TAP_MS = 300;
 
@@ -43,6 +44,7 @@ export const useBoardGestures = ({ size, game }) => {
         if (game.locked || $gesture.current || event.button !== 0) return;
         const cell = cellAt($element.current, size, event);
         if (cell === null) return;
+        playClick();
         $element.current.setPointerCapture(event.pointerId);
         $gesture.current = {
             pointerId: event.pointerId,
@@ -97,6 +99,7 @@ export const useBoardGestures = ({ size, game }) => {
         const cell = Number(event.target.dataset.cell);
         if (game.locked || Number.isNaN(cell) || !['Enter', ' '].includes(event.key)) return;
         event.preventDefault();
+        playClick();
         if (event.key === ' ') return game.toggleMark(cell);
         game.snapshot();
         game.toggleCat(cell);

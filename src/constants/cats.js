@@ -9,7 +9,7 @@ const BROWN = tone(0.53, 0.08, 55);
 const CHOCOLATE = tone(0.38, 0.055, 45);
 
 // `name` is the default one. `starter` cats are in the album from the start; `fixed` ones can't be
-// renamed.
+// renamed; `grumpy` ones have a bad-tempered meow.
 // `fur` drives the contrast check against the tile. `patches` name shapes drawn by CatIcon.
 // A cat's number in the album is its place in this list: add new ones at the end.
 export const CATS = [
@@ -118,7 +118,7 @@ export const CATS = [
         iris: tone(0.72, 0.13, 235),
         iris2: tone(0.8, 0.15, 75),
     },
-    { id: 'carbon', name: 'Carbón', fur: BLACK, iris: tone(0.68, 0.16, 50) },
+    { id: 'carbon', grumpy: true, name: 'Carbón', fur: BLACK, iris: tone(0.68, 0.16, 50) },
     {
         id: 'plata',
         name: 'Plata',
@@ -126,7 +126,13 @@ export const CATS = [
         stripes: tone(0.55, 0.02, 270),
         iris: tone(0.82, 0.17, 140),
     },
-    { id: 'sombra', name: 'Sombra', fur: tone(0.45, 0.012, 270), iris: tone(0.87, 0.17, 95) },
+    {
+        id: 'sombra',
+        grumpy: true,
+        name: 'Sombra',
+        fur: tone(0.45, 0.012, 270),
+        iris: tone(0.87, 0.17, 95),
+    },
     { id: 'indigo', name: 'Índigo', fur: tone(0.6, 0.06, 255), iris: tone(0.68, 0.16, 50) },
     { id: 'lavanda', name: 'Lavanda', fur: tone(0.74, 0.05, 320), iris: tone(0.87, 0.17, 95) },
     { id: 'almendra', name: 'Almendra', fur: tone(0.84, 0.06, 65), iris: tone(0.82, 0.17, 140) },
@@ -257,6 +263,7 @@ export const CATS = [
     },
     {
         id: 'jaguar',
+        grumpy: true,
         name: 'Jaguar',
         fur: tone(0.72, 0.13, 65),
         spots: tone(0.3, 0.03, 40),
