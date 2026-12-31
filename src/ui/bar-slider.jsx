@@ -21,7 +21,7 @@ export const BarSlider = ({ value, bars = 20, className, ...props }) => (
                         key={index}
                         aria-hidden
                         className={cn(
-                            'h-6 w-1.5 rounded-full transition-colors duration-150',
+                            'h-6 w-2 rounded-full transition-colors duration-150',
                             { 'bg-brand': index < value, 'bg-foreground/25': index >= value },
                         )}
                     />
