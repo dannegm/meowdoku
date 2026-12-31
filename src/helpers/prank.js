@@ -1,8 +1,9 @@
 import { releaseHearts } from '@/helpers/hearts';
 
-// What quick taps on a cat of the album set off: after 7, Haku jumps, flips, stays belly up for a
+// What quick taps on a cat of the album set off: after 7, a playful one jumps, flips, stays belly up for a
 // while and jumps back; after 3, a grumpy cat loses its temper and trembles with its fur on end;
 // after 4, a flirty one lets out hearts; a single one sends a shy one into hiding; after 5, a foodie gets a snack.
+// A cat with `temper` flips a coin on each run of taps: lose its temper or do its own thing.
 const PAUSE_MS = 1500;
 
 const at = (offset, y, turn, easing = 'ease-in-out') => ({
@@ -57,29 +58,31 @@ const PRANKS = {
 };
 
 const prankOf = cat =>
-    (cat.id === 'blanco' && 'flip') || (cat.personality === 'grumpy' && 'angry') ||
+    (cat.personality === 'playful' && 'flip') || (cat.personality === 'grumpy' && 'angry') ||
     (cat.personality === 'flirty' && 'hearts') ||
     (cat.personality === 'shy' && 'hide') ||
     (cat.personality === 'foodie' && 'feast') ||
     null;
 
 let tapped = null;
+let drawn = null;
 let taps = 0;
 let last = 0;
 let busyUntil = 0;
 
 // Counts a tap and, when it completes a prank, plays it and says which one and for how long.
 export const tapForPrank = (cat, $art) => {
-    const name = prankOf(cat);
     const now = Date.now();
-    if (!name || !$art || now < busyUntil) return null;
+    if (!$art || now < busyUntil) return null;
 
     taps = tapped === cat.id && now - last < PAUSE_MS ? taps + 1 : 1;
+    if (taps === 1) drawn = cat.temper && Math.random() < 0.5 ? 'angry' : prankOf(cat);
+    const name = drawn;
     tapped = cat.id;
     last = now;
 
     const prank = PRANKS[name];
-    if (taps < prank.taps) return null;
+    if (!prank || taps < prank.taps) return null;
 
     taps = 0;
     busyUntil = now + prank.duration;

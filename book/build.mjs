@@ -61,7 +61,7 @@ const cat = (size, extra = '', coat = 'naranja') => {
     const darkMouth = !blaze && darkAt('mask');
     const eyes = [33, 67].map(x => `<ellipse cx="${x}" cy="56" rx="8" ry="9.5" fill="${c.iris ? hex(c.iris) : C_INK}"/>${c.iris ? `<ellipse cx="${x}" cy="56.5" rx="4.5" ry="7" fill="${C_INK}"/>` : ''}<circle cx="${x + 2.5}" cy="52.5" r="3" fill="#fff"/><circle cx="${x - 2}" cy="60" r="1.6" fill="#fff"/>`).join('');
     return `<svg width="${size}" height="${size}" aria-hidden="true" ${extra} viewBox="0 0 100 100" style="overflow:visible">
-<g fill="${c.ears ? hex(c.ears) : fur}" stroke="${C_INK}" stroke-width="4.5" stroke-linejoin="round"><path d="M12 50 13 15q1-9 9-5l27 17Z"/><path d="M88 50 87 15q-1-9-9-5L51 27Z"/></g>
+<g fill="${c.ears ? hex(c.ears) : fur}" stroke="${C_INK}" stroke-width="4.5" stroke-linejoin="round"><path d="${c.leftEar ?? 'M12 50 13 15q1-9 9-5l27 17Z'}"/><path d="M88 50 87 15q-1-9-9-5L51 27Z"/></g>
 <g fill="#ff8fb1"><path d="M19 35 20 19l15 10Z"/><path d="M81 35 80 19 65 29Z"/></g>
 <path d="M50 21c27 0 43 17 43 37 0 23-19 34-43 34S7 81 7 58c0-20 16-37 43-37Z" fill="${fur}" stroke="${C_INK}" stroke-width="4.5"/>
 ${(c.patches ?? []).map(([n, color]) => `<path d="${PATCHES[n]}" fill="${hex(color)}"/>`).join('')}
@@ -431,7 +431,7 @@ const michi = (x, coat) => {
 <path d="M46 66h8l-4 4Z" fill="#e8557f"/><path d="M41 74q9 3 18 0-1 13-9 13t-9-13Z" fill="#b23a5a" stroke="${C_INK}" stroke-width="3" stroke-linejoin="round"/>
 <g fill="#ff6f91" opacity="0.5"><ellipse cx="20" cy="70" rx="8" ry="5"/><ellipse cx="80" cy="70" rx="8" ry="5"/></g>`;
     return `<g transform="translate(${x - 75} 188) scale(1.5)">
-<g fill="${skin}" stroke="${C_INK}" stroke-width="3.5" stroke-linejoin="round"><path d="M12 50 13 15q1-9 9-5l27 17Z"/><path d="M88 50 87 15q-1-9-9-5L51 27Z"/></g>
+<g fill="${skin}" stroke="${C_INK}" stroke-width="3.5" stroke-linejoin="round"><path d="${CATS.find(item => item.id === coat).leftEar ?? 'M12 50 13 15q1-9 9-5l27 17Z'}"/><path d="M88 50 87 15q-1-9-9-5L51 27Z"/></g>
 <g fill="#ff8fb1"><path d="M19 35 20 19l15 10Z"/><path d="M81 35 80 19 65 29Z"/></g>
 <path d="M50 21c27 0 43 17 43 37 0 23-19 34-43 34S7 81 7 58c0-20 16-37 43-37Z" fill="${skin}" stroke="${C_INK}" stroke-width="3.5"/>
 ${face}

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 
+import { CatDuo } from '@/components/cat-duo';
 import { BITES } from '@/components/cat-food';
 import { CatIcon } from '@/components/cat-icon';
 import { PERSONALITIES } from '@/constants/personalities';
@@ -10,7 +11,7 @@ const between = (min, max) => min + Math.random() * (max - min);
 const BITE_MS = 600;
 
 // A cat of the album that now and then does something of its own.
-export const AlbumCat = ({ cat, food, mood, ...props }) => {
+export const AlbumCat = ({ cat, duo, food, mood, ...props }) => {
     const [gesture, setGesture] = useState(null);
     // Drawn on each visit to the album; a tap gets the cat out.
     const [boxed, setBoxed] = useState(() => rollBox(cat));
@@ -22,6 +23,7 @@ export const AlbumCat = ({ cat, food, mood, ...props }) => {
         const timer = setInterval(() => setBites(count => Math.min(count + 1, BITES)), BITE_MS);
         return () => clearInterval(timer);
     }, [food]);
+    const Art = duo ? CatDuo : CatIcon;
     // Licks its lips once the snack is gone.
     const full = Boolean(food) && bites >= BITES;
 
@@ -45,13 +47,13 @@ export const AlbumCat = ({ cat, food, mood, ...props }) => {
     }, [cat.personality]);
 
     return (
-        <CatIcon
+        <Art
             cat={cat}
             gesture={full ? 'tongue' : gesture}
             mood={full ? 'happy' : mood}
             food={food}
             bites={bites}
-            boxed={boxed}
+            boxed={boxed && !duo}
             onPointerDown={() => setBoxed(false)}
             {...props}
         />

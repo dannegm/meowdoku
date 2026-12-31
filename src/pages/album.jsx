@@ -7,6 +7,7 @@ import { PageHeader } from '@/components/layout/page-header';
 import { CATS } from '@/constants/cats';
 import { defaultSettings } from '@/constants/default-settings';
 import { PERSONALITIES } from '@/constants/personalities';
+import { isHaku, isPan, rollDuo } from '@/helpers/duo';
 import { foundCats, isUnlocked, nameOf, numberOf } from '@/helpers/album';
 import { meow } from '@/helpers/meow';
 import { endStroke, moveStroke, startStroke } from '@/helpers/petting';
@@ -24,6 +25,8 @@ export const AlbumPage = () => {
     const found = foundCats(album).length;
     const [angry, setAngry] = useState(null);
 
+    // Drawn on each visit: Haku leaves its own card to sit on Pan's.
+    const [together] = useState(rollDuo);
     const [meal, setMeal] = useState(null);
     const [petted, setPetted] = useState(null);
     // The click that ends a caress is not a tap.
@@ -73,6 +76,7 @@ export const AlbumPage = () => {
                 {CATS.map(cat => {
                     const unlocked = isUnlocked(album, cat);
                     const visible = unlocked || admin;
+                    const away = together && isHaku(cat);
 
                     return (
                         <li key={cat.id} className='flex'>
@@ -93,8 +97,10 @@ export const AlbumPage = () => {
                                 <span className='absolute top-2 left-2.5 text-xs text-muted-foreground tabular-nums'>
                                     #{numberOf(cat)}
                                 </span>
-                                {visible && (
+                                {away && <span className='size-20' />}
+                                {visible && !away && (
                                     <AlbumCat
+                                        duo={together && isPan(cat)}
                                         cat={cat}
                                         className='size-20'
                                         mood={

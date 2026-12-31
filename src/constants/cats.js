@@ -32,6 +32,8 @@ export const CATS = [
         voice: voice(6, -2.5),
         personality: 'playful',
         name: 'Haku',
+        // Its right ear (left on screen) is missing a little bite.
+        leftEar: 'M12 50l.8-29 3.2-1.2-3.1-1.2.1-3.6q1-9 9-5l27 17Z',
         fixed: true,
         starter: true,
         fur: WHITE,
@@ -42,6 +44,7 @@ export const CATS = [
         voice: voice(6),
         personality: 'flirty',
         name: 'Dugui',
+        temper: true,
         fixed: true,
         fur: tone(0.31, 0.035, 45),
         iris: tone(0.87, 0.17, 95),
@@ -62,6 +65,7 @@ export const CATS = [
         stripes: tone(0.32, 0.035, 55),
         iris: tone(0.74, 0.12, 115),
         patches: [['face', WHITE]],
+        freckles: true,
     },
     {
         id: 'naranja',
@@ -286,6 +290,7 @@ export const CATS = [
         voice: voice(1, -4),
         personality: 'shy',
         name: 'Tomás',
+        temper: true,
         fur: GRAY,
         patches: [['blaze', WHITE]],
     },

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { BITES, CatFood } from '@/components/cat-food';
 import { CatBox } from '@/components/cat-box';
+import { MeerkatToy } from '@/components/meerkat-toy';
 import { PartyHat } from '@/components/party-hat';
 import { CATS } from '@/constants/cats';
 import { hatFor } from '@/helpers/party';
@@ -47,6 +48,9 @@ const SPIKES = `M${Array.from({ length: 36 }, (_, step) => {
 
 const AWAKE_MS = 3000;
 const GLARE_ODDS = 0.3;
+const TOY_ODDS = 0.15;
+
+const EAR = 'M12 50 13 15q1-9 9-5l27 17Z';
 
 const eyesFor = (cat, mood, gesture, blink) => {
     const line = isDarkAt(cat, 'mask') ? LIGHT : INK;
@@ -148,6 +152,7 @@ export const CatIcon = ({
     gesture,
     bristled,
     boxed,
+    smitten,
     food,
     bites = 0,
     className,
@@ -172,12 +177,17 @@ export const CatIcon = ({
         return () => clearTimeout(timer);
     }, [woken]);
     // A cat that is celebrating or upset is wide awake.
-    if (mood === 'open' && isAsleep(cat)) gesture = 'sleep';
+    // Nor does one in love doze off or frown.
+    if (mood === 'open' && !smitten && isAsleep(cat)) gesture = 'sleep';
+    // Now and then Haku shows up carrying its toy, unless the mouth or the face is taken.
+    const [play] = useState(Math.random);
+    const toy = cat.id === 'blanco' && play < TOY_ODDS && !food && !boxed;
+    if (toy && (gesture === 'yawn' || gesture === 'tongue')) gesture = null;
     const sleeping = gesture === 'sleep';
     if (woken && sleeping) gesture = null;
     // Now and then a grumpy cat shows up with a serious look.
     const [temper] = useState(Math.random);
-    if (!gesture && mood === 'open' && cat.personality === 'grumpy' && temper < GLARE_ODDS) {
+    if (!gesture && !smitten && mood === 'open' && (cat.personality === 'grumpy' || cat.temper) && temper < GLARE_ODDS) {
         gesture = 'glare';
     }
     const wake = event => {
@@ -208,7 +218,7 @@ export const CatIcon = ({
                     strokeLinejoin='round'
                 >
                     <path
-                        d='M12 50 13 15q1-9 9-5l27 17Z'
+                        d={cat.leftEar ?? EAR}
                         className={cn({ 'origin-[25px_35px] animate-twitch': gesture === 'ears' })}
                     />
                     <path d='M88 50 87 15q-1-9-9-5L51 27Z' />
@@ -257,6 +267,16 @@ export const CatIcon = ({
                         <ellipse cx='20' cy='70' rx='8' ry='5' />
                         <ellipse cx='80' cy='70' rx='8' ry='5' />
                     </g>
+                    {cat.freckles && (
+                        <g fill='#f2789c'>
+                            <circle cx='35' cy='69' r='1.8' />
+                            <circle cx='30' cy='73' r='1.5' />
+                            <circle cx='37' cy='75' r='1.3' />
+                            <circle cx='65' cy='69' r='1.8' />
+                            <circle cx='70' cy='73' r='1.5' />
+                            <circle cx='63' cy='75' r='1.3' />
+                        </g>
+                    )}
                     {eyesFor(cat, mood, gesture, blink)}
                     <path d='M45 68.5q5-3 10 0-1 5-5 6-4-1-5-6Z' fill='#e8557f' />
                     {gesture === 'yawn' && (
@@ -295,6 +315,7 @@ export const CatIcon = ({
                     <g stroke={INK} strokeWidth='2.5' strokeLinecap='round'>
                         <path d='M14 61 0 58M15 77 2 82M86 61l14-3M85 77l13 5' />
                     </g>
+                    {toy && <MeerkatToy />}
                 </g>
                 {hat && <PartyHat {...hat} />}
                 {/* Donut frosting stays on the muzzle once it is gone. */}

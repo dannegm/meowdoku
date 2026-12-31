@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { Fireworks } from '@/components/album/fireworks';
+import { CatDuo } from '@/components/cat-duo';
 import { CatIcon } from '@/components/cat-icon';
 import { defaultSettings } from '@/constants/default-settings';
 import { rollBox } from '@/helpers/box';
 import { foundCats } from '@/helpers/album';
+import { isPan, rollDuo } from '@/helpers/duo';
 import { randomCat } from '@/helpers/cats';
 import { settings } from '@/services/settings';
 import { meow } from '@/helpers/meow';
@@ -26,6 +28,8 @@ export const LogoCat = () => {
     });
     const [party, setParty] = useState(0);
     const [boxed, setBoxed] = useState(() => rollBox(cat));
+    const [duo, setDuo] = useState(rollDuo);
+    const Art = duo && isPan(cat) && !boxed ? CatDuo : CatIcon;
 
     useEffect(() => {
         if (!party) return;
@@ -52,6 +56,7 @@ export const LogoCat = () => {
         const next = fresh ?? randomCat(cat);
         setCat(next);
         setBoxed(!fresh && rollBox(next));
+        setDuo(rollDuo());
         meow(next);
         if (!fresh) return;
         settings.set(`album.greeted.${fresh.id}`, true);
@@ -71,7 +76,7 @@ export const LogoCat = () => {
             >
                 {/* The key restarts the wiggle for every new cat. */}
                 <span key={cat.id} className='flex animate-wiggle-in'>
-                    <CatIcon cat={cat} boxed={boxed} className='size-16 animate-float' />
+                    <Art cat={cat} boxed={boxed} className='size-16 animate-float' />
                 </span>
             </button>
         </span>
