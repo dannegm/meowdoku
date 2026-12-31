@@ -10,6 +10,13 @@ const isDone = ({ kind, targets }, board) =>
 
 const stepOf = board => TUTORIAL_STEPS.find(step => !isDone(step, board));
 
+// The board as it is when the step at `index` begins.
+const boardAt = index =>
+    TUTORIAL_STEPS.slice(0, index).reduce(
+        (board, { kind, targets }) => setCells(board, targets, kind === 'place' ? CAT : MARK),
+        emptyBoard(TUTORIAL_LEVEL.size),
+    );
+
 // The same board a level uses, but only what the current step asks for can be done. Nothing is
 // saved.
 export const useTutorial = () => {
@@ -25,6 +32,16 @@ export const useTutorial = () => {
         $board.current = next;
         setBoard(next);
         if (!stepOf(next)) playSound('spell');
+    };
+
+    // Undoes the step before the current one; from the first it goes back to the introduction.
+    const back = () => {
+        const current = stepOf($board.current);
+        const index = current ? TUTORIAL_STEPS.indexOf(current) : TUTORIAL_STEPS.length;
+        if (!index) return setStarted(false);
+        const previous = boardAt(index - 1);
+        $board.current = previous;
+        setBoard(previous);
     };
 
     // The targets of the current step among the given cells.
@@ -59,10 +76,14 @@ export const useTutorial = () => {
         total: TUTORIAL_STEPS.length,
         started,
         start: () => setStarted(true),
+        back,
         solved,
         revealed: false,
         locked: !started || solved,
-        hint: started && step ? { targets: pending, focus: step.focus } : null,
+        hint:
+            started && step
+                ? { targets: pending, focus: step.focus, soft: true, cross: step.kind === 'mark' }
+                : null,
         snapshot: () => {},
         paint,
         toggleMark,

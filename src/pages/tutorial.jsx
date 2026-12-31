@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link } from '@tanstack/react-router';
-import { ArrowRightIcon } from '@phosphor-icons/react';
+import { ArrowLeftIcon, ArrowRightIcon } from '@phosphor-icons/react';
 
 import { CatIcon } from '@/components/cat-icon';
 import { Board } from '@/components/game/board';
@@ -31,10 +31,14 @@ export const TutorialPage = () => {
         <main className='mx-auto flex min-h-dvh max-w-lg flex-col gap-4 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]'>
             <PageHeader title='Cómo jugar' />
 
-            <div role='status' className='flex min-h-24 items-center gap-3'>
+            {/* Both this box and the row of buttons keep their height, so nothing below or above
+                moves as the texts change. */}
+            <div role='status' className='flex h-32 shrink-0 items-center gap-3'>
                 <CatIcon mood={game.solved ? 'happy' : 'open'} className='size-14 shrink-0' />
-                <p key={message} className='flex-1 animate-rise rounded-2xl bg-card p-3 text-sm'>
-                    {message}
+                <p className='flex h-full flex-1 items-center rounded-2xl bg-card p-3 text-sm'>
+                    <span key={message} className='animate-in duration-300 fade-in-0'>
+                        {message}
+                    </span>
                 </p>
             </div>
 
@@ -42,24 +46,36 @@ export const TutorialPage = () => {
                 <Board level={TUTORIAL_LEVEL} game={game} finished={Boolean(phase)} />
             </div>
 
-            <div className='flex flex-1 flex-col items-center justify-end gap-3'>
-                {game.started && !game.solved && (
-                    <p className='text-sm text-muted-foreground'>
-                        Paso {game.number} de {game.total}
-                    </p>
-                )}
-                {!game.started && (
-                    <Button className='w-full' onClick={game.start}>
-                        Empezar
-                        <ArrowRightIcon weight='bold' />
-                    </Button>
-                )}
-                {game.solved && (
-                    <Button className='w-full' render={<Link to='/' />} nativeButton={false}>
-                        Ir a jugar
-                        <ArrowRightIcon weight='bold' />
-                    </Button>
-                )}
+            <div className='flex flex-1 items-end gap-2'>
+                <Button
+                    variant='secondary'
+                    size='icon'
+                    className='size-13'
+                    aria-label='Paso anterior'
+                    disabled={!game.started}
+                    onClick={game.back}
+                >
+                    <ArrowLeftIcon weight='bold' />
+                </Button>
+                <div className='flex h-13 flex-1 items-center justify-center'>
+                    {!game.started && (
+                        <Button className='w-full animate-beckon' onClick={game.start}>
+                            Empezar
+                            <ArrowRightIcon weight='bold' />
+                        </Button>
+                    )}
+                    {game.started && !game.solved && (
+                        <p className='text-sm text-muted-foreground'>
+                            Paso {game.number} de {game.total}
+                        </p>
+                    )}
+                    {game.solved && (
+                        <Button className='w-full' render={<Link to='/' />} nativeButton={false}>
+                            Ir a jugar
+                            <ArrowRightIcon weight='bold' />
+                        </Button>
+                    )}
+                </div>
             </div>
         </main>
     );

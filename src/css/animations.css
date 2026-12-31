@@ -12,6 +12,7 @@
     --animate-wiggle: wiggle 1s ease-in-out infinite;
     --animate-float: float 3s ease-in-out infinite;
     --animate-blink: blink 4s infinite;
+    --animate-beckon: beckon 1.4s ease-in-out infinite;
     --animate-twitch: twitch 0.4s ease-in-out 3;
     --animate-yawn: yawn 1.6s ease-in-out both;
 
@@ -111,6 +112,23 @@
     @keyframes float {
         50% {
             transform: translateY(-0.4rem) rotate(3deg);
+        }
+    }
+    /* Two little hops and a rest, to say "tap here". */
+    @keyframes beckon {
+        0%,
+        50%,
+        100% {
+            transform: translateY(0);
+        }
+        15% {
+            transform: translateY(-0.6rem);
+        }
+        30% {
+            transform: translateY(0);
+        }
+        40% {
+            transform: translateY(-0.25rem);
         }
     }
     @keyframes twitch {

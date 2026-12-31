@@ -48,6 +48,8 @@ const Cell = ({
     wrong,
     dimmed,
     targeted,
+    soft,
+    cross,
     revealed,
     solved,
     $landed,
@@ -66,7 +68,9 @@ const Cell = ({
             className={cn(
                 'relative flex min-h-0 items-center justify-center rounded-(--cell-radius) bg-(--cell-color) transition-[opacity,filter,scale] duration-200 focus-visible:z-10 focus-visible:outline-3 active:scale-90',
                 {
-                    'opacity-30 saturate-50': dimmed,
+                    'opacity-30 saturate-50': dimmed && !soft,
+                    // Lighter, for when the colors still have to be told apart.
+                    'opacity-60': dimmed && soft,
                     'bg-destructive': wrong,
                     // Each cell jumps as the shine reaches it.
                     'animate-pop-in': !solved,
@@ -129,8 +133,14 @@ const Cell = ({
                     style={{ animationDelay: sweepDelay }}
                 />
             )}
-            {targeted && (
+            {targeted && !cross && (
                 <span className='absolute size-2/5 animate-pulse rounded-full bg-board-ink ring-2 ring-white' />
+            )}
+            {/* Where an X is wanted, the pointer is a small one. */}
+            {targeted && cross && (
+                <span className='absolute flex size-2/5 animate-pulse drop-shadow-[0_0_2px_white]'>
+                    <MarkIcon className='size-full text-board-ink' />
+                </span>
             )}
         </button>
     );
@@ -180,6 +190,8 @@ export const Board = ({ level, game, skins, finished }) => {
                         }
                         dimmed={focus.size > 0 && !focus.has(cell) && !targets.has(cell)}
                         targeted={targets.has(cell)}
+                        soft={hint?.soft}
+                        cross={hint?.cross}
                         revealed={revealed}
                         solved={finished}
                         $landed={$landed}
