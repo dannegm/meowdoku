@@ -9,20 +9,24 @@ const SILHOUETTE =
 // Fewer colors leave room for wider gaps, the same way the board spaces its cells.
 const gapOf = total => `${Math.max(0.125, 0.5 - total * 0.025)}rem`;
 
-// Hops every tile of a color at once. Played through the Web Animations API so it
-// doesn't fight the animation classes of the tiles.
+// Hops every tile of a color at once while the others darken a little. Played through the Web
+// Animations API so it doesn't fight the animation classes of the tiles.
 const bounce = region => {
     playSound('whoosh');
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    document
-        .querySelectorAll(`[data-block="Board"] [data-region="${region}"]`)
-        .forEach(cell =>
-            cell.animate(
-                [{}, { transform: 'translateY(-30%) scale(1.12)', zIndex: 10, offset: 0.4 }, {}],
-                { duration: 500, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' },
-            ),
+    document.querySelectorAll('[data-block="Board"] [data-region]').forEach(cell => {
+        if (cell.dataset.region !== String(region)) {
+            const dark = { filter: 'brightness(0.55)' };
+            cell.animate([{}, { ...dark, offset: 0.2 }, { ...dark, offset: 0.7 }, {}], 700);
+            return;
+        }
+        if (still) return;
+        cell.animate(
+            [{}, { transform: 'translateY(-30%) scale(1.12)', zIndex: 10, offset: 0.4 }, {}],
+            { duration: 500, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' },
         );
+    });
 };
 
 // One cat per color region: outlined while missing, filled once found. Found ones go first, in
