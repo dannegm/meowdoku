@@ -13,6 +13,7 @@
     --animate-float: float 3s ease-in-out infinite;
     --animate-blink: blink 4s infinite;
     --animate-demo: demo 4s ease-out infinite both;
+    --animate-beat: beat 1s ease-in-out infinite;
     --animate-beckon: beckon 1.4s ease-in-out infinite;
     --animate-twitch: twitch 0.4s ease-in-out 3;
     --animate-yawn: yawn 1.6s ease-in-out both;
@@ -145,6 +146,12 @@
         100% {
             opacity: 1;
             transform: scale(1);
+        }
+    }
+    @keyframes beat {
+        50% {
+            opacity: 0.55;
+            transform: scale(1.3);
         }
     }
     @keyframes twitch {

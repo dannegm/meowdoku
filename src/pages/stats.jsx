@@ -112,10 +112,10 @@ export const StatsPage = () => {
                         aria-label='Actualizar en vivo'
                         aria-pressed={live}
                         title={live ? 'En vivo: activado' : 'En vivo: desactivado'}
-                        className={cn({ 'bg-brand text-brand-foreground': live })}
+                        className={cn({ 'bg-success text-success-foreground': live })}
                         onClick={() => setLive(!live)}
                     >
-                        <BroadcastIcon weight='bold' className={cn({ 'animate-pulse': live })} />
+                        <BroadcastIcon weight='bold' className={cn({ 'animate-beat': live })} />
                     </Button>
                 }
             />
