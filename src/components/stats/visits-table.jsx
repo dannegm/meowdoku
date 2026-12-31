@@ -1,6 +1,21 @@
 import { useEffect, useState } from 'react';
-import { CaretDownIcon, CaretLeftIcon, CaretRightIcon, CaretUpIcon } from '@phosphor-icons/react';
+import {
+    CaretDownIcon,
+    CaretLeftIcon,
+    CaretRightIcon,
+    CaretUpIcon,
+    RobotIcon,
+    UserIcon,
+} from '@phosphor-icons/react';
 
+import {
+    BrowserIcon,
+    CodeIcon,
+    DeviceIcon,
+    Flag,
+    SystemIcon,
+    countryName,
+} from '@/components/stats/icons';
 import { TRACKING_CODES } from '@/constants/tracking';
 import { fetchVisits } from '@/helpers/tracking';
 import { cn } from '@/helpers/utils';
