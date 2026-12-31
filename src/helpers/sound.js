@@ -1,3 +1,4 @@
+import { defaultSettings } from '@/constants/default-settings';
 import { settings } from '@/services/settings';
 
 // Sound effects from public/sounds, through Web Audio so they overlap and start at once.
@@ -53,7 +54,7 @@ export const playSound = async (name, rate = 1) => {
     source.playbackRate.value = rate;
     // Squared, so the slider feels even to the ear.
     const gain = context.createGain();
-    gain.gain.value = settings.get('volume', 1) ** 2;
+    gain.gain.value = settings.get('volume', defaultSettings.volume) ** 2;
     source.connect(gain).connect(context.destination);
     source.start();
 };

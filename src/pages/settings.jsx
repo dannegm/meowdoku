@@ -17,6 +17,7 @@ import { forceRefresh } from '@/helpers/app-update';
 import { mergeAlbum, mergeBackup, saveBackup } from '@/helpers/backup';
 import { playClick } from '@/helpers/sound';
 import { cn } from '@/helpers/utils';
+import { BarSlider } from '@/ui/bar-slider';
 import { Button } from '@/ui/button';
 import { Dialog } from '@/ui/dialog';
 import { Switch } from '@/ui/switch';
@@ -40,7 +41,7 @@ export const SettingsPage = () => {
     const done = Object.keys(progress.completed).length;
     const [autoMark, setAutoMark] = useSettings('autoMark', false);
     const [sound, setSound] = useSettings('sound', true);
-    const [volume, setVolume] = useSettings('volume', 1);
+    const [volume, setVolume] = useSettings('volume', defaultSettings.volume);
     const [restored, setRestored] = useState(null);
     const $file = useRef(null);
     const [, setAdmin] = useSettings('admin', false);
@@ -101,21 +102,15 @@ export const SettingsPage = () => {
                     onCheckedChange={setSound}
                 />
                 {sound && (
-                    <label className='flex animate-in items-center gap-4 px-4 pb-4 duration-200 fade-in-0'>
+                    <div className='flex animate-in items-center gap-4 px-4 pb-4 duration-200 fade-in-0'>
                         <span className='text-sm text-muted-foreground'>Volumen</span>
-                        <input
-                            type='range'
-                            min={0}
-                            max={100}
-                            step={5}
-                            value={Math.round(volume * 100)}
-                            onChange={event => setVolume(event.target.value / 100)}
+                        <BarSlider
+                            value={Math.round(volume * 20)}
+                            onValueChange={bars => setVolume(bars / 20)}
                             // A sample of how loud it is now.
-                            onPointerUp={playClick}
-                            onKeyUp={playClick}
-                            className='h-8 min-w-0 flex-1 accent-brand'
+                            onValueCommitted={playClick}
                         />
-                    </label>
+                    </div>
                 )}
             </section>
             <Toggle
