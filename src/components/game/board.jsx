@@ -6,7 +6,7 @@ import { regionColor, regionInk } from '@/constants/regions';
 import { useBoardGestures } from '@/hooks/use-board-gestures';
 import { useSettings } from '@/hooks/use-settings';
 import { SWEEP_STEP_MS } from '@/hooks/use-win-sequence';
-import { CAT, MARK, conflictsOf } from '@/helpers/board';
+import { CAT, MARK } from '@/helpers/board';
 import { cn } from '@/helpers/utils';
 
 const VALUE_LABELS = { [CAT]: 'gato', [MARK]: 'marcada' };
@@ -156,7 +156,7 @@ const Cell = ({
 
 export const Board = ({ level, game, skins, finished }) => {
     const { size, regions, solution } = level;
-    const { board, puzzle, hint, revealed } = game;
+    const { board, hint, revealed } = game;
     const gestures = useBoardGestures({ size, game });
     // False while the saved cats are drawn for the first time.
     const $landed = useRef(false);
@@ -164,7 +164,6 @@ export const Board = ({ level, game, skins, finished }) => {
         $landed.current = true;
     }, []);
     const [colorblindMode] = useSettings('colorblindMode', false);
-    const conflicts = conflictsOf(puzzle, board);
     const focus = new Set(hint?.focus);
     const targets = new Set(hint?.targets);
 
@@ -191,11 +190,7 @@ export const Board = ({ level, game, skins, finished }) => {
                         region={region}
                         edges={colorblindMode ? edgesOf(size, regions, cell) : null}
                         value={revealed ? (solution.has(cell) ? CAT : MARK) : board[cell]}
-                        wrong={
-                            !revealed &&
-                            board[cell] === CAT &&
-                            (conflicts.has(cell) || !solution.has(cell))
-                        }
+                        wrong={!revealed && board[cell] === CAT && !solution.has(cell)}
                         dimmed={focus.size > 0 && !focus.has(cell) && !targets.has(cell)}
                         targeted={targets.has(cell) && !(hint.cross && board[cell] === MARK)}
                         soft={hint?.soft}

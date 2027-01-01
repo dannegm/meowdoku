@@ -8,6 +8,16 @@ const GESTURE_GRACE_MS = 80;
 let frame = null;
 let stop = null;
 
+// Where the scroll box has to be for the section of the level to play to sit at its top, or null.
+export const currentTopOf = element => {
+    const target = element.querySelector('[data-current-section]');
+    if (!target) return null;
+
+    const offset = target.getBoundingClientRect().top - element.getBoundingClientRect().top;
+    // The last sections can't reach the top: the end of the list is as close as they get.
+    return Math.min(element.scrollTop + offset, element.scrollHeight - element.clientHeight);
+};
+
 export const glideToY = (element, target) => {
     stop?.();
 

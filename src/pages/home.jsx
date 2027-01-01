@@ -144,7 +144,13 @@ export const HomePage = () => {
 
                     <div data-block='LevelGroups' className='-mb-4 pt-2'>
                         {groups.map(group => (
-                            <section key={group.size} className='flex flex-col gap-1'>
+                            <section
+                                key={group.size}
+                                data-current-section={
+                                    group.levels.some(level => level.id === resume?.id) || undefined
+                                }
+                                className='flex flex-col gap-1'
+                            >
                                 <h2 className='sticky top-0 z-20 -mx-4 flex items-center justify-between bg-background px-4 py-2 text-lg font-semibold'>
                                     {group.size} × {group.size}
                                     <DifficultyBadge label={group.difficulty} tone={group.tone} />
@@ -167,7 +173,10 @@ export const HomePage = () => {
                     </div>
 
                     {!inBook && BOSS && shows(BOSS) && (
-                        <section className='flex flex-col gap-2 pt-2'>
+                        <section
+                            data-current-section={BOSS.id === resume?.id || undefined}
+                            className='flex flex-col gap-2 pt-2'
+                        >
                             <h2 className='flex items-center justify-between py-2 text-lg font-semibold'>
                                 Nivel final
                                 <DifficultyBadge label={BOSS.difficulty} tone={BOSS.tone} />

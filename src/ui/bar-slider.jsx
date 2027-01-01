@@ -15,15 +15,15 @@ export const BarSlider = ({ value, bars = 20, className, ...props }) => (
         {...props}
     >
         <Slider.Control className='flex h-6 w-full touch-none select-none'>
-            <Slider.Track className='relative flex h-full w-full justify-between'>
+            <Slider.Track className='relative flex h-full w-full gap-1'>
                 {Array.from({ length: bars }, (_, index) => (
                     <span
                         key={index}
                         aria-hidden
-                        className={cn(
-                            'h-6 w-2 rounded-full transition-colors duration-150',
-                            { 'bg-brand': index < value, 'bg-foreground/25': index >= value },
-                        )}
+                        className={cn('h-6 flex-1 rounded-sm transition-colors duration-150', {
+                            'bg-brand': index < value,
+                            'bg-foreground/25': index >= value,
+                        })}
                     />
                 ))}
                 {/* Only for the keyboard and screen readers: the bars show the value. */}

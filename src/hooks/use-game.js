@@ -4,7 +4,6 @@ import {
     CAT,
     EMPTY,
     MARK,
-    conflictsOf,
     emptyBoard,
     foundRegions,
     isSolved,
@@ -27,7 +26,7 @@ export const useGame = level => {
     });
     const [found, setFound] = useState(() => {
         const saved = settings.get(`progressV4.found.${level.id}`, []);
-        return foundRegions(puzzle, level, board, saved);
+        return foundRegions(level, board, saved);
     });
     const [hint, setHint] = useState(null);
     const [revealed, setRevealed] = useState(false);
@@ -94,7 +93,7 @@ export const useGame = level => {
         $board.current = next;
         setBoard(next);
         setHint(current => (current?.targets.some(cell => next[cell] === EMPTY) ? current : null));
-        $found.current = foundRegions(puzzle, level, next, $found.current);
+        $found.current = foundRegions(level, next, $found.current);
         setFound($found.current);
         const won = isSolved(puzzle, next);
         settings.set(`progressV4.found.${level.id}`, won ? [] : $found.current);
@@ -122,8 +121,7 @@ export const useGame = level => {
 
     // With the setting on, a correct cat crosses out everything it rules out.
     const withAutoMarks = (next, cat) => {
-        const correct = level.solution.has(cat) && !conflictsOf(puzzle, next).has(cat);
-        if (!correct || !settings.get('autoMark', false)) return next;
+        if (!level.solution.has(cat) || !settings.get('autoMark', false)) return next;
         const free = puzzle.seen[cat].filter(cell => next[cell] === EMPTY);
         if (free.length) playSound('shine');
         return setCells(next, free, MARK);
@@ -134,8 +132,7 @@ export const useGame = level => {
         navigator.vibrate?.(previous === CAT ? 10 : 25);
         const next = setCells($board.current, [cell], previous === CAT ? EMPTY : CAT);
         // Same rule as the board's red cell.
-        const wrong = !level.solution.has(cell) || conflictsOf(puzzle, next).has(cell);
-        if (previous !== CAT && wrong) playSound('angry');
+        if (previous !== CAT && !level.solution.has(cell)) playSound('angry');
         commit(previous === CAT ? next : withAutoMarks(next, cell));
     };
 

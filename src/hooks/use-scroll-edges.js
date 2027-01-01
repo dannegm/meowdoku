@@ -1,10 +1,19 @@
 import { useEffect, useState } from 'react';
 
-const THRESHOLD = 240;
+import { currentTopOf } from '@/helpers/scroll';
 
-// Ported from ../filapp: whether a scroll box is far enough from its top and from its bottom.
+const THRESHOLD = 8;
+const CURRENT_MARGIN = 80;
+
+// Ported from ../filapp: whether a scroll box can still go up or down, and
+// on which side of the current section it is.
 export const useScrollEdges = $scroller => {
-    const [edges, setEdges] = useState({ canScrollUp: false, canScrollDown: false });
+    const [edges, setEdges] = useState({
+        canScrollUp: false,
+        canScrollDown: false,
+        isPastCurrent: false,
+        isBeforeCurrent: false,
+    });
 
     useEffect(() => {
         const element = $scroller.current;
@@ -13,13 +22,19 @@ export const useScrollEdges = $scroller => {
         const update = () => {
             frame = null;
             const { scrollTop, scrollHeight, clientHeight } = element;
-            const canScrollUp = scrollTop > THRESHOLD;
-            const canScrollDown = scrollHeight - (scrollTop + clientHeight) > THRESHOLD;
+            const currentTop = currentTopOf(element);
+            const isPastCurrent = currentTop !== null && scrollTop > currentTop + CURRENT_MARGIN;
+            const isBeforeCurrent = currentTop !== null && scrollTop < currentTop - CURRENT_MARGIN;
+            const next = {
+                canScrollUp: scrollTop > THRESHOLD || isPastCurrent,
+                canScrollDown:
+                    scrollHeight - (scrollTop + clientHeight) > THRESHOLD || isBeforeCurrent,
+                isPastCurrent,
+                isBeforeCurrent,
+            };
 
             setEdges(prev =>
-                prev.canScrollUp === canScrollUp && prev.canScrollDown === canScrollDown
-                    ? prev
-                    : { canScrollUp, canScrollDown },
+                Object.keys(next).every(key => prev[key] === next[key]) ? prev : next,
             );
         };
         const schedule = () => {
