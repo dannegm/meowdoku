@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { FOODS } from '@/components/cat-food';
+import { releaseHearts } from '@/helpers/hearts';
 import { meow } from '@/helpers/meow';
 import { endStroke, holdScroll, moveStroke, startStroke } from '@/helpers/petting';
 import { tapForPrank } from '@/helpers/prank';
@@ -10,6 +11,8 @@ import { useSneeze } from '@/hooks/use-sneeze';
 
 // As long as the purr sample.
 const PURR_MS = 3000;
+// Not every caress lets out hearts: one of every 2 to 4, drawn again each time.
+const untilHearts = () => 2 + Math.floor(Math.random() * 3);
 
 // What a finger does to a cat: taps (meow, pranks, sneeze) and caresses. `targetProps` go on
 // whatever is touched, with the cat as its first drawing; `artProps` go on the cat.
@@ -21,6 +24,7 @@ export const useCatPlay = cat => {
     // The click that ends a caress is not a tap.
     const $caressed = useRef(false);
     const $timers = useRef({});
+    const $toHearts = useRef(untilHearts());
 
     const later = (key, ms, run) => {
         clearTimeout($timers.current[key]);
@@ -47,6 +51,12 @@ export const useCatPlay = cat => {
         playSound('purr');
         setPetted(true);
         later('purr', PURR_MS, () => setPetted(false));
+
+        $toHearts.current -= 1;
+        if ($toHearts.current > 0) return;
+        $toHearts.current = untilHearts();
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        releaseHearts(event.currentTarget.querySelector('svg'), PURR_MS);
     };
 
     const onClick = event => {
