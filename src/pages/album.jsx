@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { HeartIcon } from '@phosphor-icons/react';
 
 import { CatIcon } from '@/components/cat-icon';
 import { PageHeader } from '@/components/layout/page-header';
@@ -17,6 +18,7 @@ const AlbumCard = ({ cat, album, admin, together }) => {
     const visible = unlocked || admin;
     const away = together && isHaku(cat);
     const { artProps, targetProps } = useCatPlay(cat);
+    const [loved] = useSettings(`love.${cat.id}`, false);
 
     return (
         <li className='flex'>
@@ -25,13 +27,23 @@ const AlbumCard = ({ cat, album, admin, together }) => {
                 disabled={!visible}
                 className={cn(
                     'relative flex flex-1 touch-pan-y select-none has-data-sneezing:z-20 flex-col items-center gap-2 rounded-2xl bg-card p-3 transition-[scale] outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95',
-                    { 'ring-2 ring-tier-expert': admin && !unlocked },
+                    {
+                        'ring-2 ring-tier-expert': admin && !unlocked,
+                        'bg-[color-mix(in_oklab,#ff6f91_12%,var(--card))]': loved,
+                    },
                 )}
                 {...targetProps}
             >
                 <span className='absolute top-2 left-2.5 text-xs text-muted-foreground tabular-nums'>
                     #{numberOf(cat)}
                 </span>
+                {loved && (
+                    <HeartIcon
+                        weight='fill'
+                        aria-label='Con amor'
+                        className='absolute top-2 right-2.5 size-4 text-[#ff6f91]'
+                    />
+                )}
                 {away && <span className='size-20' />}
                 {visible && !away && (
                     <LiveCat

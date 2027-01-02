@@ -18,6 +18,8 @@ export const defaultSettings = {
     // Cats found in the daily level. `rolls`: per date, the cat drawn for each cell, the new one
     // found and whether it was named. `unlocked`: { [catId]: date }. `greeted`: shown on the home.
     album: { rolls: {}, unlocked: {}, names: {}, greeted: {} },
+    // { [catId]: true } for the cats charged with love.
+    love: {},
     progressV4: {
         // { [levelId]: true }
         completed: {},

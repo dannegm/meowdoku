@@ -11,6 +11,7 @@ import {
 } from '@/helpers/board';
 import { getHint } from '@/helpers/hints';
 import { puzzleOf } from '@/helpers/levels';
+import { LOVE_MIN_SIZE, isLoved, spend } from '@/helpers/love';
 import { playSound } from '@/helpers/sound';
 import { starsFor } from '@/helpers/stars';
 import { settings } from '@/services/settings';
@@ -36,6 +37,8 @@ export const useGame = level => {
     const $board = useRef(board);
     const $history = useRef([]);
     const $found = useRef(found);
+    // The cell of the cat that love brought, which brings no other.
+    const $gift = useRef(null);
 
     const solved = isSolved(puzzle, board);
     const locked = solved || revealed;
@@ -136,6 +139,27 @@ export const useGame = level => {
         commit(previous === CAT ? next : withAutoMarks(next, cell));
     };
 
+    // A charged cat that lands right brings another one, with its X's even without auto-mark. It is
+    // part of the same move, so undo takes both. True when it does.
+    const shareLove = (cell, cat) => {
+        const gifted = $gift.current === cell;
+        $gift.current = null;
+        if (gifted || level.size < LOVE_MIN_SIZE || !isLoved(cat)) return false;
+
+        const missing = [...level.solution].filter(item => $board.current[item] !== CAT);
+        // Nothing left to bring: the love is kept for another board.
+        if (!missing.length) return false;
+
+        const target = missing[Math.floor(Math.random() * missing.length)];
+        const next = setCells($board.current, [target], CAT);
+        const free = puzzle.seen[target].filter(item => next[item] === EMPTY);
+        spend(cat);
+        $gift.current = target;
+        playSound('shine');
+        commit(setCells(next, free, MARK));
+        return true;
+    };
+
     const undo = () => {
         const previous = $history.current.pop();
         if (previous === undefined) return;
@@ -178,6 +202,7 @@ export const useGame = level => {
         paint,
         toggleMark,
         toggleCat,
+        shareLove,
         undo,
         reset,
         askHint,

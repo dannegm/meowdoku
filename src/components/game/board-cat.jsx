@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { CatDuo } from '@/components/cat-duo';
 import { CatIcon } from '@/components/cat-icon';
 import { randomCatFor } from '@/helpers/cats';
+import { hop } from '@/helpers/love';
 import { isPan, rollDuo } from '@/helpers/duo';
 import { meow, voiceRate } from '@/helpers/meow';
 import { isAsleep } from '@/helpers/sleep';
@@ -12,10 +13,12 @@ import { useSneeze } from '@/hooks/use-sneeze';
 
 // Long enough for the meow of the landing to be over.
 const SNEEZE_DELAY_MS = 700;
+// So the cat is seen landing before the one it brings.
+const LOVE_DELAY_MS = 600;
 
 // Picks its cat once, when it lands on the tile, unless the daily level already drew one.
 // `vocal` is read on landing: the cat meows then, and not for boards restored or revealed.
-export const BoardCat = ({ region, drawn, vocal, size, sneezes, ...props }) => {
+export const BoardCat = ({ region, drawn, vocal, size, sneezes, onLand, ...props }) => {
     const [picked] = useState(() => randomCatFor(region));
     const [meows] = useState(vocal);
     const [duo] = useState(rollDuo);
@@ -30,6 +33,16 @@ export const BoardCat = ({ region, drawn, vocal, size, sneezes, ...props }) => {
     useEffect(() => {
         if (!meows) return;
         const timer = setTimeout(() => meow(cat));
+        return () => clearTimeout(timer);
+    }, [cat, meows]);
+
+    const $land = useRef(onLand);
+    $land.current = onLand;
+    useEffect(() => {
+        if (!meows) return;
+        const timer = setTimeout(() => {
+            if ($land.current?.(cat)) hop($art.current);
+        }, LOVE_DELAY_MS);
         return () => clearTimeout(timer);
     }, [cat, meows]);
 

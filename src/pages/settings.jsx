@@ -20,6 +20,7 @@ import { hasBook, mergeAlbum, mergeBackup, saveBackup } from '@/helpers/backup';
 import { playClick } from '@/helpers/sound';
 import { cn } from '@/helpers/utils';
 import { BarSlider } from '@/ui/bar-slider';
+import { settings } from '@/services/settings';
 import { Button } from '@/ui/button';
 import { Dialog } from '@/ui/dialog';
 import { Switch } from '@/ui/switch';
@@ -90,6 +91,7 @@ export const SettingsPage = () => {
     const resetProgress = () => {
         setProgress(defaultSettings.progressV4);
         setAlbum(defaultSettings.album);
+        settings.set('love', defaultSettings.love);
         setBookOwner(false);
         setHomeTab('app');
         setConfirming(false);

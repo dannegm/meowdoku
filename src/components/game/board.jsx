@@ -55,6 +55,7 @@ const Cell = ({
     solved,
     $landed,
     sneezes,
+    onLand,
 }) => {
     const row = Math.floor(cell / size);
     const col = cell % size;
@@ -107,6 +108,7 @@ const Cell = ({
                     <BoardCat
                         size={size}
                         sneezes={sneezes}
+                        onLand={cat => onLand?.(cell, cat)}
                         region={region}
                         drawn={skin}
                         vocal={() => $landed.current && !wrong && !revealed}
@@ -204,6 +206,7 @@ export const Board = ({ level, game, skins, finished, sneezes }) => {
                         solved={finished}
                         $landed={$landed}
                         sneezes={sneezes}
+                        onLand={game.shareLove}
                     />
                 ))}
             </div>

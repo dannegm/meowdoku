@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { FOODS } from '@/components/cat-food';
 import { releaseHearts } from '@/helpers/hearts';
+import { charge } from '@/helpers/love';
 import { meow } from '@/helpers/meow';
 import { endStroke, holdScroll, moveStroke, startStroke } from '@/helpers/petting';
 import { tapForPrank } from '@/helpers/prank';
@@ -55,8 +56,10 @@ export const useCatPlay = cat => {
         $toHearts.current -= 1;
         if ($toHearts.current > 0) return;
         $toHearts.current = untilHearts();
+        const $art = event.currentTarget.querySelector('svg');
+        charge(cat, $art);
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        releaseHearts(event.currentTarget.querySelector('svg'), PURR_MS);
+        releaseHearts($art, PURR_MS);
     };
 
     const onClick = event => {
