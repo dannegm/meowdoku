@@ -73,8 +73,9 @@ const SPIKES = `M${Array.from({ length: 36 }, (_, step) => {
 }).join('L')}Z`;
 
 const AWAKE_MS = 3000;
-// How long Haku is left without its toy.
-const STOLEN_MS = 3000;
+// How long Haku is left without its toy, surprised at first and then sad.
+const SURPRISE_MS = 1500;
+const STOLEN_MS = 4500;
 // A finger that moved further than this was stroking, not taking.
 const TAP_PX = 8;
 const GLARE_ODDS = 0.3;
@@ -233,17 +234,28 @@ export const CatIcon = ({
     // A tap on the toy takes it away for a while, and Haku looks sad.
     const [stolen, setStolen] = useState(false);
     const $grab = useRef(0);
+    // Taken at least once, so that it pops when it comes back.
+    const $taken = useRef(false);
+    const [startled, setStartled] = useState(false);
     useEffect(() => {
         if (!stolen) return;
+        setStartled(true);
+        const surprise = setTimeout(() => setStartled(false), SURPRISE_MS);
         const timer = setTimeout(() => setStolen(false), STOLEN_MS);
-        return () => clearTimeout(timer);
+        return () => {
+            clearTimeout(surprise);
+            clearTimeout(timer);
+        };
     }, [stolen]);
-    const sad = toy && stolen;
-    if (sad) gesture = null;
+    const surprised = toy && stolen && startled;
+    const sad = toy && stolen && !startled;
+    const robbed = surprised || sad;
+    if (robbed) gesture = null;
     const steal = event => {
         if (Math.abs(event.clientX - $grab.current) > TAP_PX) return;
         // It is not a tap on the cat.
         event.stopPropagation();
+        $taken.current = true;
         setStolen(true);
     };
     const sleeping = gesture === 'sleep';
@@ -377,7 +389,19 @@ export const CatIcon = ({
                             <circle cx='63' cy='75' r='1.3' />
                         </g>
                     )}
-                    {eyesFor(cat, mood, gesture, blink, light && !isNight())}
+                    <g
+                        className={cn('origin-[50px_56px] transition-transform duration-300', {
+                            'scale-108': surprised,
+                        })}
+                    >
+                        {eyesFor(
+                            cat,
+                            robbed ? 'open' : mood,
+                            gesture,
+                            blink,
+                            light && !isNight(),
+                        )}
+                    </g>
                     <path d='M45 68.5q5-3 10 0-1 5-5 6-4-1-5-6Z' fill='#e8557f' />
                     {gesture === 'yawn' && (
                         <g className='origin-[50px_80px] animate-yawn'>
@@ -393,6 +417,18 @@ export const CatIcon = ({
                             <ellipse cx='50' cy='86' rx='5.5' ry='4' fill='#ff8fb1' />
                         </g>
                     )}
+                    {surprised && (
+                        <g className='origin-[50px_80px] animate-pop-in'>
+                            <path
+                                d='M24 43q8-5 16-1M76 43q-8-5-16-1'
+                                fill='none'
+                                stroke={INK}
+                                strokeWidth='3.5'
+                                strokeLinecap='round'
+                            />
+                            <ellipse cx='50' cy='81' rx='6' ry='7' fill={INK} />
+                        </g>
+                    )}
                     {sad && (
                         <g fill='none' strokeLinecap='round'>
                             <path d='M24 45l15-6M76 45l-15-6' stroke={INK} strokeWidth='3.5' />
@@ -404,7 +440,7 @@ export const CatIcon = ({
                             />
                         </g>
                     )}
-                    {gesture !== 'yawn' && !sad && (
+                    {gesture !== 'yawn' && !robbed && (
                         <path
                             d='M50 74v3c-1 5-8 5-10 1m10-1c1 5 8 5 10 1'
                             fill='none'
@@ -428,9 +464,13 @@ export const CatIcon = ({
                     </g>
                     {/* Bigger than the nose itself, so a finger can hit it. */}
                     <circle data-nose cx='50' cy='71' r='12' fill='transparent' />
-                    {toy && !stolen && (
+                    {toy && (
                         <g
                             data-toy
+                            className={cn('origin-[50px_80px]', {
+                                'pointer-events-none animate-snatch': stolen,
+                                'animate-pop-in': !stolen && $taken.current,
+                            })}
                             onPointerDown={event => ($grab.current = event.clientX)}
                             onClick={steal}
                         >

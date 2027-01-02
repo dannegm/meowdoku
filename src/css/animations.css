@@ -18,6 +18,7 @@
     --animate-beckon: beckon 1.4s ease-in-out infinite;
     --animate-twitch: twitch 0.4s ease-in-out 3;
     --animate-yawn: yawn 1.6s ease-in-out both;
+    --animate-snatch: snatch 0.7s ease-in both;
 
     @keyframes fly-in {
         from {
@@ -171,6 +172,17 @@
     @keyframes twitch {
         50% {
             transform: rotate(-9deg);
+        }
+    }
+    /* Tugged out of the mouth, bigger towards whoever took it, and whisked away. */
+    @keyframes snatch {
+        30% {
+            opacity: 1;
+            transform: translateY(10px) rotate(-12deg) scale(1.3);
+        }
+        100% {
+            opacity: 0;
+            transform: translate(70px, 45px) rotate(80deg) scale(0.9);
         }
     }
     @keyframes yawn {
