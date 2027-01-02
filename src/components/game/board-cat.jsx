@@ -4,9 +4,9 @@ import { CatDuo } from '@/components/cat-duo';
 import { CatIcon } from '@/components/cat-icon';
 import { randomCatFor } from '@/helpers/cats';
 import { isPan, rollDuo } from '@/helpers/duo';
-import { meow } from '@/helpers/meow';
+import { meow, voiceRate } from '@/helpers/meow';
 import { isAsleep } from '@/helpers/sleep';
-import { blowMarks, rollSneeze } from '@/helpers/sneeze';
+import { INHALE_MS, blowMarks, rollSneeze } from '@/helpers/sneeze';
 import { useSneeze } from '@/hooks/use-sneeze';
 
 // Long enough for the meow of the landing to be over.
@@ -33,8 +33,9 @@ export const BoardCat = ({ region, drawn, vocal, size, sneezes, ...props }) => {
     useEffect(() => {
         if (!sneezing || isAsleep(cat)) return;
         const timer = setTimeout(() => {
-            startSneeze();
-            blowMarks($art.current.closest('[data-cell]'), size);
+            startSneeze(cat);
+            const $cell = $art.current.closest('[data-cell]');
+            blowMarks($cell, size, INHALE_MS / voiceRate(cat));
         }, SNEEZE_DELAY_MS);
         return () => clearTimeout(timer);
     }, [cat, sneezing, size, startSneeze]);

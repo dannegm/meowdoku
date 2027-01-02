@@ -57,7 +57,7 @@ export const AlbumPage = () => {
         if (event.target.closest('[data-nose]')) {
             if (!tapNose(cat)) return meow(cat);
             setSneezer(cat.id);
-            return startSneeze();
+            return startSneeze(cat);
         }
         const $art = event.currentTarget.querySelector('svg');
         const prank = tapForPrank(cat, $art);

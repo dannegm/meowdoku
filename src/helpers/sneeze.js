@@ -3,7 +3,7 @@ const ODDS = 1 / 30;
 const NOSE_TAPS = 3;
 const PAUSE_MS = 1500;
 
-// Both follow sneeze.mp3: the breath in, the pause and the burst.
+// Both follow sneeze.mp3 at its own pitch: the breath in, the pause and the burst.
 export const INHALE_MS = 280;
 export const SNEEZE_MS = 1100;
 
@@ -26,7 +26,7 @@ export const tapNose = cat => {
 };
 
 // The X's around the cat are blown away from it for a moment.
-export const blowMarks = ($cell, size) => {
+export const blowMarks = ($cell, size, delay) => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const cells = $cell.parentElement.children;
@@ -43,7 +43,7 @@ export const blowMarks = ($cell, size) => {
                     { transform: `translate(${x * 35}%, ${y * 35}%) rotate(${x * 25}deg)` },
                     { transform: 'none' },
                 ],
-                { duration: 450, delay: INHALE_MS, easing: 'ease-out' },
+                { duration: 450, delay, easing: 'ease-out' },
             );
         }
     }
