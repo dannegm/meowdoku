@@ -1,18 +1,27 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { CatDuo } from '@/components/cat-duo';
 import { CatIcon } from '@/components/cat-icon';
 import { randomCatFor } from '@/helpers/cats';
 import { isPan, rollDuo } from '@/helpers/duo';
 import { meow } from '@/helpers/meow';
+import { isAsleep } from '@/helpers/sleep';
+import { blowMarks, rollSneeze } from '@/helpers/sneeze';
+import { useSneeze } from '@/hooks/use-sneeze';
+
+// Long enough for the meow of the landing to be over.
+const SNEEZE_DELAY_MS = 700;
 
 // Picks its cat once, when it lands on the tile, unless the daily level already drew one.
 // `vocal` is read on landing: the cat meows then, and not for boards restored or revealed.
-export const BoardCat = ({ region, drawn, vocal, ...props }) => {
+export const BoardCat = ({ region, drawn, vocal, size, sneezes, ...props }) => {
     const [picked] = useState(() => randomCatFor(region));
     const [meows] = useState(vocal);
     const [duo] = useState(rollDuo);
     const cat = drawn ?? picked;
+    const [sneezing] = useState(() => sneezes && meows && rollSneeze());
+    const [sneeze, startSneeze] = useSneeze();
+    const $art = useRef(null);
 
     // The wait lets the daily level swap in the cat it drew before anyone is heard.
     useEffect(() => {
@@ -21,7 +30,16 @@ export const BoardCat = ({ region, drawn, vocal, ...props }) => {
         return () => clearTimeout(timer);
     }, [cat, meows]);
 
+    useEffect(() => {
+        if (!sneezing || isAsleep(cat)) return;
+        const timer = setTimeout(() => {
+            startSneeze();
+            blowMarks($art.current.closest('[data-cell]'), size);
+        }, SNEEZE_DELAY_MS);
+        return () => clearTimeout(timer);
+    }, [cat, sneezing, size, startSneeze]);
+
     const Art = duo && isPan(cat) ? CatDuo : CatIcon;
 
-    return <Art cat={cat} data-cat={cat.id} {...props} />;
+    return <Art ref={$art} cat={cat} data-cat={cat.id} sneeze={sneeze} {...props} />;
 };

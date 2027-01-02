@@ -124,7 +124,13 @@ export const LevelGame = ({ level, random = false }) => {
                     <GameMessage game={game} regions={level.regions} />
                 </div>
                 <div className='mx-auto w-full max-w-[max(19rem,calc(100dvh-16rem))]'>
-                    <Board level={level} game={game} skins={hunt.skins} finished={Boolean(phase)} />
+                    <Board
+                        level={level}
+                        game={game}
+                        skins={hunt.skins}
+                        finished={Boolean(phase)}
+                        sneezes
+                    />
                 </div>
                 <div className='flex-1 basis-0' />
             </div>

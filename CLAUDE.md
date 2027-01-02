@@ -33,6 +33,9 @@ changed and what to test. The owner stages and commits unless they say otherwise
   grumpy cat make it bristle, tremble and growl, 4 on a flirty one let out hearts and purr, and one
   on a shy one sends it into hiding. 5 on a foodie serve it a taco, a donut or a concha.
   Stroking any album cat side to side makes it purr too (`helpers/petting.js`).
+- 1 time in 30 a cat that lands right on a level sneezes and blows the X's around it
+  (`helpers/sneeze.js`, `hooks/use-sneeze.js`; not asleep nor in the tutorial). In the album, 3 taps
+  on the nose do it.
 - Now and then a cat of the header or the album hides in a box until tapped (`helpers/box.js`).
 - A grumpy cat, and the ones with `temper` (Dugui, Tomás), show up serious 3 times out of 10
   (`CatIcon`). In the album, half the runs of taps on a `temper` cat end in its anger.

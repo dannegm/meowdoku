@@ -53,6 +53,7 @@ const Cell = ({
     revealed,
     solved,
     $landed,
+    sneezes,
 }) => {
     const row = Math.floor(cell / size);
     const col = cell % size;
@@ -66,7 +67,7 @@ const Cell = ({
             data-region={region}
             aria-label={`Fila ${row + 1}, columna ${col + 1}, ${VALUE_LABELS[value] ?? 'vacía'}`}
             className={cn(
-                'relative flex min-h-0 items-center justify-center rounded-(--cell-radius) bg-(--cell-color) transition-[opacity,filter,scale] duration-200 focus-visible:z-10 focus-visible:outline-3 active:scale-90',
+                'relative flex min-h-0 items-center justify-center rounded-(--cell-radius) bg-(--cell-color) transition-[opacity,filter,scale] duration-200 focus-visible:z-10 focus-visible:outline-3 active:scale-90 has-data-sneezing:z-20',
                 {
                     'opacity-30 saturate-50': dimmed && !soft,
                     // Lighter, for when the colors still have to be told apart.
@@ -103,6 +104,8 @@ const Cell = ({
                     style={{ animationDelay: solved ? sweepDelay : undefined }}
                 >
                     <BoardCat
+                        size={size}
+                        sneezes={sneezes}
                         region={region}
                         drawn={skin}
                         vocal={() => $landed.current && !wrong && !revealed}
@@ -154,7 +157,7 @@ const Cell = ({
     );
 };
 
-export const Board = ({ level, game, skins, finished }) => {
+export const Board = ({ level, game, skins, finished, sneezes }) => {
     const { size, regions, solution } = level;
     const { board, hint, revealed } = game;
     const gestures = useBoardGestures({ size, game });
@@ -198,6 +201,7 @@ export const Board = ({ level, game, skins, finished }) => {
                         revealed={revealed}
                         solved={finished}
                         $landed={$landed}
+                        sneezes={sneezes}
                     />
                 ))}
             </div>

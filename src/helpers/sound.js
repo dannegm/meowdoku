@@ -10,6 +10,7 @@ const SOUNDS = [
     'bell',
     'whoosh',
     'purr',
+    'sneeze',
     'click-01',
     'click-02',
     'click-03',

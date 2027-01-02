@@ -33,11 +33,17 @@ const isDarkAt = (cat, patch) => {
 };
 
 // Which eyes each gesture closes, and how.
-const SHUT = { sleep: 'both', yawn: 'both', wink: 'right' };
+const SHUT = { sleep: 'both', yawn: 'both', inhale: 'both', wink: 'right' };
 const LOOK = { 'look-left': -3, 'look-right': 3, 'turn-left': -3, 'turn-right': 3 };
 // The head leans, or the face slides to one side as if turning.
 const TILT = { 'tilt-left': -10, 'tilt-right': 10, sleep: 7 };
 const TURN = { 'turn-left': -6, 'turn-right': 6 };
+
+// The head goes back to take air and then jolts forward.
+const SNEEZE = {
+    inhale: 'translateY(-5px) rotate(-7deg)',
+    achoo: 'translateY(7px) rotate(5deg) scale(1.08)',
+};
 
 // Fur on end: points around the head, in and out.
 const SPIKES = `M${Array.from({ length: 36 }, (_, step) => {
@@ -55,6 +61,8 @@ const EAR = 'M12 50 13 15q1-9 9-5l27 17Z';
 const eyesFor = (cat, mood, gesture, blink) => {
     const line = isDarkAt(cat, 'mask') ? LIGHT : INK;
     if (gesture === 'purr') mood = 'happy';
+    if (gesture === 'inhale') mood = 'open';
+    if (gesture === 'achoo') mood = 'upset';
     const serious = gesture === 'glare';
 
     if (mood === 'happy') {
@@ -112,12 +120,7 @@ const eyesFor = (cat, mood, gesture, blink) => {
                                 fill={iris ? paint(iris) : INK}
                             />
                             {iris && <ellipse cx={x} cy='56.5' rx='4.5' ry='7' fill={INK} />}
-                            <circle
-                                cx={x + 2.5}
-                                cy={serious ? 58 : 53.5}
-                                r='2.5'
-                                fill='#fff'
-                            />
+                            <circle cx={x + 2.5} cy={serious ? 58 : 53.5} r='2.5' fill='#fff' />
                             <circle cx={x - 2} cy={serious ? 62 : 60} r='1.6' fill='#fff' />
                         </>
                     );
@@ -155,6 +158,7 @@ export const CatIcon = ({
     smitten,
     food,
     bites = 0,
+    sneeze,
     className,
     ...props
 }) => {
@@ -187,9 +191,17 @@ export const CatIcon = ({
     if (woken && sleeping) gesture = null;
     // Now and then a grumpy cat shows up with a serious look.
     const [temper] = useState(Math.random);
-    if (!gesture && !smitten && mood === 'open' && (cat.personality === 'grumpy' || cat.temper) && temper < GLARE_ODDS) {
+    if (
+        !gesture &&
+        !smitten &&
+        mood === 'open' &&
+        (cat.personality === 'grumpy' || cat.temper) &&
+        temper < GLARE_ODDS
+    ) {
         gesture = 'glare';
     }
+    // It interrupts whatever the cat was doing, a nap included.
+    if (sneeze) gesture = sneeze;
     const wake = event => {
         props.onPointerDown?.(event);
         if (sleeping) setWoken(count => count + 1);
@@ -208,8 +220,10 @@ export const CatIcon = ({
             onPointerDown={wake}
         >
             <g
-                className='origin-[50px_80px] transition-transform duration-500'
-                style={{ transform: `rotate(${TILT[gesture] ?? 0}deg)` }}
+                className={cn('origin-[50px_80px] transition-transform duration-500', {
+                    'duration-150': sneeze,
+                })}
+                style={{ transform: SNEEZE[sneeze] ?? `rotate(${TILT[gesture] ?? 0}deg)` }}
             >
                 <g
                     fill={cat.ears ? paint(cat.ears) : fur}
@@ -227,9 +241,7 @@ export const CatIcon = ({
                     <path d='M19 35 20 19l15 10Z' />
                     <path d='M81 35 80 19 65 29Z' />
                 </g>
-                {bristled && (
-                    <path d={SPIKES} fill={fur} stroke={INK} strokeWidth='3.5' />
-                )}
+                {bristled && <path d={SPIKES} fill={fur} stroke={INK} strokeWidth='3.5' />}
                 <path
                     d='M50 21c27 0 43 17 43 37 0 23-19 34-43 34S7 81 7 58c0-20 16-37 43-37Z'
                     fill={fur}
@@ -315,6 +327,8 @@ export const CatIcon = ({
                     <g stroke={INK} strokeWidth='2.5' strokeLinecap='round'>
                         <path d='M14 61 0 58M15 77 2 82M86 61l14-3M85 77l13 5' />
                     </g>
+                    {/* Bigger than the nose itself, so a finger can hit it. */}
+                    <circle data-nose cx='50' cy='71' r='12' fill='transparent' />
                     {toy && <MeerkatToy />}
                 </g>
                 {hat && <PartyHat {...hat} />}
@@ -329,6 +343,28 @@ export const CatIcon = ({
                 {food && <CatFood food={food} bites={bites} />}
                 {boxed && <CatBox />}
             </g>
+            {sneeze === 'achoo' && (
+                <g data-sneezing className='pointer-events-none'>
+                    <g className='origin-[50px_82px] animate-pop-in fill-sky-200 stroke-sky-600'>
+                        <circle cx='24' cy='92' r='4' />
+                        <circle cx='38' cy='101' r='3' />
+                        <circle cx='63' cy='100' r='4.5' />
+                        <circle cx='78' cy='91' r='3' />
+                    </g>
+                    <text
+                        x='50'
+                        y='10'
+                        textAnchor='middle'
+                        fontSize='30'
+                        strokeWidth='7'
+                        strokeLinejoin='round'
+                        paintOrder='stroke'
+                        className='origin-[50px_10px] animate-pop-in fill-foreground stroke-background font-heading font-semibold'
+                    >
+                        ¡achís!
+                    </text>
+                </g>
+            )}
             {gesture === 'sleep' && (
                 <path
                     d='M78 4h9l-9 9h9M92-8h6l-6 6h6'

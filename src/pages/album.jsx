@@ -12,9 +12,11 @@ import { foundCats, isUnlocked, nameOf, numberOf } from '@/helpers/album';
 import { meow } from '@/helpers/meow';
 import { endStroke, moveStroke, startStroke } from '@/helpers/petting';
 import { tapForPrank } from '@/helpers/prank';
+import { tapNose } from '@/helpers/sneeze';
 import { playSound } from '@/helpers/sound';
 import { cn } from '@/helpers/utils';
 import { useSettings } from '@/hooks/use-settings';
+import { useSneeze } from '@/hooks/use-sneeze';
 
 // As long as the purr sample.
 const PURR_MS = 3000;
@@ -28,6 +30,8 @@ export const AlbumPage = () => {
     // Drawn on each visit: Haku leaves its own card to sit on Pan's.
     const [together] = useState(rollDuo);
     const [meal, setMeal] = useState(null);
+    const [sneeze, startSneeze] = useSneeze();
+    const [sneezer, setSneezer] = useState(null);
     const [petted, setPetted] = useState(null);
     // The click that ends a caress is not a tap.
     const $caressed = useRef(false);
@@ -47,8 +51,15 @@ export const AlbumPage = () => {
         $rest.current = setTimeout(() => setPetted(null), PURR_MS);
     };
 
-    const tap = (cat, $art) => {
+    const tap = (cat, event) => {
         if ($caressed.current) return;
+        // Taps on the nose count apart from the ones that set off a prank.
+        if (event.target.closest('[data-nose]')) {
+            if (!tapNose(cat)) return meow(cat);
+            setSneezer(cat.id);
+            return startSneeze();
+        }
+        const $art = event.currentTarget.querySelector('svg');
         const prank = tapForPrank(cat, $art);
         if (prank?.name === 'hearts') return playSound('purr');
         if (prank?.name === 'feast') {
@@ -84,7 +95,7 @@ export const AlbumPage = () => {
                                 type='button'
                                 disabled={!visible}
                                 className={cn(
-                                    'relative flex flex-1 touch-pan-y flex-col items-center gap-2 rounded-2xl bg-card p-3 transition-[scale] outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95',
+                                    'relative flex flex-1 touch-pan-y has-data-sneezing:z-20 flex-col items-center gap-2 rounded-2xl bg-card p-3 transition-[scale] outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95',
                                     { 'ring-2 ring-tier-expert': admin && !unlocked },
                                 )}
                                 onPointerDown={press}
@@ -92,7 +103,7 @@ export const AlbumPage = () => {
                                 onPointerUp={endStroke}
                                 onPointerCancel={endStroke}
                                 onPointerLeave={endStroke}
-                                onClick={event => tap(cat, event.currentTarget.querySelector('svg'))}
+                                onClick={event => tap(cat, event)}
                             >
                                 <span className='absolute top-2 left-2.5 text-xs text-muted-foreground tabular-nums'>
                                     #{numberOf(cat)}
@@ -109,6 +120,7 @@ export const AlbumPage = () => {
                                             'open'
                                         }
                                         bristled={angry === cat.id}
+                                        sneeze={sneezer === cat.id ? sneeze : null}
                                         food={meal?.id === cat.id ? meal.food : null}
                                     />
                                 )}
