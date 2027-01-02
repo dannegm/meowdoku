@@ -1,3 +1,4 @@
+import { isSacredHour } from '@/helpers/sleep';
 import { playSound } from '@/helpers/sound';
 import { settings } from '@/services/settings';
 
@@ -29,3 +30,8 @@ export const charge = (cat, $art) => {
 };
 
 export const spend = cat => settings.set(`love.${cat.id}`, false);
+
+// A sleepy cat woken up in the sacred hours of sleep, those of every cat, loses its love.
+export const disturb = cat => {
+    if (cat.personality === 'sleepy' && isSacredHour()) spend(cat);
+};

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { CAT, EMPTY, MARK } from '@/helpers/board';
+import { CATS } from '@/constants/cats';
+import { disturb } from '@/helpers/love';
 import { meowById } from '@/helpers/meow';
 import { endStroke, moveStroke, startStroke } from '@/helpers/petting';
 import { playClick, playSound, randomClick } from '@/helpers/sound';
@@ -138,7 +140,11 @@ export const useBoardGestures = ({ size, game }) => {
         if (previous !== CAT) return game.toggleMark(cell);
         const drawn = $element.current.querySelector(`[data-cell="${cell}"] [data-cat]`);
         clearTimeout($meow.current);
-        $meow.current = setTimeout(meowById, DOUBLE_TAP_MS, drawn?.dataset.cat);
+        $meow.current = setTimeout(() => {
+            const cat = CATS.find(item => item.id === drawn?.dataset.cat);
+            if (cat) disturb(cat);
+            meowById(drawn?.dataset.cat);
+        }, DOUBLE_TAP_MS);
     };
 
     const onPointerCancel = () => {

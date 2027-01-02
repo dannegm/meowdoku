@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { FOODS } from '@/components/cat-food';
 import { releaseHearts } from '@/helpers/hearts';
-import { charge } from '@/helpers/love';
+import { charge, disturb, spend } from '@/helpers/love';
 import { meow } from '@/helpers/meow';
 import { endStroke, holdScroll, moveStroke, startStroke } from '@/helpers/petting';
 import { tapForPrank } from '@/helpers/prank';
@@ -24,6 +24,8 @@ export const useCatPlay = cat => {
     const [sneeze, startSneeze] = useSneeze();
     // The click that ends a caress is not a tap.
     const $caressed = useRef(false);
+    // Whether the touch found the cat asleep: it is awake by the time it counts as a tap.
+    const $asleep = useRef(false);
     const $timers = useRef({});
     const $toHearts = useRef(untilHearts());
 
@@ -43,40 +45,56 @@ export const useCatPlay = cat => {
 
     const onPointerDown = event => {
         $caressed.current = false;
+        $asleep.current = Boolean(event.currentTarget.querySelector('[data-asleep]'));
         startStroke(event.clientX);
     };
 
-    const onPointerMove = event => {
-        if (!moveStroke(event.clientX)) return;
-        $caressed.current = true;
-        playSound('purr');
-        setPetted(true);
-        later('purr', PURR_MS, () => setPetted(false));
-
-        $toHearts.current -= 1;
-        if ($toHearts.current > 0) return;
+    // Hearts, and with them the love.
+    const fallInLove = $art => {
         $toHearts.current = untilHearts();
-        const $art = event.currentTarget.querySelector('svg');
         charge(cat, $art);
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         releaseHearts($art, PURR_MS);
     };
 
+    const onPointerMove = event => {
+        const step = moveStroke(event.clientX);
+        if (!step) return;
+        $caressed.current = true;
+        playSound('purr');
+        setPetted(true);
+        later('purr', PURR_MS, () => setPetted(false));
+
+        // A long caress is enough on its own, even the first one.
+        if (step === 'caress') $toHearts.current -= 1;
+        if (step === 'long' || $toHearts.current <= 0) {
+            fallInLove(event.currentTarget.querySelector('svg'));
+        }
+    };
+
     const onClick = event => {
         if ($caressed.current) return;
+        if ($asleep.current) disturb(cat);
         // Taps on the nose count apart from the ones that set off a prank.
         if (event.target.closest('[data-nose]')) {
             if (!tapNose(cat)) return meow(cat);
             return startSneeze(cat);
         }
-        const prank = tapForPrank(cat, event.currentTarget.querySelector('svg'));
+        const $art = event.currentTarget.querySelector('svg');
+        const prank = tapForPrank(cat, $art);
         if (prank?.name === 'hearts') return playSound('purr');
         if (prank?.name === 'feast') {
             setFood(FOODS[Math.floor(Math.random() * FOODS.length)]);
-            later('meal', prank.duration, () => setFood(null));
+            // Fed, it is full of love once the snack is over.
+            later('meal', prank.duration, () => {
+                setFood(null);
+                fallInLove($art);
+            });
         }
         if (prank?.name !== 'angry') return meow(cat);
         playSound('angry');
+        // A cat that loses its temper loses its love too.
+        spend(cat);
         setAngry(true);
         later('anger', prank.duration, () => setAngry(false));
     };

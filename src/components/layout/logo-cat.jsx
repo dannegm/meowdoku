@@ -7,6 +7,7 @@ import { rollBox } from '@/helpers/box';
 import { foundCats } from '@/helpers/album';
 import { isPan, rollDuo } from '@/helpers/duo';
 import { randomCat } from '@/helpers/cats';
+import { disturb } from '@/helpers/love';
 import { settings } from '@/services/settings';
 import { meow } from '@/helpers/meow';
 import { isAsleep } from '@/helpers/sleep';
@@ -52,6 +53,7 @@ export const LogoCat = () => {
         // The first tap on a sleeping cat only wakes it up.
         if (isAsleep(cat) && Date.now() > $awakeUntil.current) {
             $awakeUntil.current = Date.now() + 3000;
+            disturb(cat);
             meow(cat);
             return;
         }

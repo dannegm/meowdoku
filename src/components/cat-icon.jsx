@@ -367,6 +367,7 @@ export const CatIcon = ({
             )}
             {gesture === 'sleep' && (
                 <path
+                    data-asleep
                     d='M78 4h9l-9 9h9M92-8h6l-6 6h6'
                     fill='none'
                     strokeWidth='3'
