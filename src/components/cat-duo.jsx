@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { CatIcon } from '@/components/cat-icon';
 import { CATS } from '@/constants/cats';
 import { isHaku } from '@/helpers/duo';
+import { charge, spend } from '@/helpers/love';
 import { cn } from '@/helpers/utils';
 
 const HAKU = CATS.find(isHaku);
@@ -12,6 +13,7 @@ const SCENES = [
     { pan: 'glare' },
     { love: 'pan' },
     { love: 'haku' },
+    { love: 'both' },
     { pan: 'sleep', haku: 'sleep' },
 ];
 
@@ -30,6 +32,11 @@ const HEARTS = {
     ],
 };
 
+HEARTS.both = [...HEARTS.pan, ...HEARTS.haku];
+
+// So the two are seen before Haku hops.
+const LOVE_DELAY_MS = 700;
+
 // Pan with a slightly smaller Haku in front, in the room of a single cat. A meal or a change of
 // mood (stroked, upset, solved) interrupts the scene.
 export const CatDuo = ({
@@ -43,6 +50,19 @@ export const CatDuo = ({
 }) => {
     const [drawn] = useState(() => SCENES[Math.floor(Math.random() * SCENES.length)]);
     const scene = mood === 'open' && !food ? drawn : {};
+    const mutual = scene.love === 'both';
+    // Serious next to Haku, Pan loses its love; at once, before a board can make use of it.
+    const cross = scene.pan === 'glare';
+    useEffect(() => {
+        if (cross) spend(cat);
+    }, [cross, cat]);
+    // Both in love: Haku is charged with it.
+    const $haku = useRef(null);
+    useEffect(() => {
+        if (!mutual) return;
+        const timer = setTimeout(() => charge(HAKU, $haku.current), LOVE_DELAY_MS);
+        return () => clearTimeout(timer);
+    }, [mutual]);
 
     return (
         <svg
@@ -56,7 +76,7 @@ export const CatDuo = ({
                 mood={mood}
                 gesture={scene.pan ?? gesture}
                 food={food}
-                smitten={scene.love === 'pan'}
+                smitten={scene.love === 'pan' || mutual}
                 x='-9'
                 y='7'
                 width='76'
@@ -64,10 +84,11 @@ export const CatDuo = ({
                 {...props}
             />
             <CatIcon
+                ref={$haku}
                 cat={HAKU}
                 mood={mood}
                 gesture={scene.haku}
-                smitten={scene.love === 'haku'}
+                smitten={scene.love === 'haku' || mutual}
                 x='43'
                 y='28'
                 width='64'
