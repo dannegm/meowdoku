@@ -31,8 +31,9 @@ changed and what to test. The owner stages and commits unless they say otherwise
   December 19, and on every cat on April 1 and December 31. Pan's red hat is the one red allowed.
 - On February 22 Skibidi, and on January 23 Dugui, wears an angel halo and is charged with love wherever it shows up.
   Opening the app that day adds it to the album if it was missing.
-- `fluffy` cats (Dugui, Copo, Carbón) have long fur: locks on the head and muzzle outlines, with
+- `fluffy` cats (set in `constants/cats.js`) have long fur: locks on the head and muzzle outlines, with
   the patches taking the head's shape (`CatIcon`; the book's drawings don't have it).
+- From 3:00 to 3:30 am, the cat's hour, playful cats hop, spin and flip (`hooks/use-cat-hour.js`).
 - `helpers/prank.js`: in the album, 7 quick taps on a playful cat make it flip belly up and back, and 3 on a
   grumpy cat make it bristle, tremble and growl, 4 on a flirty one let out hearts and purr, and one
   on a shy one sends it into hiding. 5 on a foodie serve it a taco, a donut or a concha.

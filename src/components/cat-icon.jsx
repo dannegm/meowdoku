@@ -8,6 +8,7 @@ import { PartyHat } from '@/components/party-hat';
 import { CATS } from '@/constants/cats';
 import { charge } from '@/helpers/love';
 import { hatFor, isAngel } from '@/helpers/party';
+import { useCatHour } from '@/hooks/use-cat-hour';
 import { isAsleep } from '@/helpers/sleep';
 import { cn } from '@/helpers/utils';
 
@@ -194,6 +195,7 @@ export const CatIcon = ({
     const head = cat.fluffy ? FLUFFY_HEAD : HEAD;
     const clip = useId();
     const angel = isAngel(cat);
+    const $body = useCatHour(cat);
     useEffect(() => {
         if (angel) charge(cat);
     }, [angel, cat]);
@@ -243,6 +245,7 @@ export const CatIcon = ({
             {...props}
             onPointerDown={wake}
         >
+            <g ref={$body} className='origin-[50px_57px]'>
             <g
                 className={cn('origin-[50px_80px] transition-transform duration-500', {
                     'duration-150': sneeze,
@@ -429,6 +432,7 @@ export const CatIcon = ({
                     className='animate-rise stroke-foreground'
                 />
             )}
+            </g>
         </svg>
     );
 };
