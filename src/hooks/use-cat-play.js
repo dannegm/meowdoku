@@ -12,6 +12,9 @@ import { useSneeze } from '@/hooks/use-sneeze';
 
 // As long as the purr sample.
 const PURR_MS = 3000;
+// The cat's drawing among what is touched: a card also has its heart. Both `CatIcon` and `CatDuo`
+// draw on this canvas.
+const CAT_ART = 'svg[viewBox="0 0 100 100"]';
 // Not every caress lets out hearts: one of every 2 to 4, drawn again each time.
 const untilHearts = () => 2 + Math.floor(Math.random() * 3);
 
@@ -68,7 +71,7 @@ export const useCatPlay = cat => {
         // A long caress is enough on its own, even the first one.
         if (step === 'caress') $toHearts.current -= 1;
         if (step === 'long' || $toHearts.current <= 0) {
-            fallInLove(event.currentTarget.querySelector('svg'));
+            fallInLove(event.currentTarget.querySelector(CAT_ART));
         }
     };
 
@@ -80,7 +83,7 @@ export const useCatPlay = cat => {
             if (!tapNose(cat)) return meow(cat);
             return startSneeze(cat);
         }
-        const $art = event.currentTarget.querySelector('svg');
+        const $art = event.currentTarget.querySelector(CAT_ART);
         const prank = tapForPrank(cat, $art);
         if (prank?.name === 'hearts') return playSound('purr');
         if (prank?.name === 'feast') {
