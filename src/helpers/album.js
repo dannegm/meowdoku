@@ -1,4 +1,8 @@
 import { CATS } from '@/constants/cats';
+import { defaultSettings } from '@/constants/default-settings';
+import { dateKey } from '@/helpers/daily';
+import { isAngel } from '@/helpers/party';
+import { settings } from '@/services/settings';
 
 const RANDOM_NAMES =
     'Bigotes Canela Pelusa Nube Frijol Galleta Luna Sushi Tofu Miso Kiwi Churro Pistache Olivia Simón Lola Coco Menta Pepita Ramen Bombón Chai Nachos Pompón Tigre Lenteja Mora Queso Bolita Maple'.split(
@@ -31,4 +35,12 @@ export const drawCat = (album, tickets) => {
     return ticket < found.length
         ? { cat: found[ticket], isNew: false }
         : { cat: pick(locked), isNew: true };
+};
+
+// On its angel day a cat joins the album by itself, if it hadn't yet.
+export const unlockAngels = () => {
+    const album = settings.get('album', defaultSettings.album);
+    CATS.filter(cat => isAngel(cat) && !isUnlocked(album, cat)).forEach(cat =>
+        settings.set(`album.unlocked.${cat.id}`, dateKey()),
+    );
 };
