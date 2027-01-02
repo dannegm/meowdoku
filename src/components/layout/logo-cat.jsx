@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { Fireworks } from '@/components/album/fireworks';
-import { CatDuo } from '@/components/cat-duo';
-import { CatIcon } from '@/components/cat-icon';
+import { LiveCat } from '@/components/live-cat';
 import { defaultSettings } from '@/constants/default-settings';
 import { rollBox } from '@/helpers/box';
 import { foundCats } from '@/helpers/album';
@@ -11,6 +10,7 @@ import { randomCat } from '@/helpers/cats';
 import { settings } from '@/services/settings';
 import { meow } from '@/helpers/meow';
 import { isAsleep } from '@/helpers/sleep';
+import { useCatPlay } from '@/hooks/use-cat-play';
 
 const FIREWORKS_MS = 1700;
 
@@ -29,7 +29,9 @@ export const LogoCat = () => {
     const [party, setParty] = useState(0);
     const [boxed, setBoxed] = useState(() => rollBox(cat));
     const [duo, setDuo] = useState(rollDuo);
-    const Art = duo && isPan(cat) && !boxed ? CatDuo : CatIcon;
+    // A tap changes the cat, so of the album's play only the caress is left.
+    const { artProps, targetProps, caressed } = useCatPlay(cat);
+    const { onClick: _, ...strokes } = targetProps;
 
     useEffect(() => {
         if (!party) return;
@@ -40,6 +42,7 @@ export const LogoCat = () => {
     const $awakeUntil = useRef(0);
 
     const change = () => {
+        if (caressed()) return;
         // The first tap on a boxed cat only gets it out.
         if (boxed) {
             setBoxed(false);
@@ -71,12 +74,19 @@ export const LogoCat = () => {
             <button
                 type='button'
                 aria-label='Cambiar de gato'
-                className='relative rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring'
+                className='relative touch-pan-y select-none rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring'
+                {...strokes}
                 onClick={change}
             >
                 {/* The key restarts the wiggle for every new cat. */}
                 <span key={cat.id} className='flex animate-wiggle-in'>
-                    <Art cat={cat} boxed={boxed} className='size-16 animate-float' />
+                    <LiveCat
+                        cat={cat}
+                        duo={duo && isPan(cat) && !boxed}
+                        boxed={boxed}
+                        mood={artProps.mood ?? 'open'}
+                        className='size-16 animate-float'
+                    />
                 </span>
             </button>
         </span>

@@ -7,6 +7,7 @@ import { isPan, rollDuo } from '@/helpers/duo';
 import { meow, voiceRate } from '@/helpers/meow';
 import { isAsleep } from '@/helpers/sleep';
 import { INHALE_MS, blowMarks, rollSneeze } from '@/helpers/sneeze';
+import { useIdleGesture } from '@/hooks/use-idle-gesture';
 import { useSneeze } from '@/hooks/use-sneeze';
 
 // Long enough for the meow of the landing to be over.
@@ -22,6 +23,8 @@ export const BoardCat = ({ region, drawn, vocal, size, sneezes, ...props }) => {
     const [sneezing] = useState(() => sneezes && meows && rollSneeze());
     const [sneeze, startSneeze] = useSneeze();
     const $art = useRef(null);
+    // Taps belong to the game here: the cat moves on its own and takes caresses, nothing else.
+    const gesture = useIdleGesture(cat);
 
     // The wait lets the daily level swap in the cat it drew before anyone is heard.
     useEffect(() => {
@@ -42,5 +45,14 @@ export const BoardCat = ({ region, drawn, vocal, size, sneezes, ...props }) => {
 
     const Art = duo && isPan(cat) ? CatDuo : CatIcon;
 
-    return <Art ref={$art} cat={cat} data-cat={cat.id} sneeze={sneeze} {...props} />;
+    return (
+        <Art
+            ref={$art}
+            cat={cat}
+            data-cat={cat.id}
+            gesture={gesture}
+            sneeze={sneeze}
+            {...props}
+        />
+    );
 };

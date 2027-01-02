@@ -1,6 +1,6 @@
 import { PawPrintIcon } from '@phosphor-icons/react';
 
-import { CatIcon } from '@/components/cat-icon';
+import { PlayCat } from '@/components/play-cat';
 import { cn } from '@/helpers/utils';
 
 const levelsText = count => (count === 1 ? '1 nivel' : `${count} niveles`);
@@ -9,7 +9,7 @@ const levelsText = count => (count === 1 ? '1 nivel' : `${count} niveles`);
 // level is left.
 export const UnlockHint = ({ remaining, batch }) => (
     <div data-block='UnlockHint' className='flex flex-col items-center gap-2 py-6 text-center'>
-        <CatIcon className='size-16' />
+        <PlayCat className='size-16' />
         <p className='text-sm text-muted-foreground'>
             Resuelve {levelsText(remaining)} para desbloquear{' '}
             {batch ? `${levelsText(batch)} más` : 'el nivel final'}.

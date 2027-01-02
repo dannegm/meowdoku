@@ -1,6 +1,6 @@
 import { XIcon } from '@phosphor-icons/react';
 
-import { CatIcon } from '@/components/cat-icon';
+import { PlayCat } from '@/components/play-cat';
 import { ColorTracker } from '@/components/game/color-tracker';
 import { Button } from '@/ui/button';
 
@@ -8,7 +8,7 @@ export const GameMessage = ({ game, regions }) => {
     if (game.hint) {
         return (
             <div role='status' className='flex animate-rise items-center gap-2 px-1'>
-                <CatIcon className='size-11 shrink-0' />
+                <PlayCat className='size-11' />
                 <div className='flex flex-1 items-center gap-2 rounded-2xl bg-card py-2 pr-2 pl-3'>
                     <p className='flex-1 text-sm'>{game.hint.message}</p>
                     <Button

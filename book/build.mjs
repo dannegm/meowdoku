@@ -702,9 +702,10 @@ ${folio(folioNumber)}`, 'padding:52px 68px 44px;gap:12px');
 
         const suffix = withNotes ? 'con-notas' : 'sin-notas';
         // 0.125in bleed on the top, bottom and outer edge: left pages bleed to the left.
+        // Every page sits 6px into the sheet: that moves it off the spine, centered in KDP's safe area.
         const body = pages.map((html, i) => {
             const inner = box(html);
-            return `<section style="position:relative;width:828px;height:840px;overflow:hidden;background:${background(inner)};break-after:page"><div style="position:absolute;top:12px;left:${i % 2 ? 12 : 0}px">${inner}</div></section>`;
+            return `<section style="position:relative;width:828px;height:840px;overflow:hidden;background:${background(inner)};break-after:page"><div style="position:absolute;top:12px;left:6px">${inner}</div></section>`;
         }).join('\n');
         print(`purrdoku-interior-${suffix}`, '828px 840px', body);
 

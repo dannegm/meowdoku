@@ -4,7 +4,7 @@ import { ArrowLeftIcon } from '@phosphor-icons/react';
 
 import { NewCat } from '@/components/album/new-cat';
 import { UnlockBurst } from '@/components/album/unlock-burst';
-import { CatIcon } from '@/components/cat-icon';
+import { PlayCat } from '@/components/play-cat';
 import { DifficultyBadge } from '@/components/difficulty-badge';
 import { Board } from '@/components/game/board';
 import { Celebration } from '@/components/game/celebration';
@@ -142,7 +142,7 @@ export const LevelGame = ({ level, random = false }) => {
                 onOpenChange={() => setConfirming(null)}
                 title={confirmation.title}
                 description={confirmation.description}
-                art={<CatIcon mood={confirmation.mood} className='size-24' />}
+                art={<PlayCat mood={confirmation.mood} className='size-24' />}
             >
                 <Button onClick={confirm}>{confirmation.action}</Button>
                 <Button variant='secondary' onClick={() => setConfirming(null)}>

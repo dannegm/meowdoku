@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ArrowRightIcon, DiceFiveIcon } from '@phosphor-icons/react';
 
 import { Fireworks } from '@/components/album/fireworks';
-import { CatIcon } from '@/components/cat-icon';
+import { PlayCat } from '@/components/play-cat';
 import { NAME_LIMIT, numberOf, randomName } from '@/helpers/album';
 import { Button } from '@/ui/button';
 
@@ -18,7 +18,7 @@ export const NewCat = ({ cat, onContinue }) => {
             <span className='relative flex'>
                 <Fireworks />
                 <span className='relative flex animate-pop-in'>
-                    <CatIcon cat={cat} mood='happy' className='size-40 animate-float' />
+                    <PlayCat cat={cat} mood='happy' className='size-40 animate-float' />
                 </span>
             </span>
             <span className='relative animate-rise text-lg'>

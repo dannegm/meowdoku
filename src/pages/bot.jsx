@@ -1,6 +1,6 @@
 import { RobotIcon } from '@phosphor-icons/react';
 
-import { CatIcon } from '@/components/cat-icon';
+import { PlayCat } from '@/components/play-cat';
 import { LevelPreview } from '@/components/levels/level-preview';
 import { browserOf, systemOf } from '@/helpers/agents';
 import { TUTORIAL_LEVEL } from '@/helpers/tutorial';
@@ -20,7 +20,7 @@ const environment = () => [
 export const BotPage = () => (
     <main className='mx-auto flex min-h-dvh max-w-lg flex-col gap-4 px-4 py-8'>
         <header className='flex flex-col items-center gap-2 text-center'>
-            <CatIcon mood='upset' className='size-24' />
+            <PlayCat mood='upset' className='size-24' />
             <h1 className='text-3xl font-semibold'>Purrdoku</h1>
             <p className='text-pretty text-muted-foreground'>
                 Un sudoku, pero con gatos: acomoda un gato por fila, columna y color sin que se

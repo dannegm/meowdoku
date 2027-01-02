@@ -19,7 +19,8 @@ let lit = null;
 // darkened tiles and under the real ones. It's a box-shadow and not a filter, which mobile drops.
 const outlineBehind = tiles => {
     const layer = document.createElement('div');
-    layer.className = 'pointer-events-none absolute inset-0 z-5';
+    layer.className =
+        'pointer-events-none absolute inset-0 z-5 [--outline:var(--foreground)] dark:[--outline:white]';
     layer.style.opacity = '0.8';
 
     tiles.forEach(tile => {
@@ -33,7 +34,7 @@ const outlineBehind = tiles => {
             height: `${tile.offsetHeight}px`,
             backgroundColor,
             borderRadius,
-            boxShadow: '0 0 0 4px white',
+            boxShadow: '0 0 0 4px var(--outline)',
         });
         layer.append(copy);
     });

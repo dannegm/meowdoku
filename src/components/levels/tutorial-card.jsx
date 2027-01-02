@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { PlayIcon } from '@phosphor-icons/react';
 
-import { CatIcon } from '@/components/cat-icon';
+import { LiveCat } from '@/components/live-cat';
 import { MarkIcon } from '@/components/mark-icon';
 import { CATS } from '@/constants/cats';
 import { regionColor } from '@/constants/regions';
@@ -38,7 +38,7 @@ const DemoBoard = () => {
                         style={{ animationDelay: `${(AROUND.indexOf(cell) + 1) * 0.12 + 0.3}s` }}
                         onAnimationIteration={cell === CENTER ? takeTurns : undefined}
                     >
-                        {cell === CENTER && <CatIcon cat={HOSTS[turn]} className='size-4/5' />}
+                        {cell === CENTER && <LiveCat cat={HOSTS[turn]} className='size-4/5' />}
                         {cell !== CENTER && <MarkIcon className='size-full text-board-ink' />}
                     </span>
                 </span>

@@ -1,12 +1,15 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { CAT, EMPTY, MARK } from '@/helpers/board';
 import { meowById } from '@/helpers/meow';
+import { endStroke, moveStroke, startStroke } from '@/helpers/petting';
 import { playClick, playSound, randomClick } from '@/helpers/sound';
 
 const DOUBLE_TAP_MS = 300;
 // Between the clicks of cells painted by the same swipe, so each one is heard.
 const CLICK_GAP_MS = 35;
+// As long as the purr sample.
+const PURR_MS = 3000;
 
 const cellAt = (element, size, event) => {
     const rect = element.getBoundingClientRect();
@@ -29,7 +32,8 @@ const cellsBetween = (size, from, to) => {
     });
 };
 
-// Tap toggles an X, double tap toggles a cat, drag paints (or erases) X marks.
+// Tap toggles an X, double tap toggles a cat, drag paints (or erases) X marks. Going side to side
+// without leaving the cell of a cat strokes it, which changes nothing on the board.
 export const useBoardGestures = ({ size, game }) => {
     const $element = useRef(null);
     const $gesture = useRef(null);
@@ -37,6 +41,17 @@ export const useBoardGestures = ({ size, game }) => {
     // A tapped cat waits to meow, in case it turns out to be the double tap that removes it.
     const $meow = useRef(null);
     useEffect(() => () => clearTimeout($meow.current), []);
+    // The cell of the cat that is purring.
+    const [petted, setPetted] = useState(null);
+    const $purr = useRef(null);
+    useEffect(() => () => clearTimeout($purr.current), []);
+
+    const caress = cell => {
+        playSound('purr');
+        setPetted(cell);
+        clearTimeout($purr.current);
+        $purr.current = setTimeout(setPetted, PURR_MS, null);
+    };
 
     // touch-action covers modern browsers; iOS Safari also needs the touchmove cancelled.
     useEffect(() => {
@@ -47,13 +62,17 @@ export const useBoardGestures = ({ size, game }) => {
     }, []);
 
     const onPointerDown = event => {
-        if (game.locked || $gesture.current || event.button !== 0) return;
+        if ($gesture.current || event.button !== 0) return;
         const cell = cellAt($element.current, size, event);
         if (cell === null) return;
+        const $cat = $element.current.querySelector(`[data-cell="${cell}"] [data-cat]`);
+        if ($cat) startStroke(event.clientX);
+        // A finished board can't be played, but its cats can still be stroked.
+        if (game.locked && !$cat) return;
         // One click sample for the whole gesture, swipes included. A cat answers with its meow once
         // the tap ends instead.
         const click = randomClick();
-        if (game.$board.current[cell] !== CAT) playSound(click);
+        if (game.$board.current[cell] !== CAT && !game.locked) playSound(click);
         $element.current.setPointerCapture(event.pointerId);
         $gesture.current = {
             pointerId: event.pointerId,
@@ -61,6 +80,7 @@ export const useBoardGestures = ({ size, game }) => {
             start: cell,
             last: cell,
             dragging: false,
+            locked: game.locked,
             value: game.$board.current[cell] === MARK ? EMPTY : MARK,
         };
     };
@@ -69,6 +89,12 @@ export const useBoardGestures = ({ size, game }) => {
         const gesture = $gesture.current;
         if (!gesture || gesture.pointerId !== event.pointerId) return;
         const cell = cellAt($element.current, size, event);
+        if (!gesture.dragging && cell === gesture.start && moveStroke(event.clientX)) {
+            gesture.petted = true;
+            caress(cell);
+        }
+        // Once it is a caress, straying into the next cell paints nothing.
+        if (gesture.petted || gesture.locked) return;
         if (cell === null || cell === gesture.last) return;
 
         if (!gesture.dragging) {
@@ -90,7 +116,10 @@ export const useBoardGestures = ({ size, game }) => {
         const gesture = $gesture.current;
         if (!gesture || gesture.pointerId !== event.pointerId) return;
         $gesture.current = null;
-        if (gesture.dragging) return;
+        endStroke();
+        // A caress is not the first half of a double tap.
+        if (gesture.petted) return ($lastTap.current = null);
+        if (gesture.dragging || gesture.locked) return;
 
         const cell = gesture.start;
         const tap = $lastTap.current;
@@ -112,7 +141,10 @@ export const useBoardGestures = ({ size, game }) => {
         $meow.current = setTimeout(meowById, DOUBLE_TAP_MS, drawn?.dataset.cat);
     };
 
-    const onPointerCancel = () => ($gesture.current = null);
+    const onPointerCancel = () => {
+        endStroke();
+        $gesture.current = null;
+    };
 
     // Keyboard: Space marks, Enter places a cat.
     const onKeyDown = event => {
@@ -126,6 +158,7 @@ export const useBoardGestures = ({ size, game }) => {
     };
 
     return {
+        petted,
         ref: $element,
         onPointerDown,
         onPointerMove,

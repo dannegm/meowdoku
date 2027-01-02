@@ -27,3 +27,29 @@ export const moveStroke = x => {
     stroke = null;
     return true;
 };
+
+// A ref for what can be stroked: a touch that sets off sideways belongs to the cat, so the page
+// doesn't scroll under it until the finger is lifted. One that sets off up or down still scrolls.
+export const holdScroll = $element => {
+    if (!$element) return;
+    let from = null;
+    let held = null;
+
+    const start = ({ touches: [touch] }) => {
+        from = touch;
+        held = null;
+    };
+    const move = event => {
+        const [touch] = event.touches;
+        held ??=
+            Math.abs(touch.clientX - from.clientX) > Math.abs(touch.clientY - from.clientY);
+        if (held && event.cancelable) event.preventDefault();
+    };
+
+    $element.addEventListener('touchstart', start, { passive: true });
+    $element.addEventListener('touchmove', move, { passive: false });
+    return () => {
+        $element.removeEventListener('touchstart', start);
+        $element.removeEventListener('touchmove', move);
+    };
+};

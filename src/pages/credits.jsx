@@ -4,11 +4,13 @@ const CATS = [
     {
         name: 'Pan',
         kind: 'Kuroneko',
+        kanji: '黒猫',
         text: 'Parece amargado, pero es muy cariñoso. Comelón y explorador de alma libre.',
     },
     {
         name: 'Haku',
         kind: 'Shironeko',
+        kanji: '白猫',
         text: 'Travieso, curioso y juguetón. De grande quiere ser Pan.',
     },
 ];
@@ -61,7 +63,9 @@ export const CreditsPage = () => (
                 {CATS.map(cat => (
                     <article key={cat.name} className='flex flex-col gap-1 text-center'>
                         <h2 className='sr-only'>{cat.name}</h2>
-                        <p className='text-xs font-semibold text-muted-foreground'>{cat.kind}</p>
+                        <p className='text-xs font-semibold text-muted-foreground'>
+                            {cat.kind} · <span lang='ja'>{cat.kanji}</span>
+                        </p>
                         <p className='text-sm text-pretty'>{cat.text}</p>
                     </article>
                 ))}

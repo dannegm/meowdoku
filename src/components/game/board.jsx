@@ -50,6 +50,7 @@ const Cell = ({
     targeted,
     soft,
     cross,
+    petted,
     revealed,
     solved,
     $landed,
@@ -57,7 +58,7 @@ const Cell = ({
 }) => {
     const row = Math.floor(cell / size);
     const col = cell % size;
-    const mood = (wrong && 'upset') || (solved && 'happy') || 'open';
+    const mood = (wrong && 'upset') || ((solved || petted) && 'happy') || 'open';
     const sweepDelay = `${(row + col) * SWEEP_STEP_MS}ms`;
 
     return (
@@ -160,7 +161,7 @@ const Cell = ({
 export const Board = ({ level, game, skins, finished, sneezes }) => {
     const { size, regions, solution } = level;
     const { board, hint, revealed } = game;
-    const gestures = useBoardGestures({ size, game });
+    const { petted, ...gestures } = useBoardGestures({ size, game });
     // False while the saved cats are drawn for the first time.
     const $landed = useRef(false);
     useEffect(() => {
@@ -198,6 +199,7 @@ export const Board = ({ level, game, skins, finished, sneezes }) => {
                         targeted={targets.has(cell) && !(hint.cross && board[cell] === MARK)}
                         soft={hint?.soft}
                         cross={hint?.cross}
+                        petted={petted === cell}
                         revealed={revealed}
                         solved={finished}
                         $landed={$landed}

@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { Link } from '@tanstack/react-router';
 import { ArrowRightIcon, SquaresFourIcon } from '@phosphor-icons/react';
 
-import { CatIcon } from '@/components/cat-icon';
+import { PlayCat } from '@/components/play-cat';
 import { Confetti } from '@/components/effects/confetti';
 import { Stars } from '@/components/stars';
 import { playSound } from '@/helpers/sound';
@@ -61,7 +61,7 @@ export const Celebration = ({ level, next, random, summary, onContinue }) => {
                 className='fixed inset-0 z-50 flex animate-bounce-in flex-col items-center justify-center gap-4 p-6 text-center'
             >
                 <span className='flex animate-pop-in'>
-                    <CatIcon mood='happy' className='size-40 animate-float' />
+                    <PlayCat mood='happy' className='size-40 animate-float' />
                 </span>
                 <span className='animate-rise font-heading text-4xl font-bold text-brand'>
                     {CHEERS[(level.number ?? level.id) % CHEERS.length]}

@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { Link } from '@tanstack/react-router';
 import { ArrowLeftIcon, ArrowRightIcon } from '@phosphor-icons/react';
 
-import { CatIcon } from '@/components/cat-icon';
+import { PlayCat } from '@/components/play-cat';
 import { Board } from '@/components/game/board';
 import { PageHeader } from '@/components/layout/page-header';
 import { TUTORIAL_LEVEL } from '@/helpers/tutorial';
@@ -34,7 +34,7 @@ export const TutorialPage = () => {
             {/* Both this box and the row of buttons keep their height, so nothing below or above
                 moves as the texts change. */}
             <div role='status' className='flex h-32 shrink-0 items-center gap-3'>
-                <CatIcon mood={game.solved ? 'happy' : 'open'} className='size-14 shrink-0' />
+                <PlayCat mood={game.solved ? 'happy' : 'open'} className='size-14' />
                 <p className='flex-1 rounded-2xl bg-card p-3 text-sm'>
                     <span key={message} className='animate-in duration-300 fade-in-0'>
                         {message}

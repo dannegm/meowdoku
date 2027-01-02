@@ -9,7 +9,7 @@ import {
     UploadSimpleIcon,
 } from '@phosphor-icons/react';
 
-import { CatIcon } from '@/components/cat-icon';
+import { PlayCat } from '@/components/play-cat';
 import { ThemeToggle } from '@/components/layout/theme-toggle';
 import { BookSetting } from '@/components/settings/book-setting';
 import { PaletteSetting } from '@/components/settings/palette-setting';
@@ -205,7 +205,7 @@ export const SettingsPage = () => {
                 onOpenChange={setConfirming}
                 title='¿Restablecer avance?'
                 description='Se borran los niveles resueltos, los tableros a medias, los gatos que desbloqueaste con sus nombres y los niveles del libro (puedes volver a escanear su QR). No se puede deshacer.'
-                art={<CatIcon mood='upset' className='size-24' />}
+                art={<PlayCat mood='upset' className='size-24' />}
             >
                 <Button variant='destructive' onClick={resetProgress}>
                     Sí, borrar todo

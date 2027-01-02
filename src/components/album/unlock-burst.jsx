@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 import { Fireworks } from '@/components/album/fireworks';
-import { CatIcon } from '@/components/cat-icon';
+import { PlayCat } from '@/components/play-cat';
 import { defaultSettings } from '@/constants/default-settings';
 import { nameOf } from '@/helpers/album';
 import { useSettings } from '@/hooks/use-settings';
@@ -28,7 +28,12 @@ export const UnlockBurst = ({ cat, onDone }) => {
             <span className='relative flex'>
                 <Fireworks />
                 <span className='relative flex animate-pop-in'>
-                    <CatIcon cat={cat} mood='happy' className='size-40 animate-float' />
+                    <PlayCat
+                        cat={cat}
+                        mood='happy'
+                        className='size-40 animate-float'
+                        wrapperClassName='pointer-events-auto'
+                    />
                 </span>
             </span>
             <span className='relative animate-fly-in rounded-3xl bg-brand px-6 py-3 font-heading text-2xl font-bold text-brand-foreground'>
