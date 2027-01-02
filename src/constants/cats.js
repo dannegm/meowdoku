@@ -15,6 +15,8 @@ const CHOCOLATE = tone(0.38, 0.055, 45);
 // renamed.
 // `personality` is one of constants/personalities.js.
 // `fur` drives the contrast check against the tile. `patches` name shapes drawn by CatIcon.
+// `fluffy: true` is all a cat needs for long fur: locks around the head and the muzzle, whatever its
+// colors and patches.
 // A cat's number in the album is its place in this list: add new ones at the end.
 export const CATS = [
     {
@@ -44,6 +46,7 @@ export const CATS = [
         voice: voice(6),
         personality: 'flirty',
         name: 'Dugui',
+        fluffy: true,
         temper: true,
         fixed: true,
         fur: tone(0.31, 0.035, 45),
@@ -199,6 +202,7 @@ export const CATS = [
         voice: voice(1, 2.5),
         personality: 'calm',
         name: 'Copo',
+        fluffy: true,
         fur: WHITE,
         iris: tone(0.8, 0.15, 75),
     },
@@ -216,6 +220,7 @@ export const CATS = [
         voice: voice(8),
         personality: 'grumpy',
         name: 'Carbón',
+        fluffy: true,
         fur: BLACK,
         iris: tone(0.68, 0.16, 50),
     },

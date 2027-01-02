@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 
 import { AngelHalo } from '@/components/angel-halo';
 import { BITES, CatFood } from '@/components/cat-food';
@@ -26,6 +26,22 @@ const PATCHES = {
     face: 'M50 40c3 11 10 19 22 24 9 3 16 5 19 9-7 13-23 19-41 19S16 86 9 73c3-4 10-6 19-9 12-5 19-13 22-24Z',
     forehead: 'M42 23c5-2 11-2 16 0-1 8-4 15-8 15s-7-7-8-15Z',
     mottle: 'M19 40c6-7 15-8 17-2s-6 8-9 13-12-4-8-11ZM59 26c8-1 16 4 13 9s-9 0-13 3-6-10 0-12ZM75 61c7-3 13 1 11 7s-8 4-12 7-5-11 1-14ZM13 65c6-1 12 5 8 9s-10 0-11-3 0-6 3-6Z',
+};
+
+const HEAD = 'M50 21c27 0 43 17 43 37 0 23-19 34-43 34S7 81 7 58c0-20 16-37 43-37Z';
+// Long fur: locks on the cheeks, and around the muzzle.
+const FLUFFY_HEAD =
+    'M50 21c18 0 32 8 39 22q3 5 11 5-5 3-7 7 4 6 10 7-6 2-9 5 2 6 6 10-7 0-13-1C78 87 65 92 50 92S22 87 13 76q-6 1-13 1 4-4 6-10-3-3-9-5 6-1 10-7-2-4-7-7 8 0 11-5C18 29 32 21 50 21Z';
+const FLUFFY_MUZZLE =
+    'M71.0 75.0Q70.1 77.1 72.6 80.0Q69.2 79.2 68.2 81.5Q65.7 83.0 66.0 86.7Q63.2 84.6 60.5 86.3Q57.1 86.8 54.7 90.7Q53.7 87.4 50.0 88.0Q46.6 87.4 41.4 89.9Q43.2 86.9 39.5 86.3Q37.0 84.7 31.4 84.8Q34.5 83.2 31.8 81.5Q30.9 79.4 26.5 77.7Q30.0 77.3 29.0 75.0Q29.9 72.9 27.4 70.0Q30.8 70.8 31.8 68.5Q34.3 67.0 34.0 63.3Q36.8 65.4 39.5 63.7Q42.9 63.2 45.3 59.3Q46.3 62.6 50.0 62.0Q53.4 62.6 58.6 60.1Q56.8 63.1 60.5 63.7Q63.0 65.3 68.6 65.2Q65.5 66.8 68.2 68.5Q69.1 70.6 73.5 72.3Q70.0 72.7 71.0 75.0Z';
+// Patches that reach the edge go past it here, to be cut by the fluffy head and take its shape.
+// A new patch that touches the edge of the head needs its wider version too.
+const FLUFFY_PATCHES = {
+    cap: 'M11 46-8 50C-4 18 22 6 50 6s54 12 58 44l-19-4c-12-6-20-4-26 3-7-8-19-8-26 0-6-7-14-9-26-3Z',
+    face: 'M50 40c3 11 10 19 22 24 9 3 16 5 19 9l18 2C100 98 74 108 50 108S0 98-9 75l18-2c3-4 10-6 19-9 12-5 19-13 22-24Z',
+    left: 'M-12 55C-8 30 18 12 42 22c4 14-3 24-13 29S14 56-12 55Z',
+    right: 'M112 55C108 30 82 12 58 22c-4 14 3 24 13 29s15 5 41 4Z',
+    mottle: 'M19 40c6-7 15-8 17-2s-6 8-9 13-12-4-8-11ZM59 26c8-1 16 4 13 9s-9 0-13 3-6-10 0-12ZM73 60c8-8 24-6 32 2s-14 12-22 10-16-6-10-12ZM13 65c6-1 12 5 8 9s-18 4-27 1 4-11 19-10Z',
 };
 
 // Dark faces need light lines on them.
@@ -175,6 +191,8 @@ export const CatIcon = ({
     };
     const fur = paint(cat.fur);
     const hat = hatFor(cat);
+    const head = cat.fluffy ? FLUFFY_HEAD : HEAD;
+    const clip = useId();
     const angel = isAngel(cat);
     useEffect(() => {
         if (angel) charge(cat);
@@ -249,14 +267,36 @@ export const CatIcon = ({
                 </g>
                 {bristled && <path d={SPIKES} fill={fur} stroke={INK} strokeWidth='3.5' />}
                 <path
-                    d='M50 21c27 0 43 17 43 37 0 23-19 34-43 34S7 81 7 58c0-20 16-37 43-37Z'
+                    d={head}
                     fill={fur}
                     stroke={bristled ? 'none' : INK}
                     strokeWidth='4.5'
+                    strokeLinejoin='round'
                 />
-                {cat.patches?.map(([name, color]) => (
-                    <path key={name} d={PATCHES[name]} fill={paint(color)} />
-                ))}
+                {cat.fluffy && (
+                    <clipPath id={clip}>
+                        <path d={head} />
+                    </clipPath>
+                )}
+                <g clipPath={cat.fluffy ? `url(#${clip})` : undefined}>
+                    {cat.patches?.map(([name, color]) => (
+                        <path
+                            key={name}
+                            d={(cat.fluffy && FLUFFY_PATCHES[name]) || PATCHES[name]}
+                            fill={paint(color)}
+                        />
+                    ))}
+                </g>
+                {/* The patches of a fluffy cat cover the inner half of the outline. */}
+                {cat.fluffy && cat.patches && !bristled && (
+                    <path
+                        d={head}
+                        fill='none'
+                        stroke={INK}
+                        strokeWidth='4.5'
+                        strokeLinejoin='round'
+                    />
+                )}
                 {cat.stripes && (
                     <g stroke={paint(cat.stripes)} strokeWidth='5' strokeLinecap='round'>
                         <path d='M50 27v11M37 29l3 8M63 29l-3 8' />
@@ -272,7 +312,13 @@ export const CatIcon = ({
                     </g>
                 )}
                 <g {...face}>
-                    {!ownMuzzle && !darkMouth && (
+                    {!ownMuzzle && !darkMouth && cat.fluffy && (
+                        <path
+                            d={FLUFFY_MUZZLE}
+                            fill={cat.muzzle ? paint(cat.muzzle) : LIGHT}
+                        />
+                    )}
+                    {!ownMuzzle && !darkMouth && !cat.fluffy && (
                         <ellipse
                             cx='50'
                             cy='75'
