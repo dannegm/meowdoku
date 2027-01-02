@@ -34,6 +34,9 @@ changed and what to test. The owner stages and commits unless they say otherwise
 - `fluffy` cats (set in `constants/cats.js`) have long fur: locks on the head and muzzle outlines, with
   the patches taking the head's shape (`CatIcon`; the book's drawings don't have it).
 - From 3:00 to 3:30 am, the cat's hour, playful cats hop, spin and flip (`hooks/use-cat-hour.js`).
+- On the light theme, by day (6am to 6pm) iris pupils are slits; by night every cat is awake, except
+  the sleepy ones from 10pm to 6am, and turning on the light theme 3 times in the album makes the sleeping
+  ones complain.
 - `helpers/prank.js`: in the album, 7 quick taps on a playful cat make it flip belly up and back, and 3 on a
   grumpy cat make it bristle, tremble and growl, 4 on a flirty one let out hearts and purr, and one
   on a shy one sends it into hiding. 5 on a foodie serve it a taco, a donut or a concha.

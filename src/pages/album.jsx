@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { HeartIcon } from '@phosphor-icons/react';
 
 import { CatIcon } from '@/components/cat-icon';
@@ -9,16 +9,24 @@ import { defaultSettings } from '@/constants/default-settings';
 import { PERSONALITIES } from '@/constants/personalities';
 import { isHaku, isPan, rollDuo } from '@/helpers/duo';
 import { foundCats, isUnlocked, nameOf, numberOf } from '@/helpers/album';
+import { isAsleep, isNight } from '@/helpers/sleep';
+import { playSound } from '@/helpers/sound';
 import { cn } from '@/helpers/utils';
 import { useCatPlay } from '@/hooks/use-cat-play';
 import { useSettings } from '@/hooks/use-settings';
 
-const AlbumCard = ({ cat, album, admin, together }) => {
+// Turning the light on this many times wakes the sleeping cats in a bad mood.
+const SWITCHES = 3;
+const GRUMBLE_MS = 1500;
+
+const AlbumCard = ({ cat, album, admin, together, grumbling }) => {
     const unlocked = isUnlocked(album, cat);
     const visible = unlocked || admin;
     const away = together && isHaku(cat);
     const { artProps, targetProps } = useCatPlay(cat);
     const [loved] = useSettings(`love.${cat.id}`, false);
+    // Asleep as in the dark, which is where the switching woke it from.
+    const grumpy = grumbling && isAsleep(cat, new Date(), false);
 
     return (
         <li className='flex'>
@@ -52,7 +60,7 @@ const AlbumCard = ({ cat, album, admin, together }) => {
                         cat={cat}
                         className='size-20'
                         {...artProps}
-                        mood={artProps.mood ?? 'open'}
+                        mood={artProps.mood ?? (grumpy ? 'upset' : 'open')}
                     />
                 )}
                 {!visible && <CatIcon cat={cat} className='size-20 opacity-20 brightness-0' />}
@@ -76,6 +84,34 @@ export const AlbumPage = () => {
     const found = foundCats(album).length;
     // Drawn on each visit: Haku leaves its own card to sit on Pan's.
     const [together] = useState(rollDuo);
+    // The count lasts until the cats complain or the album is left.
+    const [theme] = useSettings('theme', 'dark');
+    const $theme = useRef(theme);
+    const $lights = useRef(0);
+    const [grumbling, setGrumbling] = useState(false);
+
+    useEffect(() => {
+        if ($theme.current === theme) return;
+        $theme.current = theme;
+        // By day the switching bothers no one.
+        if (!isNight()) return;
+        if (theme !== 'light') return;
+        $lights.current += 1;
+        if ($lights.current < SWITCHES) return;
+        $lights.current = 0;
+        const sleepers = CATS.filter(
+            cat => (admin || isUnlocked(album, cat)) && isAsleep(cat, new Date(), false),
+        );
+        if (!sleepers.length) return;
+        playSound('meow-08');
+        setGrumbling(true);
+    }, [theme, album, admin]);
+
+    useEffect(() => {
+        if (!grumbling) return;
+        const timer = setTimeout(() => setGrumbling(false), GRUMBLE_MS);
+        return () => clearTimeout(timer);
+    }, [grumbling]);
 
     return (
         <main className='mx-auto flex max-w-lg flex-col gap-4 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-10'>
@@ -95,6 +131,7 @@ export const AlbumPage = () => {
                         album={album}
                         admin={admin}
                         together={together}
+                        grumbling={grumbling}
                     />
                 ))}
             </ul>

@@ -9,7 +9,8 @@ import { CATS } from '@/constants/cats';
 import { charge } from '@/helpers/love';
 import { hatFor, isAngel } from '@/helpers/party';
 import { useCatHour } from '@/hooks/use-cat-hour';
-import { isAsleep } from '@/helpers/sleep';
+import { useSettings } from '@/hooks/use-settings';
+import { isAsleep, isNight } from '@/helpers/sleep';
 import { cn } from '@/helpers/utils';
 
 const INK = '#4a2440';
@@ -77,7 +78,7 @@ const TOY_ODDS = 0.15;
 
 const EAR = 'M12 50 13 15q1-9 9-5l27 17Z';
 
-const eyesFor = (cat, mood, gesture, blink) => {
+const eyesFor = (cat, mood, gesture, blink, slit) => {
     const line = isDarkAt(cat, 'mask') ? LIGHT : INK;
     if (gesture === 'purr') mood = 'happy';
     if (gesture === 'inhale') mood = 'open';
@@ -138,7 +139,15 @@ const eyesFor = (cat, mood, gesture, blink) => {
                                 ry='9.5'
                                 fill={iris ? paint(iris) : INK}
                             />
-                            {iris && <ellipse cx={x} cy='56.5' rx='4.5' ry='7' fill={INK} />}
+                            {iris && (
+                                <ellipse
+                                    cx={x}
+                                    cy='56.5'
+                                    rx={slit ? 1.6 : 4.5}
+                                    ry={slit ? 8 : 7}
+                                    fill={INK}
+                                />
+                            )}
                             <circle cx={x + 2.5} cy={serious ? 58 : 53.5} r='2.5' fill='#fff' />
                             <circle cx={x - 2} cy={serious ? 62 : 60} r='1.6' fill='#fff' />
                         </>
@@ -196,6 +205,9 @@ export const CatIcon = ({
     const clip = useId();
     const angel = isAngel(cat);
     const $body = useCatHour(cat);
+    // With the light theme, the pupils narrow to a slit by day, and no one naps by night.
+    const [theme] = useSettings('theme', 'dark');
+    const light = theme === 'light';
     useEffect(() => {
         if (angel) charge(cat);
     }, [angel, cat]);
@@ -208,6 +220,7 @@ export const CatIcon = ({
     }, [woken]);
     // A cat that is celebrating or upset is wide awake.
     // Nor does one in love doze off or frown.
+    if (light && isNight() && gesture === 'sleep') gesture = null;
     if (mood === 'open' && !smitten && isAsleep(cat)) gesture = 'sleep';
     // Now and then Haku shows up carrying its toy, unless the mouth or the face is taken.
     const [play] = useState(Math.random);
@@ -344,7 +357,7 @@ export const CatIcon = ({
                             <circle cx='63' cy='75' r='1.3' />
                         </g>
                     )}
-                    {eyesFor(cat, mood, gesture, blink)}
+                    {eyesFor(cat, mood, gesture, blink, light && !isNight())}
                     <path d='M45 68.5q5-3 10 0-1 5-5 6-4-1-5-6Z' fill='#e8557f' />
                     {gesture === 'yawn' && (
                         <g className='origin-[50px_80px] animate-yawn'>
