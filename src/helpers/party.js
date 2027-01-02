@@ -21,3 +21,8 @@ export const hatFor = (cat, date = new Date()) => {
     if (!EVERYONE.includes(today) && BIRTHDAYS[cat.id] !== today) return null;
     return HATS[cat.id] ?? (drawn[cat.id] ??= { color: pick(COLORS), tilt: pick(TILTS) });
 };
+
+// The angel days of Skibidi and Dugui: a halo, and love for no reason at all.
+const ANGELS = { skibidi: '02-22', dugui: '01-23' };
+
+export const isAngel = (cat, date = new Date()) => ANGELS[cat.id] === monthDay(date);

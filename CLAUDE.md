@@ -29,6 +29,7 @@ changed and what to test. The owner stages and commits unless they say otherwise
   in `constants/cats.js`; `helpers/cats.js` only offers a tile the cats that contrast with it.
 - Birthdays (`helpers/party.js`): `CatIcon` puts a party hat on Pan on May 17 and on Haku on
   December 19, and on every cat on April 1 and December 31. Pan's red hat is the one red allowed.
+- On February 22 Skibidi, and on January 23 Dugui, wears an angel halo and is charged with love wherever it shows up.
 - `helpers/prank.js`: in the album, 7 quick taps on a playful cat make it flip belly up and back, and 3 on a
   grumpy cat make it bristle, tremble and growl, 4 on a flirty one let out hearts and purr, and one
   on a shy one sends it into hiding. 5 on a foodie serve it a taco, a donut or a concha.

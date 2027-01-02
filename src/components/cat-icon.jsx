@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 
+import { AngelHalo } from '@/components/angel-halo';
 import { BITES, CatFood } from '@/components/cat-food';
 import { CatBox } from '@/components/cat-box';
 import { MeerkatToy } from '@/components/meerkat-toy';
 import { PartyHat } from '@/components/party-hat';
 import { CATS } from '@/constants/cats';
-import { hatFor } from '@/helpers/party';
+import { charge } from '@/helpers/love';
+import { hatFor, isAngel } from '@/helpers/party';
 import { isAsleep } from '@/helpers/sleep';
 import { cn } from '@/helpers/utils';
 
@@ -173,6 +175,10 @@ export const CatIcon = ({
     };
     const fur = paint(cat.fur);
     const hat = hatFor(cat);
+    const angel = isAngel(cat);
+    useEffect(() => {
+        if (angel) charge(cat);
+    }, [angel, cat]);
     // A tap wakes a sleeping cat for a moment; it counts the taps so that each one starts over.
     const [woken, setWoken] = useState(0);
     useEffect(() => {
@@ -332,6 +338,7 @@ export const CatIcon = ({
                     {toy && <MeerkatToy />}
                 </g>
                 {hat && <PartyHat {...hat} />}
+                {angel && <AngelHalo />}
                 {/* Donut frosting stays on the muzzle once it is gone. */}
                 {food === 'donut' && bites >= BITES && (
                     <g fill='#ff8fc0'>
