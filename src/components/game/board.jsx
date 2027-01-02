@@ -191,7 +191,7 @@ export const Board = ({ level, game, skins, finished, sneezes }) => {
                     <Cell
                         key={cell}
                         cell={cell}
-                        skin={skins?.[cell]}
+                        skin={game.gifts?.[cell] ?? skins?.[cell]}
                         size={size}
                         region={region}
                         edges={colorblindMode ? edgesOf(size, regions, cell) : null}

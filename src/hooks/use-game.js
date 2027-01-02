@@ -9,6 +9,8 @@ import {
     isSolved,
     setCells,
 } from '@/helpers/board';
+import { CATS } from '@/constants/cats';
+import { isHaku, isPan } from '@/helpers/duo';
 import { getHint } from '@/helpers/hints';
 import { puzzleOf } from '@/helpers/levels';
 import { LOVE_MIN_SIZE, isLoved, spend } from '@/helpers/love';
@@ -17,6 +19,10 @@ import { starsFor } from '@/helpers/stars';
 import { settings } from '@/services/settings';
 
 const HISTORY_LIMIT = 200;
+
+const isDuo = cat => isPan(cat) || isHaku(cat);
+// Pan for Haku and Haku for Pan.
+const partnerOf = cat => isDuo(cat) && CATS.find(other => isDuo(other) && other.id !== cat.id);
 
 export const useGame = level => {
     const [puzzle] = useState(() => puzzleOf(level));
@@ -37,8 +43,10 @@ export const useGame = level => {
     const $board = useRef(board);
     const $history = useRef([]);
     const $found = useRef(found);
-    // The cell of the cat that love brought, which brings no other.
+    // The cat that love brought: its cell, and whether it may bring one more.
     const $gift = useRef(null);
+    // Who the brought cats are, by cell, where love chose it.
+    const [gifts, setGifts] = useState({});
 
     const solved = isSolved(puzzle, board);
     const locked = solved || revealed;
@@ -95,6 +103,9 @@ export const useGame = level => {
     const commit = next => {
         $board.current = next;
         setBoard(next);
+        setGifts(current =>
+            Object.fromEntries(Object.entries(current).filter(([cell]) => next[cell] === CAT)),
+        );
         setHint(current => (current?.targets.some(cell => next[cell] === EMPTY) ? current : null));
         $found.current = foundRegions(level, next, $found.current);
         setFound($found.current);
@@ -140,11 +151,14 @@ export const useGame = level => {
     };
 
     // A charged cat that lands right brings another one, with its X's even without auto-mark. It is
-    // part of the same move, so undo takes both. True when it does.
+    // part of the same move, so undo takes both. True when it does. The brought cat brings no
+    // other, except between Pan and Haku: with both charged, one brings the other and that one
+    // brings one more. The daily level draws its own cats, so there it is a matter of luck.
     const shareLove = (cell, cat) => {
-        const gifted = $gift.current === cell;
+        const gift = $gift.current?.cell === cell ? $gift.current : null;
         $gift.current = null;
-        if (gifted || level.size < LOVE_MIN_SIZE || !isLoved(cat)) return false;
+        if (gift && !(gift.chains && isDuo(cat))) return false;
+        if (level.size < LOVE_MIN_SIZE || !isLoved(cat)) return false;
 
         const missing = [...level.solution].filter(item => $board.current[item] !== CAT);
         // Nothing left to bring: the love is kept for another board.
@@ -154,7 +168,11 @@ export const useGame = level => {
         const next = setCells($board.current, [target], CAT);
         const free = puzzle.seen[target].filter(item => next[item] === EMPTY);
         spend(cat);
-        $gift.current = target;
+        $gift.current = { cell: target, chains: isDuo(cat) };
+        const partner = partnerOf(cat);
+        if (partner && isLoved(partner) && !level.date) {
+            setGifts(current => ({ ...current, [target]: partner }));
+        }
         playSound('shine');
         commit(setCells(next, free, MARK));
         return true;
@@ -197,6 +215,7 @@ export const useGame = level => {
         summary,
         revealed,
         locked,
+        gifts,
         canUndo,
         snapshot,
         paint,
