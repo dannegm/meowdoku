@@ -36,7 +36,7 @@ changed and what to test. The owner stages and commits unless they say otherwise
 - From 3:00 to 3:30 am, the cat's hour, playful cats hop, spin and flip (`hooks/use-cat-hour.js`).
 - On the light theme, by day (6am to 6pm) iris pupils are slits; by night every cat is awake, except
   the sleepy ones from 10pm to 6am, and turning on the light theme 3 times in the album makes the sleeping
-  ones complain.
+  ones complain; the sleepy ones among them lose their love.
 - `helpers/prank.js`: in the album, 7 quick taps on a playful cat make it flip belly up and back, and 3 on a
   grumpy cat make it bristle, tremble and growl, 4 on a flirty one let out hearts and purr, and one
   on a shy one sends it into hiding. 5 on a foodie serve it a taco, a donut or a concha.
@@ -50,7 +50,8 @@ changed and what to test. The owner stages and commits unless they say otherwise
 - 2 times out of 10, Haku shows up next to Pan (header, boards and album, where it leaves its own
   card empty): `helpers/duo.js`, `components/cat-duo.jsx`. Each meeting is a scene: Pan serious, Pan,
   Haku or both in love, or both asleep.
-- 15 times out of 100, Haku carries its plush meerkat (`components/meerkat-toy.jsx`).
+- 15 times out of 100, Haku carries its plush meerkat (`components/meerkat-toy.jsx`). A tap on the
+  toy takes it for a moment and Haku looks sad (not on boards, where taps are the game's).
 - Haku's right ear (left on screen) has a small bite (`leftEar` in `constants/cats.js`, also read
   by the book; `favicon.svg` and its PNGs have it drawn in).
 - From 10pm to 6am (6pm to 10am for the sleepy ones) every cat but the playful ones sleeps (`helpers/sleep.js`, applied by `CatIcon`). A tap

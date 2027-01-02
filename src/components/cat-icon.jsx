@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 
 import { AngelHalo } from '@/components/angel-halo';
 import { BITES, CatFood } from '@/components/cat-food';
@@ -73,6 +73,10 @@ const SPIKES = `M${Array.from({ length: 36 }, (_, step) => {
 }).join('L')}Z`;
 
 const AWAKE_MS = 3000;
+// How long Haku is left without its toy.
+const STOLEN_MS = 3000;
+// A finger that moved further than this was stroking, not taking.
+const TAP_PX = 8;
 const GLARE_ODDS = 0.3;
 const TOY_ODDS = 0.15;
 
@@ -226,6 +230,22 @@ export const CatIcon = ({
     const [play] = useState(Math.random);
     const toy = cat.id === 'blanco' && play < TOY_ODDS && !food && !boxed;
     if (toy && (gesture === 'yawn' || gesture === 'tongue')) gesture = null;
+    // A tap on the toy takes it away for a while, and Haku looks sad.
+    const [stolen, setStolen] = useState(false);
+    const $grab = useRef(0);
+    useEffect(() => {
+        if (!stolen) return;
+        const timer = setTimeout(() => setStolen(false), STOLEN_MS);
+        return () => clearTimeout(timer);
+    }, [stolen]);
+    const sad = toy && stolen;
+    if (sad) gesture = null;
+    const steal = event => {
+        if (Math.abs(event.clientX - $grab.current) > TAP_PX) return;
+        // It is not a tap on the cat.
+        event.stopPropagation();
+        setStolen(true);
+    };
     const sleeping = gesture === 'sleep';
     if (woken && sleeping) gesture = null;
     // Now and then a grumpy cat shows up with a serious look.
@@ -373,7 +393,18 @@ export const CatIcon = ({
                             <ellipse cx='50' cy='86' rx='5.5' ry='4' fill='#ff8fb1' />
                         </g>
                     )}
-                    {gesture !== 'yawn' && (
+                    {sad && (
+                        <g fill='none' strokeLinecap='round'>
+                            <path d='M24 45l15-6M76 45l-15-6' stroke={INK} strokeWidth='3.5' />
+                            <path d='M50 74v3m-9 6q9-9 18 0' stroke={INK} strokeWidth='3' />
+                            <path
+                                d='M27 66q-5 8 0 10t0-10Z'
+                                fill='#7dd3fc'
+                                className='origin-[27px_66px] animate-pop-in'
+                            />
+                        </g>
+                    )}
+                    {gesture !== 'yawn' && !sad && (
                         <path
                             d='M50 74v3c-1 5-8 5-10 1m10-1c1 5 8 5 10 1'
                             fill='none'
@@ -397,7 +428,15 @@ export const CatIcon = ({
                     </g>
                     {/* Bigger than the nose itself, so a finger can hit it. */}
                     <circle data-nose cx='50' cy='71' r='12' fill='transparent' />
-                    {toy && <MeerkatToy />}
+                    {toy && !stolen && (
+                        <g
+                            data-toy
+                            onPointerDown={event => ($grab.current = event.clientX)}
+                            onClick={steal}
+                        >
+                            <MeerkatToy />
+                        </g>
+                    )}
                 </g>
                 {hat && <PartyHat {...hat} />}
                 {angel && <AngelHalo />}

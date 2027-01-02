@@ -9,6 +9,7 @@ import { defaultSettings } from '@/constants/default-settings';
 import { PERSONALITIES } from '@/constants/personalities';
 import { isHaku, isPan, rollDuo } from '@/helpers/duo';
 import { foundCats, isUnlocked, nameOf, numberOf } from '@/helpers/album';
+import { spend } from '@/helpers/love';
 import { isAsleep, isNight } from '@/helpers/sleep';
 import { playSound } from '@/helpers/sound';
 import { cn } from '@/helpers/utils';
@@ -103,6 +104,8 @@ export const AlbumPage = () => {
             cat => (admin || isUnlocked(album, cat)) && isAsleep(cat, new Date(), false),
         );
         if (!sleepers.length) return;
+        // A sleepy cat that has to complain loses its love.
+        sleepers.filter(cat => cat.personality === 'sleepy').forEach(spend);
         playSound('meow-08');
         setGrumbling(true);
     }, [theme, album, admin]);
